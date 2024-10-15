@@ -12,8 +12,7 @@ variables:
 build_lex:
   stage: build
   script:
-    - cd tests/lex
-    - make
+    - make test
   artifacts:
     paths:
       - $PROG
@@ -26,8 +25,8 @@ build_lex:
     - build_lex
   script:
     - ls
-    - ./$PROG ../../ressources/Corec/$REF.corec > $OUTPUT
-    - diff -u $OUTPUT references/output_$REF
+    - ./$PROG ressources/Corec/$REF.corec > $OUTPUT
+    - diff -u $OUTPUT tests/lex/references/output_$REF
   artifacts:
     paths:
       - $PROG

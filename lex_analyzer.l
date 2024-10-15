@@ -1,11 +1,10 @@
 %option noyywrap
 %{
+    #include "symbtab.h"
     #ifdef TEST
-        #include "../../symbtab.h"
-        #include "yystype.h"
+        #include "tests/lex/yystype.h"
         YYSTYPE yylval;
     #else
-        #include "symbtab.h"
         // Ici on incluera ce qu'il faut pour le yacc
     #endif
 
