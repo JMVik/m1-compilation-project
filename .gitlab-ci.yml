@@ -23,6 +23,7 @@ build_lex:
   stage: test
   needs: ["build_lex"]
   script:
+    - cd tests/lex
     - ./$PROG ../../ressources/Corec/$REF.corec > $OUTPUT
     - diff -u $OUTPUT references/output_$REF
   artifacts:
