@@ -3,7 +3,7 @@
 #include "symbtab.h"
 
 #ifdef TEST
-    #include "yystype.h"
+    #include "tests/lex/yystype.h"
 #endif
 
 // Fonctions sur la recherche/sauvegarde des identifiants
