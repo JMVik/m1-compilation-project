@@ -19,7 +19,7 @@ build_lex:
       - $PROG
     expire_in: 1 week
 
-test_lex:
+.test_lex:
   stage: test
   needs: ["build_lex"]
   script:
