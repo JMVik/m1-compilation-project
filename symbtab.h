@@ -1,0 +1,16 @@
+#ifndef SYMBTAB_H
+#define SYMBTAB_H
+
+typedef struct {
+    int ind;
+    char* tab[100];
+} SymbTab;
+
+extern SymbTab st;
+
+int add_identifier(char *text);
+int find_index_for_identifier(char *text);
+void initiate_symbtab();
+void print_symbtab();
+
+#endif

@@ -1,0 +1,36 @@
+stages:
+  - build
+  - test
+
+variables:
+  PROG: "lex.exe"
+  OUTPUT: "output_test"
+
+
+build_lex:
+  stage: build
+  script:
+    - apt-get update -qq
+    - apt-get install -y flex gcc
+    - lex lex_analyzer.l
+    - gcc -DTEST -lfl -o $PROG lex.yy.c symbtab.c tests/lex/main.c
+  artifacts:
+    paths:
+      - $PROG
+    expire_in: 1 week
+
+test_lex:
+  stage: test
+  needs: ["build_lex"]
+  script:
+    - ./$PROG ressources/Corec/$REF.corec > $OUTPUT
+    - diff -u $OUTPUT tests/lex/references/output_$REF
+  artifacts:
+    paths:
+      - $PROG
+    expire_in: 1 week
+
+2mm_test_lex:
+  extends: .test_lex
+  variables:
+    REF: 2mm
