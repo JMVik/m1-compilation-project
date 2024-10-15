@@ -25,7 +25,6 @@ build_lex:
   dependencies:
     - build_lex
   script:
-    - cd tests/lex
     - ls
     - ./$PROG ../../ressources/Corec/$REF.corec > $OUTPUT
     - diff -u $OUTPUT references/output_$REF
