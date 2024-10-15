@@ -5,8 +5,8 @@ stages:
 image: kartaltabak/lex-yacc
 
 variables:
-  PROG: "lex.exe"
-  OUTPUT: "output_test"
+  PROG: lex.exe
+  OUTPUT: output_test
 
 
 build_lex:
