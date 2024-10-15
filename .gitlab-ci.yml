@@ -12,6 +12,7 @@ variables:
 build_lex:
   stage: build
   script:
+    - cd tests/lex
     - make
   artifacts:
     paths:
