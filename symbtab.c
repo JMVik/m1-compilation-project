@@ -1,14 +1,17 @@
 #include <stdio.h>
 #include <string.h>
 #include "symbtab.h"
-#include "yystype.h"
+
+#ifdef TEST
+    #include "yystype.h"
+#endif
 
 // Fonctions sur la recherche/sauvegarde des identifiants
 int add_identifier(char *text){
     st.ind++;
     st.tab[st.ind] = strdup(text);
     yylval.ival = st.ind;
-    return 100;
+    return IDENTIFIER;
 }
 
 int find_index_for_identifier(char *text){
