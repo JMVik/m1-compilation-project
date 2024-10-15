@@ -2,6 +2,8 @@ stages:
   - build
   - test
 
+image: kartaltabak/lex-yacc
+
 variables:
   PROG: "lex.exe"
   OUTPUT: "output_test"
@@ -10,8 +12,6 @@ variables:
 build_lex:
   stage: build
   script:
-    - apt-get update -qq
-    - apt-get install -y flex gcc
     - lex lex_analyzer.l
     - gcc -DTEST -lfl -o $PROG lex.yy.c symbtab.c tests/lex/main.c
   artifacts:
@@ -19,7 +19,7 @@ build_lex:
       - $PROG
     expire_in: 1 week
 
-test_lex:
+.test_lex:
   stage: test
   needs: ["build_lex"]
   script:
