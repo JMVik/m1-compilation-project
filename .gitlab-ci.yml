@@ -22,6 +22,8 @@ build_lex:
 .test_lex:
   stage: test
   needs: ["build_lex"]
+  dependencies:
+    - build_lex
   script:
     - cd tests/lex
     - ls
