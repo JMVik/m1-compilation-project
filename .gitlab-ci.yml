@@ -24,7 +24,6 @@ build_lex:
   dependencies:
     - build_lex
   script:
-    - ls
     - ./$PROG ressources/Corec/$REF.corec > $OUTPUT
     - diff -u $OUTPUT tests/lex/references/output_$REF
   artifacts:
