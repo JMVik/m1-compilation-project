@@ -24,7 +24,7 @@ build_lex:
     - build_lex
   script:
     - ./$PROG ressources/Corec/$REF.corec > $OUTPUT_$REF
-    - diff -u $OUTPUT tests/lex/references/output_$REF
+    - diff -u $OUTPUT_$REF tests/lex/references/output_$REF
   artifacts:
     paths:
       - $PROG
