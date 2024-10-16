@@ -1,6 +1,7 @@
 %option noyywrap
 %{
     #include "symbtab.h"
+    #include "wordtoken.h"
     #ifdef TEST
         #include "tests/lex/yystype.h"
         YYSTYPE yylval;
@@ -9,108 +10,6 @@
     #endif
 
     SymbTab st = { .ind = -1 };
-
-    typedef enum {
-        PROG=1,
-        DEF,
-        IN,
-        OUT,
-        INOUT,
-        LOC,
-        DOM,
-        REC,
-        READ,
-        PRINT,
-        PRINTSTR
-    } KEYWORDENUM;
-
-    typedef enum {
-        PLUS=20,
-        MINUS,
-        MULT,
-        DIV,
-        PLUSEQUAL,
-        MINUSEQUAL,
-        MULTEQUAL,
-        DIVEQUAL,
-        MODULO,
-        LT,
-        GT,
-        EQUAL,
-        SIMPLE_EQUAL,
-        LEFT_PARENTHESIS,
-        RIGHT_PARENTHESIS,
-        LEFT_BRACKET,
-        RIGHT_BRACKET,
-        LEFT_BRACE,
-        RIGHT_BRACE,
-        COMMA,
-        COLON,
-        SEMI_COLON,
-        DOUBLE_QUOTE,
-        QUESTION_MARK,
-        DOUBLE_POINT
-    } SYMBOLENUM;
-
-    typedef struct {
-        char *word;
-        int token;
-    } WordToken;
-
-    WordToken keywords[] = {
-        {"prog", PROG},
-        {"def", DEF},
-        {"in", IN},
-        {"out", OUT},
-        {"inout", INOUT},
-        {"Loc", LOC},
-        {"Dom", DOM},
-        {"Rec", REC},
-        {"read", READ},
-        {"print", PRINT},
-        {"printstr", PRINTSTR}
-    };
-
-    WordToken symbols[] = {
-        {"+", PLUS},
-        {"-", MINUS},
-        {"*", MULT},
-        {"/", DIV},
-        {"+=", PLUSEQUAL},
-        {"-=", MINUSEQUAL},
-        {"*=", MULTEQUAL},
-        {"/=", DIVEQUAL},
-        {"%", MODULO},
-        {"<", LT},
-        {">", GT},
-        {"==", EQUAL},
-        {"=", SIMPLE_EQUAL},
-        {"(", LEFT_PARENTHESIS},
-        {")", RIGHT_PARENTHESIS},
-        {"[", LEFT_BRACKET},
-        {"]", RIGHT_BRACKET},
-        {"{", LEFT_BRACE},
-        {"}", RIGHT_BRACE},
-        {",", COMMA},
-        {":", COLON},
-        {";", SEMI_COLON},
-        {"\"", DOUBLE_QUOTE},
-        {"?", QUESTION_MARK},
-        {"..", DOUBLE_POINT},
-    };
-
-    int keyword_count = sizeof(keywords) / sizeof(WordToken);
-    int symbol_count = sizeof(symbols) / sizeof(WordToken);
-
-    // Fonction sur la recherche de l'équivalent dans les enums
-    int find_token_for_word(WordToken *table, int table_word_count, char *text) {
-        for (int i = 0; i < table_word_count; i++) {
-            if (strcmp(table[i].word, text) == 0) {
-                return table[i].token;
-            }
-        }
-        return -1;
-    }
     
     // Fonction qui identifie si la chaine de caractères est un identifiant ou un mot clé
     int find_word_type(char *text){

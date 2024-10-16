@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "../../symbtab.h"
 #include "yystype.h"
+#include "../../wordtoken.h"
 
 extern int yylex();
 extern FILE *yyin;
@@ -23,22 +24,22 @@ int main(int argc, char **argv) {
         switch (token)
         {
         case ENTIER: // Int
-            printf("Token: %d, Integer: %d\n", token, yylval.ival);
+            printf("%d\n", yylval.ival);
             break;
         case FLOAT: // Float
-            printf("Token: %d, Float: %f\n", token, yylval.fval);
+            printf("%f\n", yylval.fval);
             break;
         case IDENTIFIER: // Identifier
-            printf("Token: %d, Integer: %d\n", token, yylval.ival);
+            printf("%s\n", find_identifier(yylval.ival));
             break;
         case KEYWORD: // Keyword
-            printf("Token: %d, Integer: %d\n", token, yylval.ival);
+            printf("%s\n", find_word(keywords, keyword_count, yylval.ival));
             break;
         case SYMBOL: // Non alphanumeric symbol
-            printf("Token: %d, Integer: %d\n", token, yylval.ival);
+            printf("%s\n", find_word(symbols, symbol_count, yylval.ival));
             break;
         case STRING: // String
-            printf("Token: %d, String: %s\n", token, yylval.sval);
+            printf("%s\n", yylval.sval);
             break;
         default:
             printf("Unknown token: %d\n", token);

@@ -8,7 +8,6 @@ variables:
   PROG: lex.exe
   OUTPUT: output_test
 
-
 build_lex:
   stage: build
   script:
@@ -24,14 +23,14 @@ build_lex:
   dependencies:
     - build_lex
   script:
-    - ./$PROG ressources/Corec/$REF.corec > $OUTPUT
+    - ./$PROG ressources/Corec/$REF.corec > $OUTPUT_$REF
     - diff -u $OUTPUT tests/lex/references/output_$REF
   artifacts:
     paths:
       - $PROG
     expire_in: 1 week
 
-2mm_test_lex:
+Fact_test_lex:
   extends: .test_lex
   variables:
-    REF: 2mm
+    REF: Fact

@@ -24,6 +24,10 @@ int find_index_for_identifier(char *text){
     return add_identifier(text);
 }
 
+char* find_identifier(int index){
+    return st.tab[index];
+}
+
 void initiate_symbtab(){
     add_identifier("Main");
 }

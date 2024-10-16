@@ -10,6 +10,7 @@ extern SymbTab st;
 
 int add_identifier(char *text);
 int find_index_for_identifier(char *text);
+char* find_identifier(int index);
 void initiate_symbtab();
 void print_symbtab();
 
