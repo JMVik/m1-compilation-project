@@ -34,3 +34,13 @@ Fact_test_lex:
   extends: .test_lex
   variables:
     REF: Fact
+
+Fibonacci_test_lex:
+  extends: .test_lex
+  variables:
+    REF: Fibonacci
+
+2mm_test_lex:
+  extends: .test_lex
+  variables:
+    REF: 2mm
