@@ -26,7 +26,7 @@
     // Merci hugo pour le commentaire
 %}
 
-ID      [a-zA-Z_][a-zA-Z0-9_]*
+ID      [a-zA-Z0-9_]*[a-zA-Z_][a-zA-Z0-9_]*
 NUM     [0-9]+
 FLOAT   [0-9]+(\.[0-9]+)?
 COMMENT "/*"([^*]|\*+[^/])*"*/"
