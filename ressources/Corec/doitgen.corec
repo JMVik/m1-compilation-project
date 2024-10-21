@@ -3,32 +3,32 @@ prog doitgen {
 
   def Inita { [in: NR,NQ,NP; out: (a,NR,NQ,NP)]
     Dom: i in [0..NR-1], j in [0..NQ-1], k in [0..NP-1]
-    Rec: a(i,j,k)=((i*j + k) % NP) / NP
+    Rec: a[i,j,k]=((i*j + k) % NP) / NP
   }
   
   def Initc4 { [in: NP; out: (c4,NP,NP)]
     Dom: i in [0..NP-1], j in [0..NP-1]
-    Rec: c4(i,j)=(i*j % NP) / NP
+    Rec: c4[i,j]=(i*j % NP) / NP
   }  
   
   def Eq1 { [in: (sum,NP), r,q,NR,NQ,NP; inout: (a,NR,NQ,NP)]
     Dom: k in [0..NP-1]
-    Rec: a(r,q,k) = sum(k)
+    Rec: a[r,q,k] = sum[k]
   }      
 
   def Eq2 { [in: (c4,NP,NP), NR,NQ,NP; inout: (a,NR,NQ,NP)]
-    Loc: r,q /* déclaration de variables locales entières */
-         sum(NP) /* déclaration de tableau local */
+    Loc: r,q, /* déclaration de variables locales entières */
+         (sum,NP) /* déclaration de tableau local */
     Dom: i in [0..NR-1], j in [0..NQ-1], k in [0..NP-1], l in [0..NP-1]
     Rec: { 
-      l==0?sum(k)=0
-      sum(k) += a(i,j,l) * c4(l,k)
+      l==0?sum[k]=0: ;
+      sum[k] += a[i,j,l] * c4[l,k];
       k==NP-1?l==NP-1?
       {
-        r=i
-        q=j
+        r=i;
+        q=j;
         Eq1 // appel de fonction dans une fonction
-      }
+      }::
     }
   }
   
@@ -36,13 +36,13 @@ prog doitgen {
       Loc: NR,NQ,NP
       Dom:
       Rec : {
-        printstr("Entrez une valeur entière NR : ")
-        read(NR)
-        printstr("Entrez une valeur entière NQ : ")
-        read(NQ)
-        printstr("Entrez une valeur entière NP : ")
-        read(NP) 
-        printstr("Le résultat est : ")
+        printstr("Entrez une valeur entière NR : ");
+        read(NR);
+        printstr("Entrez une valeur entière NQ : ");
+        read(NQ);
+        printstr("Entrez une valeur entière NP : ");
+        read(NP); 
+        printstr("Le résultat est : ");
         print(Eq2(Initc4,Inita))
       }
   }

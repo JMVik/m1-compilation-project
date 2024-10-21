@@ -24,9 +24,9 @@ N
 0
 ?
 f
-(
+[
 N
-)
+]
 =
 1
 :
@@ -36,12 +36,13 @@ N
 N
 -
 1
+;
 f
-(
+[
 N
 +
 1
-)
+]
 =
 (
 N
@@ -78,9 +79,9 @@ Rec
 F
 =
 f
-(
+[
 N
-)
+]
 }
 def
 Main
@@ -95,14 +96,17 @@ printstr
 (
 "Entrez une valeur entière : "
 )
+;
 read
 (
 N
 )
+;
 printstr
 (
 "Le résultat de factorielle est : "
 )
+;
 print
 (
 OutFact
