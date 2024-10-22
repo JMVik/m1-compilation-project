@@ -1,24 +1,23 @@
-lex_path=lex_analyzer.l
-symbtab_path=symbtab.c
-wordtoken_path=wordtoken.c
+lex=lex_analyzer.l
+yacc=syn_analyzer.y
+deps=symbtab.c wordtoken.c
+output=compiler
 
-lex_main_test_path=tests/lex/main.c
+deps_o=$(patsubst %.c,%.o,$(deps))
 
-lex_c=lex.yy.c
-lex_test_c=lex_test.c
-lex_exec=lex.exe
+all: y.tab.o lex.yy.o $(deps_o)
+	gcc y.tab.o lex.yy.o $(deps_o) -lfl -ly -o $(output)
 
-all: $(lex_c)
-	gcc $(lex_c) $(symbtab_path) -lfl -o $(lex_exec)
+y.tab.o: $(yacc)
+	yacc -d $(yacc)
+	gcc -c y.tab.c
 
-$(lex_c): $(lex_path)
-	lex $(lex_path)
+lex.yy.o: $(lex)
+	lex $(lex)
+	gcc -c lex.yy.c
 
-test: lex_test.c
-	gcc $(lex_test_c) $(symbtab_path) $(wordtoken_path) $(lex_main_test_path) -DTEST -lfl -o $(lex_exec)
+$(deps_o): $(deps)
+	gcc -c $(deps)
 
-$(lex_test_c): $(lex_path)
-	lex -o $(lex_test_c) $(lex_path)
-
-clean:
-	rm -f $(lex_c) $(lex_test_c) $(lex_exec)
+clean: 
+	rm -f *.o y.tab.c lex.yy.c y.tab.h $(output)

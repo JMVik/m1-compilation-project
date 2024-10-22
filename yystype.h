@@ -8,12 +8,14 @@
 #define FLOAT 201
 #define STRING 300
 
-typedef union {
+typedef union YYSTYPE {
     int ival;
     float fval;
     char* sval;
 } YYSTYPE;
 
 extern YYSTYPE yylval;
+
+#define YYSTYPE YYSTYPE
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef SYMBTAB_H
 #define SYMBTAB_H
 
-typedef struct {
+typedef struct SymbTab {
     int ind;
     char* tab[100];
 } SymbTab;

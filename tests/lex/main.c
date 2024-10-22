@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "../../symbtab.h"
-#include "yystype.h"
+#include "../../yystype.h"
 #include "../../wordtoken.h"
 
 extern int yylex();
