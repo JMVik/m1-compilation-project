@@ -47,13 +47,13 @@ int keyword_count = sizeof(keywords) / sizeof(WordToken);
 int symbol_count = sizeof(symbols) / sizeof(WordToken);
 
 int find_token_for_word(WordToken *table, int table_word_count, char *text) {
-        for (int i = 0; i < table_word_count; i++) {
-            if (strcmp(table[i].word, text) == 0) {
-                return table[i].token;
-            }
+    for (int i = 0; i < table_word_count; i++) {
+        if (strcmp(table[i].word, text) == 0) {
+            return table[i].token;
         }
-        return -1;
     }
+    return -1;
+}
 
 char* find_word(WordToken *table, int table_word_count, int index) {
     for (int i = 0; i < table_word_count; i++) {
