@@ -2,7 +2,11 @@
 
 %{
     #include "yystype.h"
-    #include "y.tab.h"
+    #ifdef TEST
+        YYSTYPE yylval;
+    #else
+        #include "y.tab.h"
+    #endif
     #include "symbtab.h"
     #include "wordtoken.h"
 

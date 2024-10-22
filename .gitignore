@@ -3,3 +3,5 @@ compiler
 y.tab.h
 y.tab.c
 lex.yy.c
+lex.exe
+lex_test.c
