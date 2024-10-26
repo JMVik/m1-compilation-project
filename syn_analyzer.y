@@ -19,9 +19,6 @@ dans wordtoken.h que la def des enums ssi il y a #ifdef TEST et dans le cas cont
 2) Autre problème on a des règles de conflits shift/reduce pour plusieurs règles de la grammaire, je sais pas comment faire pour régler ces 
 trucs donc bonne chance à celui qui prendra la suite. On peut le voir quand on fait make il nous met des warning, on peut compiler avec 
 yacc -d --Wcounterexamples syn_analyser.y pour voir un peu mais j'y capte rien. J'ai un peu la flemme actuellement. Bisous
-
-3) 3eme probleme pour certaines règles de la grammaire il y a des commentaires "// virgule ici ?" dans le sujet je ne suis pas sur qu'il y ait des 
-vraies virgules donc pour le moment j'ai admis que c'en était des vraies.
 */
 %token KWPROG ID KWDEF KWLOC KWINARGS KWOUTARGS KWINOUTARGS KWDOM KWIN KWREC KWREAD KWPRINT KWPRINTSTR
 %token SDOUBLE_POINT SLOET SGOET SEQUAL
@@ -32,12 +29,12 @@ vraies virgules donc pour le moment j'ai admis que c'en était des vraies.
 
 %%
 PROG : 
-    KWPROG ID '{' LFONC KWDEF Main '{' LDECL LISTEI '}' '}'
+    KWPROG ID '{' LFONC KWDEF Main '{' LOC DOM REC '}' '}'
     ;
 
 LFONC : 
       LFONC FONC 
-    | /* epsilon */
+    | /* epsilon */ {  }
     ;
 
 FONC : 
@@ -47,27 +44,17 @@ FONC :
 LOC : 
       KWLOC LDECL 
     | KWLOC 
-    | /* epsilon */
+    | /* epsilon */ {  }
     ;
 
 LDECL : 
-      LDECL SEP DECL 
+      LDECL ',' DECL 
     | DECL
     ;
 
-SEP : 
-      '\n' 
-    | ','
-    ;
-
 DECL : 
-      DECL ',' ELTDECL // virgule ici ?
-    | ELTDECL
-    ;
-
-ELTDECL : 
-      ID 
-    | ID '=' E 
+      ID
+    | ID '=' E
     | ARRAY
     ;
 
@@ -81,13 +68,13 @@ DLIST :
     ;
 
 ARGS : 
-      '[' LARGS SECTIONARGS ']' 
+      '[' SECTIONARGS LARGS ']' 
     | '[' ']'
     ;
 
 LARGS : 
       LARGS ';' SECTIONARGS 
-    | /* epsilon */
+    | /* epsilon */ {  }
     ;
 
 SECTIONARGS : 
@@ -97,7 +84,7 @@ SECTIONARGS :
     ;
 
 ARGLIST : 
-      ARGLIST ',' ELTARG // virgule ici ?
+      ARGLIST ',' ELTARG
     | ELTARG
     ;
 
@@ -113,7 +100,7 @@ DOM :
     ;
 
 DOMLIST : 
-      DOMLIST ',' D // virgule ici ? 
+      DOMLIST ',' D
     | D
     ;
 
@@ -131,12 +118,13 @@ BLOCKINST :
     ;
 
 LISTEI : 
-      LISTEI '\n' I 
+      LISTEI ';' I 
     | I
     ;
 
-I : COND 
-    | /* epsilon */
+I : 
+      COND 
+    | /* epsilon */ {  }
     | ARRAYREF OP '=' E
     | ID OP '=' E
     | CALL // appel de fonction
@@ -153,7 +141,7 @@ OP :
     | '-' 
     | '*' 
     | '/' 
-    | /* epsilon */
+    | /* epsilon */ {  }
     ;
 
 CALL : 
@@ -173,7 +161,7 @@ PRECINST :
     ;
 
 ARRAYREF : 
-    ID '(' ELIST ')'
+    ID '[' ELIST ']'
     ;
 
 ELIST : 
@@ -210,7 +198,7 @@ COND :
 
 B : 
       BLOCKINST 
-    | /* epsilon */
+    | /* epsilon */ {  }
     ;
 
 OPREL : 
