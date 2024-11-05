@@ -1,0 +1,7 @@
+# Problème : 
+CALL -> ID '(' CALL ') | ID
+F -> ... | CALL | ...
+# Solution :
+CALL -> FUNC_CALL | ID
+FUNC_CALL -> ID '(' CALL ')
+F -> ... | FUNC_CALL | ...

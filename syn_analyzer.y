@@ -24,8 +24,11 @@ yacc -d --Wcounterexamples syn_analyser.y pour voir un peu mais j'y capte rien. 
 %token SDOUBLE_POINT SLOET SGOET SEQUAL
 %token Main CHAINE TENTIER TFLOTTANT
 
+%start PROG
+%right '='
 %left '+' '-'
-%left '*' '/'
+%left '*' '/' '%'
+%left UMINUS
 
 %%
 PROG : 
@@ -145,8 +148,12 @@ OP :
     ;
 
 CALL : 
-      ID '(' LCALL ')' 
+      FUNC_CALL 
     | ID
+    ;
+
+FUNC_CALL :
+    ID '(' LCALL ')'
     ;
 
 LCALL : 
@@ -172,7 +179,7 @@ ELIST :
 E : 
       E '+' T 
     | E '-' T 
-    | '-' E 
+    | '-' E %prec UMINUS
     | T
     ;
 
@@ -186,7 +193,7 @@ T :
 F : 
       '(' E ')' 
     | ID 
-    | CALL 
+    | FUNC_CALL 
     | ARRAYREF 
     | TENTIER 
     | TFLOTTANT
