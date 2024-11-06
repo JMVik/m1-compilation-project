@@ -1,0 +1,109 @@
+syn_analyzer.y: warning: 8 shift/reduce conflicts [-Wconflicts-sr]
+syn_analyzer.y: warning: shift/reduce conflict on token '+' [-Wcounterexamples]
+  Example: ID • '+' T
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 40: ID OP          E
+                   ↳ 49: • '+' ↳ 72: T
+  Reduce derivation
+    E
+    ↳ 69: E                      '+' T
+          ↳ 72: T
+                ↳ 76: F
+                      ↳ 78: ID •
+syn_analyzer.y: warning: shift/reduce conflict on token '-' [-Wcounterexamples]
+  Example: ID • '-' T
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 40: ID OP          E
+                   ↳ 50: • '-' ↳ 72: T
+  Reduce derivation
+    E
+    ↳ 70: E                      '-' T
+          ↳ 72: T
+                ↳ 76: F
+                      ↳ 78: ID •
+syn_analyzer.y: warning: shift/reduce conflict on token '*' [-Wcounterexamples]
+  Example: ID • '*' F
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 40: ID OP          E
+                   ↳ 51: • '*' ↳ 72: T
+                                     ↳ 76: F
+  Reduce derivation
+    E
+    ↳ 72: T
+          ↳ 73: T                '*' F
+                ↳ 76: F
+                      ↳ 78: ID •
+syn_analyzer.y: warning: shift/reduce conflict on token '/' [-Wcounterexamples]
+  Example: ID • '/' F
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 40: ID OP          E
+                   ↳ 52: • '/' ↳ 72: T
+                                     ↳ 76: F
+  Reduce derivation
+    E
+    ↳ 72: T
+          ↳ 74: T                '/' F
+                ↳ 76: F
+                      ↳ 78: ID •
+syn_analyzer.y: warning: shift/reduce conflict on token '+' [-Wcounterexamples]
+  Example: ARRAYREF • '+' T
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 39: ARRAYREF OP          E
+                         ↳ 49: • '+' ↳ 72: T
+  Reduce derivation
+    E
+    ↳ 69: E                            '+' T
+          ↳ 72: T
+                ↳ 76: F
+                      ↳ 80: ARRAYREF •
+syn_analyzer.y: warning: shift/reduce conflict on token '-' [-Wcounterexamples]
+  Example: ARRAYREF • '-' T
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 39: ARRAYREF OP          E
+                         ↳ 50: • '-' ↳ 72: T
+  Reduce derivation
+    E
+    ↳ 70: E                            '-' T
+          ↳ 72: T
+                ↳ 76: F
+                      ↳ 80: ARRAYREF •
+syn_analyzer.y: warning: shift/reduce conflict on token '*' [-Wcounterexamples]
+  Example: ARRAYREF • '*' F
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 39: ARRAYREF OP          E
+                         ↳ 51: • '*' ↳ 72: T
+                                           ↳ 76: F
+  Reduce derivation
+    E
+    ↳ 72: T
+          ↳ 73: T                      '*' F
+                ↳ 76: F
+                      ↳ 80: ARRAYREF •
+syn_analyzer.y: warning: shift/reduce conflict on token '/' [-Wcounterexamples]
+  Example: ARRAYREF • '/' F
+  Shift derivation
+    BLOCKINST
+    ↳ 35: IA
+          ↳ 39: ARRAYREF OP          E
+                         ↳ 52: • '/' ↳ 72: T
+                                           ↳ 76: F
+  Reduce derivation
+    E
+    ↳ 72: T
+          ↳ 74: T                      '/' F
+                ↳ 76: F
+                      ↳ 80: ARRAYREF •

@@ -1,7 +1,6 @@
 %{
     #include <stdio.h>
     #include "symbtab.h"
-    #include "wordtoken.h"
     #include "yystype.h"
 
     extern int yylex();
@@ -23,12 +22,14 @@ yacc -d --Wcounterexamples syn_analyser.y pour voir un peu mais j'y capte rien. 
 %token KWPROG ID KWDEF KWLOC KWINARGS KWOUTARGS KWINOUTARGS KWDOM KWIN KWREC KWREAD KWPRINT KWPRINTSTR
 %token SDOUBLE_POINT SLOET SGOET SEQUAL
 %token Main CHAINE TENTIER TFLOTTANT
+%token PLUSEQUAL MINUSEQUAL MULTEQUAL DIVEQUAL
 
 %start PROG
 %right '='
+%right PLUSEQUAL MINUSEQUAL MULTEQUAL DIVEQUAL
 %left '+' '-'
 %left '*' '/' '%'
-%left UMINUS
+%right UMINUS
 
 %%
 PROG : 
@@ -117,7 +118,7 @@ REC :
 
 BLOCKINST : 
       '{' LISTEI '}' 
-    | I
+    | IA
     ;
 
 LISTEI : 
@@ -125,26 +126,32 @@ LISTEI :
     | I
     ;
 
-I : 
-      COND 
-    | /* epsilon */ {  }
-    | ARRAYREF OP '=' E
-    | ID OP '=' E
+IA:
+      COND
+    | ARRAYREF OP E
+    | ID OP E
     | CALL // appel de fonction
     | KWREAD '(' ID ')'
-    | KWPRINT '(' ID ')'
     | KWPRINT '(' CALL ')'
     | KWPRINT '(' ARRAY ')'
     | KWPRINT '(' PRECINST ')'
     | KWPRINTSTR '(' CHAINE ')'
+
+I : 
+      IA
+    | /* epsilon */ {  }
     ;
 
 OP :  
       '+' 
     | '-' 
     | '*' 
-    | '/' 
-    | /* epsilon */ {  }
+    | '/'
+    | '='
+    | PLUSEQUAL
+    | MINUSEQUAL
+    | MULTEQUAL
+    | DIVEQUAL
     ;
 
 CALL : 
@@ -177,7 +184,7 @@ ELIST :
     ;
 
 E : 
-      E '+' T 
+      E '+' T
     | E '-' T 
     | '-' E %prec UMINUS
     | T
