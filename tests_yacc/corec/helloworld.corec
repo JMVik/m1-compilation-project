@@ -1,0 +1,7 @@
+prog nomprog {
+    def Main {
+        Rec: {
+            printstr("Hello World");
+        }
+    }
+}
