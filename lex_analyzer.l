@@ -1,14 +1,17 @@
 %option noyywrap
 
 %{
-    #include "yystype.h"
     #ifdef TEST
+        #include "../../yystype.h"
+        #include "../../symbtab.h"
+        #include "../../wordtoken.h"
         YYSTYPE yylval;
     #else
+        #include "yystype.h"
         #include "y.tab.h"
+        #include "symbtab.h"
+        #include "wordtoken.h"
     #endif
-    #include "symbtab.h"
-    #include "wordtoken.h"
 
     SymbTab st = { .ind = -1 };
     
