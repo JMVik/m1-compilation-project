@@ -7,6 +7,7 @@ test_lex:
   stage: test
   script:
     - cd tests/lex
+    - chmod +x tests.sh
     - ./tests.sh
   artifacts:
     expire_in: 1 week
