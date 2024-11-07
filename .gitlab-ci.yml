@@ -3,7 +3,7 @@ stages:
 
 image: kartaltabak/lex-yacc
 
-.test_lex:
+test_lex:
   stage: test
   script:
     - cd tests/lex
