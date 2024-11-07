@@ -1,46 +1,12 @@
 stages:
-  - build
   - test
 
 image: kartaltabak/lex-yacc
 
-variables:
-  PROG: lex.exe
-  OUTPUT: output_test
-
-build_lex:
-  stage: build
-  script:
-    - make test
-  artifacts:
-    paths:
-      - $PROG
-    expire_in: 1 week
-
 .test_lex:
   stage: test
-  needs: ["build_lex"]
-  dependencies:
-    - build_lex
   script:
-    - ./$PROG ressources/Corec/$REF.corec > $OUTPUT_$REF
-    - diff -u $OUTPUT_$REF tests/lex/references/output_$REF
+    - cd tests/lex
+    - ./tests.sh
   artifacts:
-    paths:
-      - $PROG
     expire_in: 1 week
-
-Fact_test_lex:
-  extends: .test_lex
-  variables:
-    REF: Fact
-
-Fibonacci_test_lex:
-  extends: .test_lex
-  variables:
-    REF: Fibonacci
-
-2mm_test_lex:
-  extends: .test_lex
-  variables:
-    REF: 2mm
