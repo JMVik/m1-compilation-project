@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Rec: {
+            printstr("Hello, World!");
+            printstr("Ceci est un deuxieme print");
+            printstr("Troisieme!\n");
+            printstr("Troisieme!")
+        }
+    }
+}

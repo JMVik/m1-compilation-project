@@ -6,4 +6,4 @@ lex.yy.c
 lex.exe
 lex_test.c
 tests/lex/output
-tests_yacc/output.s
+tests_yacc/*.s

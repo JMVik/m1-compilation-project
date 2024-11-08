@@ -8,6 +8,7 @@
     extern int yyerror();
 
     mips_output* output = NULL;
+    int strcounter = 0;
 %}
 
 %union {
@@ -20,9 +21,7 @@
 
 %%
 PROG : 
-    KWPROG ID '{' KWDEF Main '{' REC '}' '}' { 
-        printf("ID du programme: %s\n", $2); 
-    }
+    KWPROG ID '{' KWDEF Main '{' REC '}' '}'
     ;
 
 REC : 
@@ -40,9 +39,11 @@ LISTEI :
 
 I :
       KWPRINTSTR '(' CHAINE ')' { 
-        printf("La chaine à printstr est %s\n", $3);
-        mips_add_data(output, "chaine", ".asciiz", $3);
-        mips_print_str(output, "chaine");
+        //printf("Chaine à print %s\n", $3);
+        char str[32];
+        sprintf(str, "chaine%d", strcounter++);
+        mips_add_data(output, str, ".asciiz", $3);
+        mips_print_str(output, str);
       }
     ;
 %%
@@ -55,7 +56,7 @@ int main(int argc, char** argv) {
     output = mips_create_output();
     yyparse();
     mips_write_to_file(output, "output.s");
-    free(output);
+    mips_free(output);
 }
 
 int yyerror(char* s) {
