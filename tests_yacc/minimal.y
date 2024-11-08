@@ -1,10 +1,13 @@
 %{
     #include <stdio.h>
+    #include "mips.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
+
+    mips_output* output = NULL;
 %}
 
 %union {
@@ -17,7 +20,9 @@
 
 %%
 PROG : 
-    KWPROG ID '{' KWDEF Main '{' REC '}' '}' { printf("ID du programme: %s\n", $2); }
+    KWPROG ID '{' KWDEF Main '{' REC '}' '}' { 
+        printf("ID du programme: %s\n", $2); 
+    }
     ;
 
 REC : 
@@ -34,7 +39,11 @@ LISTEI :
     ;
 
 I :
-      KWPRINTSTR '(' CHAINE ')' { printf("La chaine à printstr est %s\n", $3); }
+      KWPRINTSTR '(' CHAINE ')' { 
+        printf("La chaine à printstr est %s\n", $3);
+        mips_add_data(output, "chaine", ".asciiz", $3);
+        mips_print_str(output, "chaine");
+      }
     ;
 %%
 
@@ -43,7 +52,10 @@ int main(int argc, char** argv) {
         yydebug = 0;
     #endif
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
+    output = mips_create_output();
     yyparse();
+    mips_write_to_file(output, "output.s");
+    free(output);
 }
 
 int yyerror(char* s) {
