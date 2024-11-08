@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Loc: N
+        Rec: {
+            N = 17;
+            printstr("La variable N vaut : \n");
+            print(N)
+        }
+    }
+}

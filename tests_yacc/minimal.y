@@ -13,15 +13,32 @@
 
 %union {
     char* sval;
+    int ival;
 }
 
 %token <sval> ID CHAINE
-%token KWPROG KWDEF KWREC KWPRINTSTR
+%token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT
+%token TENTIER
 %token Main 
 
 %%
 PROG : 
-    KWPROG ID '{' KWDEF Main '{' REC '}' '}'
+    KWPROG ID '{' KWDEF Main '{' LOC REC '}' '}'
+    ;
+
+LOC :
+      KWLOC LDECL 
+    | KWLOC 
+    | /* epsilon */
+    ;
+
+LDECL: 
+      LDECL ',' DECL 
+    | DECL
+    ;
+
+DECL: 
+      ID 
     ;
 
 REC : 
@@ -38,13 +55,23 @@ LISTEI :
     ;
 
 I :
-      KWPRINTSTR '(' CHAINE ')' { 
-        //printf("Chaine à print %s\n", $3);
+      ID '=' E {
+
+      }
+    | KWPRINTSTR '(' CHAINE ')' { 
         char str[32];
         sprintf(str, "chaine%d", strcounter++);
         mips_add_data(output, str, ".asciiz", $3);
         mips_print_str(output, str);
       }
+    | KWPRINT '(' ID ')' { 
+        
+      }
+    ;
+
+E: 
+      ID
+    | TENTIER
     ;
 %%
 
