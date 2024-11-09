@@ -1,6 +1,6 @@
 #!/bin/bash
 
-test_files=("helloworld" "multipleprint")
+test_files=("helloworld" "multipleprint" "simplevariable")
 
 for test_file in "${test_files[@]}"; 
 do

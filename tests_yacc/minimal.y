@@ -1,6 +1,7 @@
 %{
     #include <stdio.h>
     #include "mips.h"
+    #include "symtab.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
@@ -8,7 +9,8 @@
     extern int yyerror();
 
     mips_output* output = NULL;
-    int strcounter = 0;
+    int str_counter = 1;
+    symtab st = {0};
 %}
 
 %union {
@@ -18,8 +20,9 @@
 
 %token <sval> ID CHAINE
 %token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT
-%token TENTIER
+%token <ival> TENTIER
 %token Main 
+%type <ival> E
 
 %%
 PROG : 
@@ -38,7 +41,11 @@ LDECL:
     ;
 
 DECL: 
-      ID 
+      ID {
+        // TODO: vérifier l'unicité du symbole
+        add_sym(&st, $1);
+        mips_add_data(output, $1, ".word", "0");
+      }
     ;
 
 REC : 
@@ -56,22 +63,26 @@ LISTEI :
 
 I :
       ID '=' E {
-
+        // TODO: vérifier l'existence du symbole
+        sym* entry = get_sym(&st, $1);
+        mips_assign_var(output, entry, $3);
       }
     | KWPRINTSTR '(' CHAINE ')' { 
         char str[32];
-        sprintf(str, "chaine%d", strcounter++);
+        sprintf(str, "chaine%d", str_counter++);
         mips_add_data(output, str, ".asciiz", $3);
         mips_print_str(output, str);
       }
     | KWPRINT '(' ID ')' { 
-        
+        sym* entry = get_sym(&st, $3);
+        mips_print_var(output, entry);
       }
     ;
 
 E: 
-      ID
-    | TENTIER
+      TENTIER {
+        $$ = $1;
+      }
     ;
 %%
 

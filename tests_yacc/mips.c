@@ -18,20 +18,19 @@ void mips_free(mips_output* output) {
 }
 
 void mips_add_data(mips_output* output, char* sym, char* type, char* value) {
-    //printf("Sym: %s | Type: %s | Value: %s\n", sym, type, value);
-    sprintf(output->data.sym[output->data.nb_data], "%s", sym);
-    sprintf(output->data.type[output->data.nb_data], "%s", type);
-    sprintf(output->data.value[output->data.nb_data], "%s", value);
+    output->data.sym[output->data.nb_data] = strdup(sym);
+    output->data.type[output->data.nb_data] = strdup(type);
+    output->data.value[output->data.nb_data] = strdup(value);
     output->data.nb_data++;
 }
 
 void mips_add_globl(mips_output* output, char* sym) {
-    sprintf(output->globl.sym[output->globl.nb_globl], "%s", sym);
+    output->globl.sym[output->globl.nb_globl] = strdup(sym);
 }
 
 void mips_write_to_file(mips_output* output, char* filename) {
-    sprintf(output->main.instructions[output->main.nb_instructions++], "li $v0, 10");
-    sprintf(output->main.instructions[output->main.nb_instructions++], "syscall");
+    output->main.instr[output->main.nb_instr++] = "li $v0, 10";
+    output->main.instr[output->main.nb_instr++] = "syscall";
 
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
@@ -45,9 +44,29 @@ void mips_write_to_file(mips_output* output, char* filename) {
 }
 
 void mips_print_str(mips_output* output, char* sym) {
-    sprintf(output->main.instructions[output->main.nb_instructions++], "la $a0, %s", sym);
-    sprintf(output->main.instructions[output->main.nb_instructions++], "li $v0, 4");
-    sprintf(output->main.instructions[output->main.nb_instructions++], "syscall");
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $a0, %s", sym);
+    output->main.instr[output->main.nb_instr++] = "li $v0, 4";
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    output->main.instr[output->main.nb_instr++] = "syscall";
+}
+
+void mips_assign_var(mips_output* output, sym* sym_entry, int value) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    snprintf(instr, 128, "li $t1, %d", value);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    output->main.instr[output->main.nb_instr++] = "sw $t1, 0($t0)";
+}
+
+void mips_print_var(mips_output* output, sym* sym_entry) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    output->main.instr[output->main.nb_instr++] = "lw $a0, 0($t0)";
+    output->main.instr[output->main.nb_instr++] = "li $v0, 1";
+    output->main.instr[output->main.nb_instr++] = "syscall";
 }
 
 void write_data_segment(mips_output* output, FILE* file) {
@@ -60,7 +79,7 @@ void write_data_segment(mips_output* output, FILE* file) {
 void write_text_segment(mips_output* output, FILE* file) {
     fprintf(file, ".text\n");
     for (int i = 0; i < output->text.nb_text; i++) {
-        fprintf(file, "%s:\n", output->text.sym[i]);
+        fprintf(file, "%s\n", output->text.sym[i]);
     }
 }
 
@@ -73,7 +92,7 @@ void write_globl_segment(mips_output* output, FILE* file) {
 
 void write_main(mips_output* output, FILE* file) {
     fprintf(file, "main:\n");
-    for (int i = 0; i < output->main.nb_instructions; i++) {
-        fprintf(file, "    %s\n", output->main.instructions[i]);
+    for (int i = 0; i < output->main.nb_instr; i++) {
+        fprintf(file, "    %s\n", output->main.instr[i]);
     }
 }

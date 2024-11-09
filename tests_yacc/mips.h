@@ -1,30 +1,31 @@
 #ifndef MIPS_H
 #define MIPS_H
 
+#include "symtab.h"
+
 #define MAX_DATA 100
-#define MAX_INSTRUCTIONS 1000
-#define SIZE_INSTRUCTION 256
+#define MAX_INSTR 1000
 
 typedef struct mips_func {
-    int nb_instructions;
-    char instructions[MAX_INSTRUCTIONS][SIZE_INSTRUCTION];
+    int nb_instr;
+    char* instr[MAX_INSTR];
 } mips_func;
 
 typedef struct mips_data {
     int nb_data;
-    char sym[MAX_DATA][SIZE_INSTRUCTION];
-    char type[MAX_DATA][SIZE_INSTRUCTION];
-    char value[MAX_DATA][SIZE_INSTRUCTION];
+    char* sym[MAX_DATA];
+    char* type[MAX_DATA];
+    char* value[MAX_DATA];
 } mips_data;
 
 typedef struct mips_text {
     int nb_text;
-    char sym[MAX_DATA][SIZE_INSTRUCTION];
+    char* sym[MAX_DATA];
 } mips_text;
 
 typedef struct mips_globl {
     int nb_globl;
-    char sym[MAX_DATA][SIZE_INSTRUCTION];
+    char* sym[MAX_DATA];
 } mips_globl;
 
 typedef struct mips_output {
@@ -40,5 +41,7 @@ void mips_add_data(mips_output* output, char* sym, char* type, char* value);
 void mips_add_globl(mips_output* output, char* sym);
 void mips_write_to_file(mips_output* output, char* filename);
 void mips_print_str(mips_output* output, char* sym);
+void mips_assign_var(mips_output* output, sym* sym_entry, int value);
+void mips_print_var(mips_output* output, sym* sym_entry);
 
 #endif // MIPS_H
