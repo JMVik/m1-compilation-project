@@ -1,5 +1,7 @@
+.vscode/
 *.o
 compiler
+cmat
 y.tab.h
 y.tab.c
 lex.yy.c

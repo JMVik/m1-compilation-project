@@ -16,13 +16,23 @@
 %union {
     char* sval;
     int ival;
+    float fval;
+
+    struct expr {
+        enum type { GINT, GFLOAT } type;
+        union {
+            int ival;
+            float fval;
+        } value;
+    } expr;
 }
 
-%token <sval> ID CHAINE
+%token <sval> ID STRING
 %token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT
-%token <ival> TENTIER
+%token <ival> TINT
+%token <fval> TFLOAT
 %token Main 
-%type <ival> E
+%type <expr> E
 
 %%
 PROG : 
@@ -43,8 +53,21 @@ LDECL:
 DECL: 
       ID {
         // TODO: vérifier l'unicité du symbole
-        add_sym(&st, $1);
+        symtab_add_sym(&st, $1, SINT);
         mips_add_data(output, $1, ".word", "0");
+      }
+    | ID '=' E {
+        // TODO: vérifier l'unicité du symbole
+        char buffer[64] = {0};
+        if ($3.type == GINT) {
+            symtab_add_sym(&st, $1, SINT);
+            snprintf(buffer, 64, "%d", $3.value.ival);
+            mips_add_data(output, $1, ".word", buffer);
+        } else if ($3.type == GFLOAT) {
+            symtab_add_sym(&st, $1, SFLOAT);
+            snprintf(buffer, 64, "%0.2f", $3.value.fval);
+            mips_add_data(output, $1, ".float", buffer);
+        }
       }
     ;
 
@@ -64,24 +87,33 @@ LISTEI :
 I :
       ID '=' E {
         // TODO: vérifier l'existence du symbole
-        sym* entry = get_sym(&st, $1);
-        mips_assign_var(output, entry, $3);
+        sym* entry = symtab_get_sym(&st, $1);
+        if ($3.type == GINT) {
+            mips_assign_var_i(output, entry, $3.value.ival);
+        } else if ($3.type == GFLOAT) {
+            mips_assign_var_f(output, entry, $3.value.fval);
+        }
       }
-    | KWPRINTSTR '(' CHAINE ')' { 
+    | KWPRINTSTR '(' STRING ')' { 
         char str[32];
-        sprintf(str, "chaine%d", str_counter++);
+        sprintf(str, "str%d", str_counter++);
         mips_add_data(output, str, ".asciiz", $3);
         mips_print_str(output, str);
       }
     | KWPRINT '(' ID ')' { 
-        sym* entry = get_sym(&st, $3);
+        sym* entry = symtab_get_sym(&st, $3);
         mips_print_var(output, entry);
       }
     ;
 
 E: 
-      TENTIER {
-        $$ = $1;
+      TINT {
+        $$.type = GINT;
+        $$.value.ival = $1;
+      }
+    | TFLOAT {
+        $$.type = GFLOAT;
+        $$.value.fval = $1;
       }
     ;
 %%

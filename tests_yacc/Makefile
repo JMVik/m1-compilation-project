@@ -1,6 +1,6 @@
 lex=minimal.l
 yacc=minimal.y
-output=compiler
+output=cmat
 deps=mips.c symtab.c
 
 deps_o=$(patsubst %.c,%.o,$(deps))

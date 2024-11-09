@@ -41,7 +41,8 @@ void mips_add_data(mips_output* output, char* sym, char* type, char* value);
 void mips_add_globl(mips_output* output, char* sym);
 void mips_write_to_file(mips_output* output, char* filename);
 void mips_print_str(mips_output* output, char* sym);
-void mips_assign_var(mips_output* output, sym* sym_entry, int value);
 void mips_print_var(mips_output* output, sym* sym_entry);
+void mips_assign_var_i(mips_output* output, sym* sym_entry, int value);
+void mips_assign_var_f(mips_output* output, sym* sym_entry, float value);
 
 #endif // MIPS_H

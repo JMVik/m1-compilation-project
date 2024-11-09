@@ -51,7 +51,7 @@ void mips_print_str(mips_output* output, char* sym) {
     output->main.instr[output->main.nb_instr++] = "syscall";
 }
 
-void mips_assign_var(mips_output* output, sym* sym_entry, int value) {
+void mips_assign_var_i(mips_output* output, sym* sym_entry, int value) {
     char instr[128] = {0};
     snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
     output->main.instr[output->main.nb_instr++] = strdup(instr);
@@ -60,13 +60,28 @@ void mips_assign_var(mips_output* output, sym* sym_entry, int value) {
     output->main.instr[output->main.nb_instr++] = "sw $t1, 0($t0)";
 }
 
+void mips_assign_var_f(mips_output* output, sym* sym_entry, float value) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    snprintf(instr, 128, "li.s $f1, %f", value);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+    output->main.instr[output->main.nb_instr++] = "s.s $f1, 0($t0)";
+}
+
 void mips_print_var(mips_output* output, sym* sym_entry) {
     char instr[128] = {0};
     snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
     output->main.instr[output->main.nb_instr++] = strdup(instr);
-    output->main.instr[output->main.nb_instr++] = "lw $a0, 0($t0)";
-    output->main.instr[output->main.nb_instr++] = "li $v0, 1";
-    output->main.instr[output->main.nb_instr++] = "syscall";
+    if (sym_entry->type == SINT) {
+        output->main.instr[output->main.nb_instr++] = "lw $a0, 0($t0)";
+        output->main.instr[output->main.nb_instr++] = "li $v0, 1";
+        output->main.instr[output->main.nb_instr++] = "syscall";
+    } else if (sym_entry->type == SFLOAT) {
+        output->main.instr[output->main.nb_instr++] = "l.s $f12, 0($t0)";
+        output->main.instr[output->main.nb_instr++] = "li $v0, 2";
+        output->main.instr[output->main.nb_instr++] = "syscall";
+    }
 }
 
 void write_data_segment(mips_output* output, FILE* file) {
