@@ -1,6 +1,9 @@
 #ifndef SYMTAB_H
 #define SYMTAB_H
 
+#include <stdbool.h>
+#include "error_logger.h"
+
 #define MAX_SYM 256
 
 typedef enum sym_type {
@@ -18,7 +21,7 @@ typedef struct symtab {
     sym tab[MAX_SYM];
 } symtab;
 
-void symtab_add_sym(symtab* st, char* sym, sym_type type);
+bool symtab_add_sym(symtab* st, char* sym, sym_type type, error_logger* logger);
 sym* symtab_get_sym(symtab* st, char* sym);
 
 #endif // SYMTAB_H

@@ -2,6 +2,7 @@
     #include <stdio.h>
     #include "mips.h"
     #include "symtab.h"
+    #include "error_logger.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
@@ -11,6 +12,8 @@
     mips_output* output = NULL;
     int str_counter = 1;
     symtab st = {0};
+
+    error_logger logger;
 %}
 
 %union {
@@ -53,20 +56,23 @@ LDECL:
 DECL: 
       ID {
         // TODO: vérifier l'unicité du symbole
-        symtab_add_sym(&st, $1, SINT);
-        mips_add_data(output, $1, ".word", "0");
+        if (symtab_add_sym(&st, $1, SINT, &logger)){
+          mips_add_data(output, $1, ".word", "0");
+        }
       }
     | ID '=' E {
         // TODO: vérifier l'unicité du symbole
         char buffer[64] = {0};
         if ($3.type == GINT) {
-            symtab_add_sym(&st, $1, SINT);
-            snprintf(buffer, 64, "%d", $3.value.ival);
-            mips_add_data(output, $1, ".word", buffer);
+            if (symtab_add_sym(&st, $1, SINT, &logger)){
+              snprintf(buffer, 64, "%d", $3.value.ival);
+              mips_add_data(output, $1, ".word", buffer);
+            }
         } else if ($3.type == GFLOAT) {
-            symtab_add_sym(&st, $1, SFLOAT);
-            snprintf(buffer, 64, "%0.2f", $3.value.fval);
-            mips_add_data(output, $1, ".float", buffer);
+            if (symtab_add_sym(&st, $1, SFLOAT, &logger)){
+              snprintf(buffer, 64, "%0.2f", $3.value.fval);
+              mips_add_data(output, $1, ".float", buffer);
+            }
         }
       }
     ;
@@ -124,9 +130,19 @@ int main(int argc, char** argv) {
     #endif
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
     output = mips_create_output();
+    error_logger_init(&logger, 100);
     yyparse();
-    mips_write_to_file(output, "output.s");
+    if (logger.nb_errors != 0)
+    {
+      for (int i = 0; i < logger.nb_errors; i++) {
+        fprintf(stderr, "Error: %s\n", logger.errors[i]);
+      }
+    }
+    else {
+      mips_write_to_file(output, "output.s");
+    }
     mips_free(output);
+    error_logger_free(&logger);
 }
 
 int yyerror(char* s) {

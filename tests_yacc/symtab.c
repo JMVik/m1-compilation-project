@@ -1,11 +1,22 @@
 #include "symtab.h"
+#include "error_logger.h"
 
+#include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
-void symtab_add_sym(symtab* st, char* sym, sym_type type) {
+bool symtab_add_sym(symtab* st, char* sym, sym_type type, error_logger* logger) {
+    if (symtab_get_sym(st, sym) != NULL) {
+        char error_message[256];
+        snprintf(error_message, sizeof(error_message), "Symbol '%s' already exists.", sym);
+        error_logger_add(logger, error_message);
+        return false;
+    }
+
     st->tab[st->nb_sym].sym = strdup(sym);
     st->tab[st->nb_sym].type = type;
     st->nb_sym++;
+    return true;
 }
 
 sym* symtab_get_sym(symtab* st, char* sym) {

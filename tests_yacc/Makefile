@@ -1,7 +1,7 @@
 lex=minimal.l
 yacc=minimal.y
 output=cmat
-deps=mips.c symtab.c
+deps=mips.c symtab.c error_logger.c
 
 deps_o=$(patsubst %.c,%.o,$(deps))
 
