@@ -55,13 +55,11 @@ LDECL:
 
 DECL: 
       ID {
-        // TODO: vérifier l'unicité du symbole
         if (symtab_add_sym(&st, $1, SINT, &logger)){
           mips_add_data(output, $1, ".word", "0");
         }
       }
     | ID '=' E {
-        // TODO: vérifier l'unicité du symbole
         char buffer[64] = {0};
         if ($3.type == GINT) {
             if (symtab_add_sym(&st, $1, SINT, &logger)){
@@ -92,12 +90,13 @@ LISTEI :
 
 I :
       ID '=' E {
-        // TODO: vérifier l'existence du symbole
         sym* entry = symtab_get_sym(&st, $1);
-        if ($3.type == GINT) {
-            mips_assign_var_i(output, entry, $3.value.ival);
+        if (entry == NULL){
+          add_not_existing_sym_log($1, &logger);
+        } else if ($3.type == GINT) {
+          mips_assign_var_i(output, entry, $3.value.ival);
         } else if ($3.type == GFLOAT) {
-            mips_assign_var_f(output, entry, $3.value.fval);
+          mips_assign_var_f(output, entry, $3.value.fval);
         }
       }
     | KWPRINTSTR '(' STRING ')' { 
@@ -108,7 +107,11 @@ I :
       }
     | KWPRINT '(' ID ')' { 
         sym* entry = symtab_get_sym(&st, $3);
-        mips_print_var(output, entry);
+        if (entry == NULL){
+          add_not_existing_sym_log($3, &logger);
+        } else {
+          mips_print_var(output, entry);
+        }
       }
     ;
 

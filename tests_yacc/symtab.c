@@ -27,3 +27,9 @@ sym* symtab_get_sym(symtab* st, char* sym) {
     }
     return NULL;
 }
+
+void add_not_existing_sym_log(char* identifier, error_logger* logger){
+    char error_message[256];
+    snprintf(error_message, sizeof(error_message), "Symbol '%s' doesn't exist.", identifier);
+    error_logger_add(logger, error_message);
+}
