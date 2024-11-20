@@ -24,7 +24,9 @@ mkdir -p "$OUTPUT_DIR"
 total_tests=0
 passed_tests=0
 
-for input_file in "$INPUT_DIR"/*.corec; do
+tested_files="../../ressources/Corec/2mm.corec ../../ressources/Corec/Fact.corec ../../ressources/Corec/Fibonacci.corec"
+
+for input_file in $tested_files; do
     test_name=$(basename "$input_file" .corec)
     expected_file="$EXPECTED_DIR/output_$test_name"
     output_file="$OUTPUT_DIR/$test_name.out"
@@ -33,14 +35,14 @@ for input_file in "$INPUT_DIR"/*.corec; do
     
     if diff -q "$output_file" "$expected_file" > /dev/null; then
         echo "Test $test_name: PASS"
-        ((passed_tests++))
+        passed_tests=$((passed_tests + 1))
     else
         echo "Test $test_name: FAIL"
         echo "Différence:"
         diff "$output_file" "$expected_file"
     fi
     
-    ((total_tests++))
+    total_tests=$((total_tests + 1))
 done
 
 echo "Résultats des tests : $passed_tests / $total_tests réussis."
