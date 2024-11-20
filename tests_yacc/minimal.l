@@ -1,7 +1,7 @@
 %{
     #include "y.tab.h"
 %}
-
+%option yylineno
 STRING  \"[^"]*\"
 COMMENT "/*"([^*]|\*+[^/])*"*/"
 ID      [a-zA-Z0-9_]*[a-zA-Z_][a-zA-Z0-9_]*

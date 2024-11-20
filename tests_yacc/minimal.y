@@ -8,6 +8,7 @@
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
+    extern int yylineno;
 
     mips_output* output = NULL;
     int str_counter = 1;
@@ -55,19 +56,19 @@ LDECL:
 
 DECL: 
       ID {
-        if (symtab_add_sym(&st, $1, SINT, &logger)){
+        if (symtab_add_sym(&st, $1, SINT, &logger, yylineno)){
           mips_add_data(output, $1, ".word", "0");
         }
       }
     | ID '=' E {
         char buffer[64] = {0};
         if ($3.type == GINT) {
-            if (symtab_add_sym(&st, $1, SINT, &logger)){
+            if (symtab_add_sym(&st, $1, SINT, &logger, yylineno)){
               snprintf(buffer, 64, "%d", $3.value.ival);
               mips_add_data(output, $1, ".word", buffer);
             }
         } else if ($3.type == GFLOAT) {
-            if (symtab_add_sym(&st, $1, SFLOAT, &logger)){
+            if (symtab_add_sym(&st, $1, SFLOAT, &logger, yylineno)){
               snprintf(buffer, 64, "%0.2f", $3.value.fval);
               mips_add_data(output, $1, ".float", buffer);
             }
@@ -92,7 +93,7 @@ I :
       ID '=' E {
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL){
-          add_not_existing_sym_log($1, &logger);
+          add_not_existing_sym_log($1, &logger, yylineno);
         } else if ($3.type == GINT) {
           mips_assign_var_i(output, entry, $3.value.ival);
         } else if ($3.type == GFLOAT) {
@@ -108,7 +109,7 @@ I :
     | KWPRINT '(' ID ')' { 
         sym* entry = symtab_get_sym(&st, $3);
         if (entry == NULL){
-          add_not_existing_sym_log($3, &logger);
+          add_not_existing_sym_log($3, &logger, yylineno);
         } else {
           mips_print_var(output, entry);
         }
@@ -131,19 +132,32 @@ int main(int argc, char** argv) {
     #if YYDEBUG
         yydebug = 0;
     #endif
+
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
+
     output = mips_create_output();
-    error_logger_init(&logger, 100);
+    if (!output) {
+        fprintf(stderr, "Failed to create MIPS output.\n");
+        return 1;
+    }
+
+    error_logger_init(&logger, 100, argv[1]);
+
     yyparse();
-    if (logger.nb_errors != 0)
-    {
-      for (int i = 0; i < logger.nb_errors; i++) {
-        fprintf(stderr, "Error: %s\n", logger.errors[i]);
-      }
+
+    if (logger.nb_errors != 0) {
+        for (int i = 0; i < logger.nb_errors; i++) {
+            fprintf(stderr, "Error in file %s at line %d: %s\n",
+              logger.filename,
+              logger.error_lines[i],
+              logger.errors[i]);
+            fprintf(stderr, "    > %s\n", logger.error_contexts[i]);
+        }
     }
     else {
       mips_write_to_file(output, "output.s");
     }
+    
     mips_free(output);
     error_logger_free(&logger);
 }

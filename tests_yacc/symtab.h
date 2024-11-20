@@ -21,8 +21,8 @@ typedef struct symtab {
     sym tab[MAX_SYM];
 } symtab;
 
-bool symtab_add_sym(symtab* st, char* sym, sym_type type, error_logger* logger);
+bool symtab_add_sym(symtab* st, char* sym, sym_type type, error_logger* logger, int lineno);
 sym* symtab_get_sym(symtab* st, char* sym);
-void add_not_existing_sym_log(char* identifier, error_logger* logger);
+void add_not_existing_sym_log(char* identifier, error_logger* logger, int lineno);
 
 #endif // SYMTAB_H
