@@ -11,3 +11,13 @@ test_lex:
     - ./tests.sh
   artifacts:
     expire_in: 1 week
+
+test_yacc:
+  stage: test
+  script:
+    - cd tests_yacc
+    - chmod +x tests.sh
+    - apt-get update && apt-get install -y default-jre
+    - ./tests.sh
+  artifacts:
+    expire_in: 1 week
