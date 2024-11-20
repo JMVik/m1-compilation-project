@@ -16,6 +16,7 @@ test_yacc:
   stage: test
   script:
     - cd tests_yacc
+    - make
     - chmod +x test.sh
     - apt-get update && apt-get install -y default-jre
     - ./test.sh
