@@ -154,6 +154,10 @@ int main(int argc, char** argv) {
     }
 
     error_logger_init(argv[1]);
+    if (!logger) {
+        fprintf(stderr, "Failed to create logger.\n");
+        return 1;
+    }
 
     yyparse();
 
