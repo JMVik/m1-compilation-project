@@ -26,6 +26,7 @@ void mips_add_data(mips_output* output, char* sym, char* type, char* value) {
 
 void mips_add_globl(mips_output* output, char* sym) {
     output->globl.sym[output->globl.nb_globl] = strdup(sym);
+    output->globl.nb_globl++;
 }
 
 void mips_write_to_file(mips_output* output, char* filename) {
@@ -49,6 +50,19 @@ void mips_print_str(mips_output* output, char* sym) {
     output->main.instr[output->main.nb_instr++] = "li $v0, 4";
     output->main.instr[output->main.nb_instr++] = strdup(instr);
     output->main.instr[output->main.nb_instr++] = "syscall";
+}
+
+void mips_assign_var_from_var(mips_output* output, sym* sym_entry_dest, sym* sym_entry_src) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry_dest->sym);
+    output->main.instr[output->main.nb_instr++] = strdup(instr);
+
+    if (sym_entry_src->type == SINT){
+        snprintf(instr, 128, "la $t1, %s", sym_entry_src->sym);
+        output->main.instr[output->main.nb_instr++] = strdup(instr);
+        output->main.instr[output->main.nb_instr++] = "lw $t1, 0($t1)";
+        output->main.instr[output->main.nb_instr++] = "sw $t1, 0($t0)";
+    }
 }
 
 void mips_assign_var_i(mips_output* output, sym* sym_entry, int value) {

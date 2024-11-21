@@ -3,9 +3,12 @@ prog nomprog {
         Loc: N, Y=24, alpha=1.20
         Rec: {
             N = 17;
-            printstr("La variable N vaut : \n");
+            printstr("N vaut : ");
             print(N);
-            printstr("Y vaut : \n");
+            printstr("\nY vaut : ");
+            print(Y);
+            Y = N;
+            printstr("\nY vaut : ");
             print(Y);
             printstr("\nalpha vaut : ");
             print(alpha)

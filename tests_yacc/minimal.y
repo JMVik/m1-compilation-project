@@ -23,10 +23,11 @@
     float fval;
 
     struct expr {
-        enum type { GINT, GFLOAT } type;
+        enum type { GINT, GFLOAT, GVAR } type;
         union {
             int ival;
             float fval;
+            char* sval;
         } value;
     } expr;
 }
@@ -94,6 +95,9 @@ I :
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL){
           add_not_existing_sym_log($1, &logger, yylineno);
+        } else if ($3.type == GVAR) {
+          sym* entry_src = symtab_get_sym(&st, $3.value.sval);
+          mips_assign_var_from_var(output, entry, entry_src);
         } else if ($3.type == GINT) {
           mips_assign_var_i(output, entry, $3.value.ival);
         } else if ($3.type == GFLOAT) {
@@ -117,6 +121,16 @@ I :
     ;
 
 E: 
+      ID {
+        sym* entry = symtab_get_sym(&st, $1);
+        if (entry == NULL) {
+          add_not_existing_sym_log($1, &logger, yylineno);
+        } else {
+          $$.type = GVAR;
+          $$.value.sval = $1;
+        }
+      }
+    |
       TINT {
         $$.type = GINT;
         $$.value.ival = $1;
