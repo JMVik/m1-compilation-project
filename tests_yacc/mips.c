@@ -137,6 +137,8 @@ void mips_write_to_file(mips_output* output, char* filename) {
     write_text_segment(output, file);
     write_globl_segment(output, file);
     write_main(output, file);
+
+    fclose(file);
 }
 
 void write_data_segment(mips_output* output, FILE* file) {
