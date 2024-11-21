@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>>
+#include <stdbool.h>
 
 bool limit_reached(mips_common common, char* element, int max);
 
