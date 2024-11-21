@@ -1,6 +1,8 @@
 #ifndef ERR_LOGGER_H
 #define ERR_LOGGER_H
 
+#define MAX_ERR_LOGS 100
+
 typedef struct {
     char** errors;
     int* error_lines;
@@ -10,10 +12,10 @@ typedef struct {
     char* filename;
 } error_logger;
 
-void error_logger_init(error_logger* logger, int max_errors, const char* filename);
-void error_logger_add(error_logger* logger, char* error_message, int line);
-void error_logger_free(error_logger* logger);
-char* get_line_from_file(const char* filename, int line_number);
-void trim_leading_spaces(char *line);
+extern error_logger logger;
+
+void error_logger_init(const char* filename);
+void error_logger_add(char* error_message);
+void error_logger_free();
 
 #endif

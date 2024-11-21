@@ -3,18 +3,16 @@
     #include "mips.h"
     #include "symtab.h"
     #include "error_logger.h"
+    #include "lexer.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
-    extern int yylineno;
 
     mips_output* output = NULL;
     int str_counter = 1;
     symtab st = {0};
-
-    error_logger logger;
 %}
 
 %union {
@@ -57,19 +55,19 @@ LDECL:
 
 DECL: 
       ID {
-        if (symtab_add_sym(&st, $1, SINT, &logger, yylineno)){
+        if (symtab_add_sym(&st, $1, SINT, yylineno)){
           mips_add_data(output, $1, ".word", "0");
         }
       }
     | ID '=' E {
         char buffer[64] = {0};
         if ($3.type == GINT) {
-            if (symtab_add_sym(&st, $1, SINT, &logger, yylineno)){
+            if (symtab_add_sym(&st, $1, SINT, yylineno)){
               snprintf(buffer, 64, "%d", $3.value.ival);
               mips_add_data(output, $1, ".word", buffer);
             }
         } else if ($3.type == GFLOAT) {
-            if (symtab_add_sym(&st, $1, SFLOAT, &logger, yylineno)){
+            if (symtab_add_sym(&st, $1, SFLOAT, yylineno)){
               snprintf(buffer, 64, "%0.2f", $3.value.fval);
               mips_add_data(output, $1, ".float", buffer);
             }
@@ -94,7 +92,7 @@ I :
       ID '=' E {
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL){
-          add_not_existing_sym_log($1, &logger, yylineno);
+          add_not_existing_sym_log($1, yylineno);
         } else if ($3.type == GVAR) {
           sym* entry_src = symtab_get_sym(&st, $3.value.sval);
           mips_assign_var_from_var(output, entry, entry_src);
@@ -113,7 +111,7 @@ I :
     | KWPRINT '(' ID ')' { 
         sym* entry = symtab_get_sym(&st, $3);
         if (entry == NULL){
-          add_not_existing_sym_log($3, &logger, yylineno);
+          add_not_existing_sym_log($3, yylineno);
         } else {
           mips_print_var(output, entry);
         }
@@ -124,7 +122,7 @@ E:
       ID {
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL) {
-          add_not_existing_sym_log($1, &logger, yylineno);
+          add_not_existing_sym_log($1, yylineno);
         } else {
           $$.type = GVAR;
           $$.value.sval = $1;
@@ -155,7 +153,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    error_logger_init(&logger, 100, argv[1]);
+    error_logger_init(argv[1]);
 
     yyparse();
 
@@ -173,7 +171,7 @@ int main(int argc, char** argv) {
     }
     
     mips_free(output);
-    error_logger_free(&logger);
+    error_logger_free();
 }
 
 int yyerror(char* s) {

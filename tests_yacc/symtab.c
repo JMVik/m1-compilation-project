@@ -1,16 +1,17 @@
 #include "symtab.h"
 #include "error_logger.h"
+#include "lexer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 
-bool symtab_add_sym(symtab* st, char* sym, sym_type type, error_logger* logger, int lineno) {
+bool symtab_add_sym(symtab* st, char* sym, sym_type type) {
     if (symtab_get_sym(st, sym) != NULL) {
         char error_message[256];
         snprintf(error_message, sizeof(error_message), "Symbol '%s' already exists.", sym);
-        error_logger_add(logger, error_message, lineno);
+        error_logger_add(error_message);
         return false;
     }
     st->tab[st->nb_sym].sym = strdup(sym);
@@ -28,8 +29,8 @@ sym* symtab_get_sym(symtab* st, char* sym) {
     return NULL;
 }
 
-void add_not_existing_sym_log(char* identifier, error_logger* logger, int lineno){
+void add_not_existing_sym_log(char* identifier){
     char error_message[256];
     snprintf(error_message, sizeof(error_message), "Symbol '%s' doesn't exist.", identifier);
-    error_logger_add(logger, error_message, lineno);
+    error_logger_add(error_message);
 }

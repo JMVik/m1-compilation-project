@@ -1,5 +1,6 @@
 %{
     #include "y.tab.h"
+    #include "lexer.h"
 %}
 %option yylineno
 STRING  \"[^"]*\"
