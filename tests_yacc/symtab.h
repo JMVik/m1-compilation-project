@@ -21,8 +21,12 @@ typedef struct symtab {
     sym tab[MAX_SYM];
 } symtab;
 
-bool symtab_add_sym(symtab* st, char* sym, sym_type type);
-sym* symtab_get_sym(symtab* st, char* sym);
+extern symtab* st;
+
+void symtab_init();
+void symtab_free();
+bool symtab_add_sym(char* sym, sym_type type);
+sym* symtab_get_sym(char* sym);
 void add_not_existing_sym_log(char* identifier);
 
 #endif // SYMTAB_H

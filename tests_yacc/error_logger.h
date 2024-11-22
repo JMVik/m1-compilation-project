@@ -15,8 +15,8 @@ typedef struct {
 extern error_logger* logger;
 
 void error_logger_init(const char* filename);
-void error_logger_add(char* error_message);
 void error_logger_free();
+void error_logger_add(char* error_message);
 void print_logged_errors();
 
 #endif

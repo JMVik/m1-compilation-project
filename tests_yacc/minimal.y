@@ -11,7 +11,6 @@
     extern int yyerror();
 
     int str_counter = 1;
-    symtab st = {0};
 %}
 
 %union {
@@ -54,19 +53,19 @@ LDECL:
 
 DECL: 
       ID {
-        if (symtab_add_sym(&st, $1, SINT)){
+        if (symtab_add_sym($1, SINT)){
           mips_add_data($1, ".word", "0");
         }
       }
     | ID '=' E {
         char buffer[64] = {0};
         if ($3.type == GINT) {
-            if (symtab_add_sym(&st, $1, SINT)){
+            if (symtab_add_sym($1, SINT)){
               snprintf(buffer, 64, "%d", $3.value.ival);
               mips_add_data($1, ".word", buffer);
             }
         } else if ($3.type == GFLOAT) {
-            if (symtab_add_sym(&st, $1, SFLOAT)){
+            if (symtab_add_sym($1, SFLOAT)){
               snprintf(buffer, 64, "%0.2f", $3.value.fval);
               mips_add_data($1, ".float", buffer);
             }
@@ -89,11 +88,11 @@ LISTEI :
 
 I :
       ID '=' E {
-        sym* entry = symtab_get_sym(&st, $1);
+        sym* entry = symtab_get_sym($1);
         if (entry == NULL){
           add_not_existing_sym_log($1);
         } else if ($3.type == GVAR) {
-          sym* entry_src = symtab_get_sym(&st, $3.value.sval);
+          sym* entry_src = symtab_get_sym($3.value.sval);
           mips_assign_var_from_var(entry, entry_src);
         } else if ($3.type == GINT) {
           mips_assign_var_i(entry, $3.value.ival);
@@ -108,7 +107,7 @@ I :
         mips_print_str(str);
       }
     | KWPRINT '(' ID ')' { 
-        sym* entry = symtab_get_sym(&st, $3);
+        sym* entry = symtab_get_sym($3);
         if (entry == NULL){
           add_not_existing_sym_log($3);
         } else {
@@ -119,7 +118,7 @@ I :
 
 E: 
       ID {
-        sym* entry = symtab_get_sym(&st, $1);
+        sym* entry = symtab_get_sym($1);
         if (entry == NULL) {
           add_not_existing_sym_log($1);
         } else {
@@ -146,8 +145,8 @@ int main(int argc, char** argv) {
 
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
+    symtab_init();
     mips_create_output();
-
     error_logger_init(argv[1]);
 
     yyparse();
@@ -158,6 +157,7 @@ int main(int argc, char** argv) {
       mips_write_to_file("output.s");
     }
     
+    symtab_free();
     mips_free();
     error_logger_free();
 }
