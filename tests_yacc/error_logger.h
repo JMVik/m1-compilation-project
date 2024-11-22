@@ -12,7 +12,7 @@ typedef struct {
     char* filename;
 } error_logger;
 
-extern error_logger logger;
+extern error_logger* logger;
 
 void error_logger_init(const char* filename);
 void error_logger_add(char* error_message);

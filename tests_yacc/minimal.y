@@ -10,7 +10,6 @@
     extern int yylex();
     extern int yyerror();
 
-    mips_output* output = NULL;
     int str_counter = 1;
     symtab st = {0};
 %}
@@ -55,21 +54,21 @@ LDECL:
 
 DECL: 
       ID {
-        if (symtab_add_sym(&st, $1, SINT, yylineno)){
-          mips_add_data(output, $1, ".word", "0");
+        if (symtab_add_sym(&st, $1, SINT)){
+          mips_add_data($1, ".word", "0");
         }
       }
     | ID '=' E {
         char buffer[64] = {0};
         if ($3.type == GINT) {
-            if (symtab_add_sym(&st, $1, SINT, yylineno)){
+            if (symtab_add_sym(&st, $1, SINT)){
               snprintf(buffer, 64, "%d", $3.value.ival);
-              mips_add_data(output, $1, ".word", buffer);
+              mips_add_data($1, ".word", buffer);
             }
         } else if ($3.type == GFLOAT) {
-            if (symtab_add_sym(&st, $1, SFLOAT, yylineno)){
+            if (symtab_add_sym(&st, $1, SFLOAT)){
               snprintf(buffer, 64, "%0.2f", $3.value.fval);
-              mips_add_data(output, $1, ".float", buffer);
+              mips_add_data($1, ".float", buffer);
             }
         }
       }
@@ -92,28 +91,28 @@ I :
       ID '=' E {
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL){
-          add_not_existing_sym_log($1, yylineno);
+          add_not_existing_sym_log($1);
         } else if ($3.type == GVAR) {
           sym* entry_src = symtab_get_sym(&st, $3.value.sval);
-          mips_assign_var_from_var(output, entry, entry_src);
+          mips_assign_var_from_var(entry, entry_src);
         } else if ($3.type == GINT) {
-          mips_assign_var_i(output, entry, $3.value.ival);
+          mips_assign_var_i(entry, $3.value.ival);
         } else if ($3.type == GFLOAT) {
-          mips_assign_var_f(output, entry, $3.value.fval);
+          mips_assign_var_f(entry, $3.value.fval);
         }
       }
     | KWPRINTSTR '(' STRING ')' { 
         char str[32];
         sprintf(str, "str%d", str_counter++);
-        mips_add_data(output, str, ".asciiz", $3);
-        mips_print_str(output, str);
+        mips_add_data(str, ".asciiz", $3);
+        mips_print_str(str);
       }
     | KWPRINT '(' ID ')' { 
         sym* entry = symtab_get_sym(&st, $3);
         if (entry == NULL){
-          add_not_existing_sym_log($3, yylineno);
+          add_not_existing_sym_log($3);
         } else {
-          mips_print_var(output, entry);
+          mips_print_var(entry);
         }
       }
     ;
@@ -122,7 +121,7 @@ E:
       ID {
         sym* entry = symtab_get_sym(&st, $1);
         if (entry == NULL) {
-          add_not_existing_sym_log($1, yylineno);
+          add_not_existing_sym_log($1);
         } else {
           $$.type = GVAR;
           $$.value.sval = $1;
@@ -147,7 +146,7 @@ int main(int argc, char** argv) {
 
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
-    output = mips_create_output();
+    mips_create_output();
     if (!output) {
         fprintf(stderr, "Failed to create MIPS output.\n");
         return 1;
@@ -161,20 +160,20 @@ int main(int argc, char** argv) {
 
     yyparse();
 
-    if (logger.nb_errors != 0) {
-        for (int i = 0; i < logger.nb_errors; i++) {
+    if (logger->nb_errors != 0) {
+        for (int i = 0; i < logger->nb_errors; i++) {
             fprintf(stderr, "Error in file %s at line %d: %s\n",
-              logger.filename,
-              logger.error_lines[i],
-              logger.errors[i]);
-            fprintf(stderr, "    > %s\n", logger.error_contexts[i]);
+              logger->filename,
+              logger->error_lines[i],
+              logger->errors[i]);
+            fprintf(stderr, "    > %s\n", logger->error_contexts[i]);
         }
     }
     else {
-      mips_write_to_file(output, "output.s");
+      mips_write_to_file("output.s");
     }
     
-    mips_free(output);
+    mips_free();
     error_logger_free();
 }
 

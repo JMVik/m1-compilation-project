@@ -39,15 +39,17 @@ typedef struct mips_output {
     mips_func main;
 } mips_output;
 
-mips_output* mips_create_output();
-void mips_free(mips_output* output);
-void mips_add_data(mips_output* output, char* sym, char* type, char* value);
-void mips_add_globl(mips_output* output, char* sym);
-void mips_write_to_file(mips_output* output, char* filename);
-void mips_print_str(mips_output* output, char* sym);
-void mips_print_var(mips_output* output, sym* sym_entry);
-void mips_assign_var_from_var(mips_output* output, sym* sym_entry_dest, sym* sym_entry_src);
-void mips_assign_var_i(mips_output* output, sym* sym_entry, int value);
-void mips_assign_var_f(mips_output* output, sym* sym_entry, float value);
+extern mips_output* output;
+
+void mips_create_output();
+void mips_free();
+void mips_add_data(char* sym, char* type, char* value);
+void mips_add_globl(char* sym);
+void mips_write_to_file(char* filename);
+void mips_print_str(char* sym);
+void mips_print_var(sym* sym_entry);
+void mips_assign_var_from_var(sym* sym_entry_dest, sym* sym_entry_src);
+void mips_assign_var_i(sym* sym_entry, int value);
+void mips_assign_var_f(sym* sym_entry, float value);
 
 #endif // MIPS_H
