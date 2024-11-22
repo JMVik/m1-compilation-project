@@ -147,29 +147,14 @@ int main(int argc, char** argv) {
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
     mips_create_output();
-    if (!output) {
-        fprintf(stderr, "Failed to create MIPS output.\n");
-        return 1;
-    }
 
     error_logger_init(argv[1]);
-    if (!logger) {
-        fprintf(stderr, "Failed to create logger.\n");
-        return 1;
-    }
 
     yyparse();
 
     if (logger->nb_errors != 0) {
-        for (int i = 0; i < logger->nb_errors; i++) {
-            fprintf(stderr, "Error in file %s at line %d: %s\n",
-              logger->filename,
-              logger->error_lines[i],
-              logger->errors[i]);
-            fprintf(stderr, "    > %s\n", logger->error_contexts[i]);
-        }
-    }
-    else {
+      print_logged_errors();
+    } else {
       mips_write_to_file("output.s");
     }
     

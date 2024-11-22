@@ -23,9 +23,14 @@ void write_main(FILE* file);
 //
 void mips_create_output() {
     output = calloc(1, sizeof(mips_output));
+    if (!output) {
+        fprintf(stderr, "Failed to create MIPS output.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 void mips_free() {
+    if (!output) return;
     free(output);
 }
 
