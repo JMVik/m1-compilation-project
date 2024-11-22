@@ -90,7 +90,7 @@ I :
       ID '=' E {
         sym* entry = symtab_get_sym($1);
         if (entry == NULL){
-          add_not_existing_sym_log($1);
+          add_sym_error_log("Symbol '%s' doesn't exist.", $1);
         } else if ($3.type == GVAR) {
           sym* entry_src = symtab_get_sym($3.value.sval);
           mips_assign_var_from_var(entry, entry_src);
@@ -109,7 +109,7 @@ I :
     | KWPRINT '(' ID ')' { 
         sym* entry = symtab_get_sym($3);
         if (entry == NULL){
-          add_not_existing_sym_log($3);
+          add_sym_error_log("Symbol '%s' doesn't exist.", $3);
         } else {
           mips_print_var(entry);
         }
@@ -120,7 +120,7 @@ E:
       ID {
         sym* entry = symtab_get_sym($1);
         if (entry == NULL) {
-          add_not_existing_sym_log($1);
+          add_sym_error_log("Symbol '%s' doesn't exist.", $1);
         } else {
           $$.type = GVAR;
           $$.value.sval = $1;

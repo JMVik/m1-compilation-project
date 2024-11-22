@@ -27,6 +27,6 @@ void symtab_init();
 void symtab_free();
 bool symtab_add_sym(char* sym, sym_type type);
 sym* symtab_get_sym(char* sym);
-void add_not_existing_sym_log(char* identifier);
+void add_sym_error_log(char* sentence, char* sym);
 
 #endif // SYMTAB_H

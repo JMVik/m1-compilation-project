@@ -1,0 +1,6 @@
+Error in file corec/multiplevariable_err.corec at line 3: Symbol 'N' already exists.
+    > Loc: N, N, Y=24, alpha=1.20
+
+Error in file corec/multiplevariable_err.corec at line 6: Symbol 'X' doesn't exist.
+    > X = 2;
+
