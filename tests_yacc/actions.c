@@ -8,6 +8,8 @@
 #include "types.h"
 #include "error_logger.h"
 
+int str_counter = 1;
+
 void declare_symbol(const char* id, enum type sym_type, const expr* value) {
     char buffer[64] = {0};
     if (value) {
@@ -64,12 +66,34 @@ void handle_assignment(const char* id, const expr* value) {
         return;
     }
 
-    if (value->type == GVAR) {
-        sym* src_entry = symtab_get_sym(value->value.sval);
-        mips_assign_var_from_var(entry, src_entry);
-    } else if (value->type == GINT) {
-        mips_assign_var_i(entry, value->value.ival);
-    } else if (value->type == GFLOAT) {
-        mips_assign_var_f(entry, value->value.fval);
+    switch (value->type) {
+        case GVAR:
+            sym* src_entry = symtab_get_sym(value->value.sval);
+            mips_assign_var_from_var(entry, src_entry);
+            break;
+        case GINT:
+            mips_assign_var_i(entry, value->value.ival);
+            break;
+        case GFLOAT:
+            mips_assign_var_f(entry, value->value.fval);
+            break;
+        default:
+            error_logger_add(sym_type_not_exist_str, value->type);
+    }
+}
+
+void printstr(char* str) {
+    char strval[32];
+    sprintf(strval, "str%d", str_counter++);
+    mips_add_data(strval, ".asciiz", str);
+    mips_print_str(strval);
+}
+
+void printid(char* id) {
+    sym* entry = symtab_get_sym(id);
+    if (!entry){
+        error_logger_add(sym_not_exist_str, id);
+    } else {
+        mips_print_var(entry);
     }
 }

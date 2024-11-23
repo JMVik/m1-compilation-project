@@ -11,8 +11,6 @@
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
-
-    int str_counter = 1;
 %}
 
 %union {
@@ -64,33 +62,9 @@ LISTEI :
     ;
 
 I :
-      ID '=' E {
-        sym* entry = symtab_get_sym($1);
-        if (entry == NULL){
-          error_logger_add(sym_not_exist_str, $1);
-        } else if ($3.type == GVAR) {
-          sym* entry_src = symtab_get_sym($3.value.sval);
-          mips_assign_var_from_var(entry, entry_src);
-        } else if ($3.type == GINT) {
-          mips_assign_var_i(entry, $3.value.ival);
-        } else if ($3.type == GFLOAT) {
-          mips_assign_var_f(entry, $3.value.fval);
-        }
-      }
-    | KWPRINTSTR '(' STRING ')' { 
-        char str[32];
-        sprintf(str, "str%d", str_counter++);
-        mips_add_data(str, ".asciiz", $3);
-        mips_print_str(str);
-      }
-    | KWPRINT '(' ID ')' { 
-        sym* entry = symtab_get_sym($3);
-        if (entry == NULL){
-          error_logger_add(sym_not_exist_str, $3);
-        } else {
-          mips_print_var(entry);
-        }
-      }
+      ID '=' E { handle_assignment($1, &$3); }
+    | KWPRINTSTR '(' STRING ')' { printstr($3); }
+    | KWPRINT '(' ID ')' { printid($3); }
     ;
 
 E: 

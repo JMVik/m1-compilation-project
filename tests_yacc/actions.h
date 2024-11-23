@@ -7,5 +7,7 @@
 
 void declare_symbol(const char* id, enum type sym_type, const expr* value);
 void handle_assignment(const char* id, const expr* value);
+void printstr(char* str);
+void printid(char* id);
 
 #endif
