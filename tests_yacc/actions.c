@@ -9,7 +9,6 @@
 #include "error_logger.h"
 
 void declare_symbol(const char* id, enum type sym_type, const expr* value) {
-    if (!symtab_add_sym(id, sym_type)) return;
     char buffer[64] = {0};
     if (value) {
         switch (sym_type) {
@@ -21,17 +20,22 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                     return;
                 }
                 if (strcmp(valType, ".word") == 0) {
+                    if (!symtab_add_sym(id, SINT)) return;
                     mips_add_data(id, ".word", valValue);
                 } else if (strcmp(valType, ".float") == 0) {
+                    if (!symtab_add_sym(id, SFLOAT)) return;
                     mips_add_data(id, ".float", valValue);
                 } else {
                     error_logger_add(sym_type_not_exist_str, (char*)sym_type);
                 }
+                break;
             case GINT:
+                if (!symtab_add_sym(id, SINT)) return;
                 snprintf(buffer, sizeof(buffer), "%d", value->value.ival);
                 mips_add_data(id, ".word", buffer);
                 break;
             case GFLOAT:
+                if (!symtab_add_sym(id, SFLOAT)) return;
                 snprintf(buffer, sizeof(buffer), "%0.2f", value->value.fval);
                 mips_add_data(id, ".float", buffer);
                 break;
@@ -39,6 +43,7 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                 error_logger_add(sym_type_not_exist_str, (char*)sym_type);
         }
     } else {
+        if (!symtab_add_sym(id, sym_type)) return;
         switch (sym_type) {
             case SINT:
                 mips_add_data(id, ".word", "0");
