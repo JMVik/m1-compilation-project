@@ -1,0 +1,11 @@
+#ifndef ACTIONS_H
+#define ACTIONS_H
+
+#include "types.h"
+#include "symtab.h"
+#include "mips.h"
+
+void declare_symbol(const char* id, enum type sym_type, const expr* value);
+void handle_assignment(const char* id, const expr* value);
+
+#endif

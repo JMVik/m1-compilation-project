@@ -1,0 +1,70 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+#include "actions.h"
+#include "symtab.h"
+#include "types.h"
+#include "error_logger.h"
+
+void declare_symbol(const char* id, enum type sym_type, const expr* value) {
+    if (!symtab_add_sym(id, sym_type)) return;
+    char buffer[64] = {0};
+    if (value) {
+        switch (sym_type) {
+            case GVAR:
+                char* valType = mips_get_data(value->value.sval, true);
+                char* valValue = mips_get_data(value->value.sval, false);
+                if (!valType || !valValue) {
+                    error_logger_add(data_not_exist_str, value->value.sval);
+                    return;
+                }
+                if (strcmp(valType, ".word") == 0) {
+                    mips_add_data(id, ".word", valValue);
+                } else if (strcmp(valType, ".float") == 0) {
+                    mips_add_data(id, ".float", valValue);
+                } else {
+                    error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+                }
+            case GINT:
+                snprintf(buffer, sizeof(buffer), "%d", value->value.ival);
+                mips_add_data(id, ".word", buffer);
+                break;
+            case GFLOAT:
+                snprintf(buffer, sizeof(buffer), "%0.2f", value->value.fval);
+                mips_add_data(id, ".float", buffer);
+                break;
+            default:
+                error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+        }
+    } else {
+        switch (sym_type) {
+            case SINT:
+                mips_add_data(id, ".word", "0");
+                break;
+            case SFLOAT:
+                mips_add_data(id, ".float", "0.0");
+                break;
+            default:
+                error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+        }
+    }
+}
+
+void handle_assignment(const char* id, const expr* value) {
+    sym* entry = symtab_get_sym(id);
+    if (!entry) {
+        error_logger_add(sym_not_exist_str, id);
+        return;
+    }
+
+    if (value->type == GVAR) {
+        sym* src_entry = symtab_get_sym(value->value.sval);
+        mips_assign_var_from_var(entry, src_entry);
+    } else if (value->type == GINT) {
+        mips_assign_var_i(entry, value->value.ival);
+    } else if (value->type == GFLOAT) {
+        mips_assign_var_f(entry, value->value.fval);
+    }
+}

@@ -1,6 +1,7 @@
 #ifndef MIPS_H
 #define MIPS_H
 
+#include <stdbool.h>
 #include "symtab.h"
 
 #define MAX_DATA 100
@@ -43,8 +44,9 @@ extern mips_output* output;
 
 void mips_create_output();
 void mips_free();
-void mips_add_data(char* sym, char* type, char* value);
+void mips_add_data(const char* sym, char* type, char* value);
 void mips_add_globl(char* sym);
+char* mips_get_data(const char* sym, bool get_type);
 void mips_write_to_file(char* filename);
 void mips_print_str(char* sym);
 void mips_print_var(sym* sym_entry);

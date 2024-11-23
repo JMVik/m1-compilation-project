@@ -48,9 +48,9 @@ bool limit_reached(mips_common common, char* element, int max){
 }
 
 //
-// Fonctions d'ajout de variables
+// Fonctions d'ajout/obtention de variables
 //
-void mips_add_data(char* sym, char* type, char* value) {
+void mips_add_data(const char* sym, char* type, char* value) {
     if (limit_reached(output->data.common, "Data", MAX_DATA)) return;
     output->data.sym[output->data.common.nb] = strdup(sym);
     output->data.type[output->data.common.nb] = strdup(type);
@@ -66,6 +66,19 @@ void mips_add_globl(char* sym) {
 void add_instruction(const char* instr){
     if (limit_reached(output->main.common, "Intruction", MAX_INSTR)) return;
     output->main.instr[output->main.common.nb++] = strdup(instr);
+}
+
+char* mips_get_data(const char* sym, bool get_type) {
+    for (int i = 0; i < output->data.common.nb; i++) {
+        if (strcmp(output->data.sym[i], sym) == 0) {
+            if (get_type) {
+                return output->data.type[i];
+            }
+            return output->data.value[i];
+        }
+    }
+    error_logger_add(sym_not_exist_str, sym);
+    return NULL;
 }
 
 //

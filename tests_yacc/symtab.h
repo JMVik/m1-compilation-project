@@ -25,8 +25,7 @@ extern symtab* st;
 
 void symtab_init();
 void symtab_free();
-bool symtab_add_sym(char* sym, sym_type type);
-sym* symtab_get_sym(char* sym);
-void add_sym_error_log(char* sentence, char* sym);
+bool symtab_add_sym(const char* sym, sym_type type);
+sym* symtab_get_sym(const char* sym);
 
 #endif // SYMTAB_H

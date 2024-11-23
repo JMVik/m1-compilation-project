@@ -32,9 +32,9 @@ void symtab_free(){
 //
 // Fonction d'ajout/obtention d'un symbole
 //
-bool symtab_add_sym(char* sym, sym_type type) {
+bool symtab_add_sym(const char* sym, sym_type type) {
     if (symtab_get_sym(sym) != NULL) {
-        add_sym_error_log("Symbol '%s' already exists.", sym);
+        error_logger_add(sym_already_exist_str, sym);
         return false;
     }
     st->tab[st->nb_sym].sym = strdup(sym);
@@ -43,20 +43,11 @@ bool symtab_add_sym(char* sym, sym_type type) {
     return true;
 }
 
-sym* symtab_get_sym(char* sym) {
+sym* symtab_get_sym(const char* sym) {
     for (int i = 0; i < st->nb_sym; i++) {
         if (strcmp(st->tab[i].sym, sym) == 0) {
             return &st->tab[i];
         }
     }
     return NULL;
-}
-
-//
-// Fonction d'erreur sur les symboles
-//
-void add_sym_error_log(char* sentence, char* sym){
-    char error_message[256];
-    snprintf(error_message, sizeof(error_message), sentence, sym);
-    error_logger_add(error_message);
 }
