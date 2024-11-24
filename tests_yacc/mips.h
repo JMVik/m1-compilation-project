@@ -44,7 +44,7 @@ extern mips_output* output;
 
 void mips_create_output();
 void mips_free();
-void mips_add_data(const char* sym, char* type, char* value);
+void mips_add_data(const char* sym, const char* type, const char* value);
 void mips_add_globl(char* sym);
 char* mips_get_data(const char* sym, bool get_type);
 void mips_write_to_file(char* filename);

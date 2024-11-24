@@ -8,7 +8,7 @@
 // Liste des strings d'erreurs
 #define ERR_SYM_ALREADY_EXIST "Symbol '%s' already exists."
 #define ERR_SYM_NOT_EXIST "Symbol '%s' doesn't exist."
-#define ERR_SYM_TYPE_NOT_EXIST "Symbol type '%s' doesn't exist."
+#define ERR_SYM_TYPE_NOT_EXIST "Unhandled value type '%s' for '%s'."
 #define ERR_SYM_MEMORY_ALLOCATION_FAIL "Memory allocation failed while retrieving symbol '%s'."
 #define ERR_SYM_VALUE_NOT_EXIST "Symbol '%s' not found in data segment."
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."

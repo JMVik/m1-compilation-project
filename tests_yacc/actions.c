@@ -8,6 +8,8 @@
 #include "types.h"
 #include "error_logger.h"
 
+void add_sym_with_data(const char* id, enum type sym_type, const char* data_type, const char* value);
+
 int str_counter = 1;
 
 void declare_symbol(const char* id, enum type sym_type, const expr* value) {
@@ -22,41 +24,41 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                     return;
                 }
                 if (strcmp(valType, ".word") == 0) {
-                    if (!symtab_add_sym(id, SINT)) return;
-                    mips_add_data(id, ".word", valValue);
+                    add_sym_with_data(id, SINT, ".word", valValue);
                 } else if (strcmp(valType, ".float") == 0) {
-                    if (!symtab_add_sym(id, SFLOAT)) return;
-                    mips_add_data(id, ".float", valValue);
+                    add_sym_with_data(id, SFLOAT, ".float", valValue);
                 } else {
-                    error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
+                    error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
                 }
                 break;
             case GINT:
-                if (!symtab_add_sym(id, SINT)) return;
                 snprintf(buffer, sizeof(buffer), "%d", value->value.ival);
-                mips_add_data(id, ".word", buffer);
+                add_sym_with_data(id, SINT, ".word", buffer);
                 break;
             case GFLOAT:
-                if (!symtab_add_sym(id, SFLOAT)) return;
                 snprintf(buffer, sizeof(buffer), "%0.2f", value->value.fval);
-                mips_add_data(id, ".float", buffer);
+                add_sym_with_data(id, SFLOAT, ".float", buffer);
                 break;
             default:
-                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
+                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
         }
     } else {
-        if (!symtab_add_sym(id, sym_type)) return;
         switch (sym_type) {
             case SINT:
-                mips_add_data(id, ".word", "0");
+                add_sym_with_data(id, SINT, ".word", "0");
                 break;
             case SFLOAT:
-                mips_add_data(id, ".float", "0.0");
+                add_sym_with_data(id, SFLOAT, ".float", "0.0");
                 break;
             default:
-                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
+                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
         }
     }
+}
+
+void add_sym_with_data(const char* id, enum type sym_type, const char* data_type, const char* value) {
+    if (!symtab_add_sym(id, sym_type)) return;
+    mips_add_data(id, data_type, value);
 }
 
 expr get_symbol(const char* id) {
@@ -92,7 +94,8 @@ void handle_assignment(const char* id, const expr* value) {
             mips_assign_var_f(entry, value->value.fval);
             break;
         default:
-            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, value->type);
+            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, value->type, id);
+            break;
     }
 }
 
@@ -105,8 +108,7 @@ void printstr(char* str) {
 
 void printid(char* id) {
     sym* entry = symtab_get_sym(id);
-    if (!entry){
-        fprintf(stderr, "ah oue ?");
+    if (!entry) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
     } else {
         mips_print_var(entry);

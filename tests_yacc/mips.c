@@ -48,7 +48,7 @@ bool limit_reached(mips_common common, char* element, int max){
 //
 // Fonctions d'ajout/obtention de variables
 //
-void mips_add_data(const char* sym, char* type, char* value) {
+void mips_add_data(const char* sym, const char* type, const char* value) {
     if (limit_reached(output->data.common, "Data", MAX_DATA)) return;
     output->data.sym[output->data.common.nb] = strdup(sym);
     output->data.type[output->data.common.nb] = strdup(type);
