@@ -1,9 +1,11 @@
 prog nomprog {
     def Main {
-        Loc: N, Y=24, alpha=1.20
+        Loc: N, Y=24, X=Y, alpha=1.20
         Rec: {
+            printstr("X vaut : ");
+            print(X);
             N = 17;
-            printstr("N vaut : ");
+            printstr("\nN vaut : ");
             print(N);
             printstr("\nY vaut : ");
             print(Y);

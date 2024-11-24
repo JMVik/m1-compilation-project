@@ -1,127 +1,188 @@
 #include "mips.h"
+#include "error_logger.h"
+#include "lexer.h"
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
-void write_data_segment(mips_output* output, FILE* file);
-void write_text_segment(mips_output* output, FILE* file);
-void write_globl_segment(mips_output* output, FILE* file);
-void write_main(mips_output* output, FILE* file);
+mips_output* output = NULL;
 
-mips_output* mips_create_output() {
-    return calloc(1, sizeof(mips_output));
+bool limit_reached(mips_common common, char* element, int max);
+
+void add_instruction(const char* instr);
+
+void write_data_segment(FILE* file);
+void write_text_segment(FILE* file);
+void write_globl_segment(FILE* file);
+void write_main(FILE* file);
+
+//
+// Fonctions d'initialisation et de destruction
+//
+void mips_create_output() {
+    output = calloc(1, sizeof(mips_output));
+    if (!output) {
+        fprintf(stderr, "Failed to create MIPS output.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
-void mips_free(mips_output* output) {
+void mips_free() {
+    if (!output) return;
     free(output);
 }
 
-void mips_add_data(mips_output* output, char* sym, char* type, char* value) {
-    output->data.sym[output->data.nb_data] = strdup(sym);
-    output->data.type[output->data.nb_data] = strdup(type);
-    output->data.value[output->data.nb_data] = strdup(value);
-    output->data.nb_data++;
+//
+// Fonctions de vérifications
+//
+bool limit_reached(mips_common common, char* element, int max){
+    if (common.nb >= max) {
+        error_logger_add(ERR_SEGMENT_LIMIT_REACHED, element, max);
+        return true;
+    }
+    return false;
 }
 
-void mips_add_globl(mips_output* output, char* sym) {
-    output->globl.sym[output->globl.nb_globl] = strdup(sym);
-    output->globl.nb_globl++;
+//
+// Fonctions d'ajout/obtention de variables
+//
+void mips_add_data(const char* sym, const char* type, const char* value) {
+    if (limit_reached(output->data.common, "Data", MAX_DATA)) return;
+    output->data.sym[output->data.common.nb] = strdup(sym);
+    output->data.type[output->data.common.nb] = strdup(type);
+    output->data.value[output->data.common.nb] = strdup(value);
+    output->data.common.nb++;
 }
 
-void mips_write_to_file(mips_output* output, char* filename) {
-    output->main.instr[output->main.nb_instr++] = "li $v0, 10";
-    output->main.instr[output->main.nb_instr++] = "syscall";
+void mips_add_globl(char* sym) {
+    if (limit_reached(output->globl.common, "Global", MAX_DATA)) return;
+    output->globl.sym[output->globl.common.nb++] = strdup(sym);
+}
+
+void add_instruction(const char* instr){
+    if (limit_reached(output->main.common, "Intruction", MAX_INSTR)) return;
+    output->main.instr[output->main.common.nb++] = strdup(instr);
+}
+
+char* mips_get_data(const char* sym, bool get_type) {
+    for (int i = 0; i < output->data.common.nb; i++) {
+        if (strcmp(output->data.sym[i], sym) == 0) {
+            if (get_type) {
+                return output->data.type[i];
+            }
+            return output->data.value[i];
+        }
+    }
+    error_logger_add(ERR_SYM_NOT_EXIST, sym);
+    return NULL;
+}
+
+//
+// Fonctions d'affectation des variables
+//
+void mips_assign_var_from_var(sym* sym_entry_dest, sym* sym_entry_src) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry_dest->sym);
+    add_instruction(instr);
+
+    if (sym_entry_src->type == SINT){
+        snprintf(instr, 128, "la $t1, %s", sym_entry_src->sym);
+        add_instruction(instr);
+        add_instruction("lw $t1, 0($t1)");
+        add_instruction("sw $t1, 0($t0)");
+    }
+}
+
+void mips_assign_var_i(sym* sym_entry, int value) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    add_instruction(instr);
+    snprintf(instr, 128, "li $t1, %d", value);
+    add_instruction(instr);
+    add_instruction("sw $t1, 0($t0)");
+}
+
+void mips_assign_var_f(sym* sym_entry, float value) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    add_instruction(instr);
+    snprintf(instr, 128, "li.s $f1, %f", value);
+    add_instruction(instr);
+    add_instruction("s.s $f1, 0($t0)");
+}
+
+//
+// Fonctions d'affichage des variables
+//
+void mips_print_str(char* sym) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $a0, %s", sym);
+    add_instruction("li $v0, 4");
+    add_instruction(instr);
+    add_instruction("syscall");
+}
+
+void mips_print_var(sym* sym_entry) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    add_instruction(instr);
+    if (sym_entry->type == SINT) {
+        add_instruction("lw $a0, 0($t0)");
+        add_instruction("li $v0, 1");
+        add_instruction("syscall");
+    } else if (sym_entry->type == SFLOAT) {
+        add_instruction("l.s $f12, 0($t0)");
+        add_instruction("li $v0, 2");
+        add_instruction("syscall");
+    }
+}
+
+//
+// Fonctions d'écriture du fichier MIPS
+//
+void mips_write_to_file(char* filename) {
+    add_instruction("li $v0, 10");
+    add_instruction("syscall");
 
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
         fprintf(stderr, "Error opening file %s\n", filename);
         exit(1);
     }
-    write_data_segment(output, file);
-    write_text_segment(output, file);
-    write_globl_segment(output, file);
-    write_main(output, file);
+    write_data_segment(file);
+    write_text_segment(file);
+    write_globl_segment(file);
+    write_main(file);
+
+    fclose(file);
 }
 
-void mips_print_str(mips_output* output, char* sym) {
-    char instr[128] = {0};
-    snprintf(instr, 128, "la $a0, %s", sym);
-    output->main.instr[output->main.nb_instr++] = "li $v0, 4";
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    output->main.instr[output->main.nb_instr++] = "syscall";
-}
-
-void mips_assign_var_from_var(mips_output* output, sym* sym_entry_dest, sym* sym_entry_src) {
-    char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry_dest->sym);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-
-    if (sym_entry_src->type == SINT){
-        snprintf(instr, 128, "la $t1, %s", sym_entry_src->sym);
-        output->main.instr[output->main.nb_instr++] = strdup(instr);
-        output->main.instr[output->main.nb_instr++] = "lw $t1, 0($t1)";
-        output->main.instr[output->main.nb_instr++] = "sw $t1, 0($t0)";
-    }
-}
-
-void mips_assign_var_i(mips_output* output, sym* sym_entry, int value) {
-    char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    snprintf(instr, 128, "li $t1, %d", value);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    output->main.instr[output->main.nb_instr++] = "sw $t1, 0($t0)";
-}
-
-void mips_assign_var_f(mips_output* output, sym* sym_entry, float value) {
-    char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    snprintf(instr, 128, "li.s $f1, %f", value);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    output->main.instr[output->main.nb_instr++] = "s.s $f1, 0($t0)";
-}
-
-void mips_print_var(mips_output* output, sym* sym_entry) {
-    char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
-    output->main.instr[output->main.nb_instr++] = strdup(instr);
-    if (sym_entry->type == SINT) {
-        output->main.instr[output->main.nb_instr++] = "lw $a0, 0($t0)";
-        output->main.instr[output->main.nb_instr++] = "li $v0, 1";
-        output->main.instr[output->main.nb_instr++] = "syscall";
-    } else if (sym_entry->type == SFLOAT) {
-        output->main.instr[output->main.nb_instr++] = "l.s $f12, 0($t0)";
-        output->main.instr[output->main.nb_instr++] = "li $v0, 2";
-        output->main.instr[output->main.nb_instr++] = "syscall";
-    }
-}
-
-void write_data_segment(mips_output* output, FILE* file) {
+void write_data_segment(FILE* file) {
     fprintf(file, ".data\n");
-    for (int i = 0; i < output->data.nb_data; i++) {
+    for (int i = 0; i < output->data.common.nb; i++) {
         fprintf(file, "%s: %s %s\n", output->data.sym[i], output->data.type[i], output->data.value[i]);
     }
 }
 
-void write_text_segment(mips_output* output, FILE* file) {
+void write_text_segment(FILE* file) {
     fprintf(file, ".text\n");
-    for (int i = 0; i < output->text.nb_text; i++) {
+    for (int i = 0; i < output->text.common.nb; i++) {
         fprintf(file, "%s\n", output->text.sym[i]);
     }
 }
 
-void write_globl_segment(mips_output* output, FILE* file) {
+void write_globl_segment(FILE* file) {
     fprintf(file, ".globl main\n");
-    for (int i = 0; i < output->globl.nb_globl; i++) {
+    for (int i = 0; i < output->globl.common.nb; i++) {
         fprintf(file, "%s\n", output->globl.sym[i]);
     }
 }
 
-void write_main(mips_output* output, FILE* file) {
+void write_main(FILE* file) {
     fprintf(file, "main:\n");
-    for (int i = 0; i < output->main.nb_instr; i++) {
+    for (int i = 0; i < output->main.common.nb; i++) {
         fprintf(file, "    %s\n", output->main.instr[i]);
     }
 }
