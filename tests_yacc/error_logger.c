@@ -92,7 +92,7 @@ char* get_line_from_file(const char* filename) {
 
     fclose(file);
     free(buffer);
-    return NULL;
+    return "<no context available>";
 }
 
 void trim_leading_spaces(char* line) {
