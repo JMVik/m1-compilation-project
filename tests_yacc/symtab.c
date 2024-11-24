@@ -34,7 +34,7 @@ void symtab_free(){
 //
 bool symtab_add_sym(const char* sym, sym_type type) {
     if (symtab_get_sym(sym) != NULL) {
-        error_logger_add(sym_already_exist_str, sym);
+        error_logger_add(ERR_SYM_ALREADY_EXIST, sym);
         return false;
     }
     st->tab[st->nb_sym].sym = strdup(sym);

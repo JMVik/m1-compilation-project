@@ -39,9 +39,7 @@ void mips_free() {
 //
 bool limit_reached(mips_common common, char* element, int max){
     if (common.nb >= max) {
-        char err_msg[128] = {0};
-        snprintf(err_msg, 128, "%s segment limit exceeded (limit: %d)", element, max);
-        error_logger_add(err_msg);
+        error_logger_add(ERR_SEGMENT_LIMIT_REACHED, element, max);
         return true;
     }
     return false;
@@ -77,7 +75,7 @@ char* mips_get_data(const char* sym, bool get_type) {
             return output->data.value[i];
         }
     }
-    error_logger_add(sym_not_exist_str, sym);
+    error_logger_add(ERR_SYM_NOT_EXIST, sym);
     return NULL;
 }
 

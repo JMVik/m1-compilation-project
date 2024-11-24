@@ -1,5 +1,6 @@
 %{
     #include <stdio.h>
+    #include <stdlib.h>
     #include "types.h"
     #include "mips.h"
     #include "symtab.h"
@@ -68,15 +69,7 @@ I :
     ;
 
 E: 
-      ID {
-        sym* sym = symtab_get_sym($1);
-        if (!sym) {
-          error_logger_add(sym_not_exist_str, $1);
-        } else {
-          $$.type = GVAR;
-          $$.value.sval = sym->sym;
-        }
-      }
+      ID { $$ = get_symbol($1); }
     | TINT { $$.type = GINT; $$.value.ival = $1; }
     | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
     ;
@@ -86,6 +79,11 @@ int main(int argc, char** argv) {
     #if YYDEBUG
         yydebug = 0;
     #endif
+
+    if (argc > 2) {
+      fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
+      exit(EXIT_FAILURE);
+    }
 
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
@@ -101,12 +99,16 @@ int main(int argc, char** argv) {
       mips_write_to_file("output.s");
     }
     
+    if (argc > 1) {
+      fclose(yyin);
+    }
+
     symtab_free();
     mips_free();
     error_logger_free();
 }
 
 int yyerror(char* s) {
-    printf("Error : %s\n", s);
+    error_logger_add("Parser error : %s", s);
     return 0;
 }

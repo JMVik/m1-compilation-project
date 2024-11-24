@@ -8,7 +8,7 @@ prog nomprog {
             print(N);
             printstr("\nY vaut : ");
             print(Y);
-            Y = N;
+            Y = X;
             printstr("\nY vaut : ");
             print(Y);
             printstr("\nalpha vaut : ");

@@ -12,14 +12,6 @@ error_logger* logger = NULL;
 char* get_line_from_file(const char* filename);
 void trim_leading_spaces(char *line);
 
-// Liste des strings d'erreurs
-const char sym_already_exist_str[] = "Symbol '%s' already exists.";
-const char sym_not_exist_str[] = "Symbol '%s' doesn't exist.";
-const char sym_type_not_exist_str[] = "Symbol type '%s' doesn't exist.";
-const char sym_memory_allocation_fail_str[] = "Memory allocation failed while retrieving symbol '%s'.";
-const char sym_value_not_exist_str[] = "Symbol '%s' not found in data segment.";
-const char data_not_exist_str[] = "Data '%s' not found in data segment.";
-
 //
 // Fonctions d'initialisation et de destruction
 //
@@ -68,7 +60,7 @@ void error_logger_add(const char* format, ...) {
         logger->nb_errors++;
         free(context);
     } else {
-        fprintf(stderr, "Error log full: unable to log another message (limit : %d\n", MAX_ERR_LOGS);
+        fprintf(stderr, "Error log full: unable to log another message (limit : %d)\n", MAX_ERR_LOGS);
     }
 }
 
@@ -117,6 +109,7 @@ void trim_leading_spaces(char* line) {
 // Fonction pour afficher les erreurs
 //
 void print_logged_errors() {
+    fprintf(stderr, "Total number of errors in %s : %d\n", logger->filename, logger->nb_errors);
     for (int i = 0; i < logger->nb_errors; i++) {
         fprintf(stderr, "Error in file %s at line %d: %s\n",
             logger->filename,

@@ -18,7 +18,7 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                 char* valType = mips_get_data(value->value.sval, true);
                 char* valValue = mips_get_data(value->value.sval, false);
                 if (!valType || !valValue) {
-                    error_logger_add(data_not_exist_str, value->value.sval);
+                    error_logger_add(ERR_DATA_NOT_EXIST, value->value.sval);
                     return;
                 }
                 if (strcmp(valType, ".word") == 0) {
@@ -28,7 +28,7 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                     if (!symtab_add_sym(id, SFLOAT)) return;
                     mips_add_data(id, ".float", valValue);
                 } else {
-                    error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+                    error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
                 }
                 break;
             case GINT:
@@ -42,7 +42,7 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                 mips_add_data(id, ".float", buffer);
                 break;
             default:
-                error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
         }
     } else {
         if (!symtab_add_sym(id, sym_type)) return;
@@ -54,21 +54,35 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                 mips_add_data(id, ".float", "0.0");
                 break;
             default:
-                error_logger_add(sym_type_not_exist_str, (char*)sym_type);
+                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type);
         }
+    }
+}
+
+expr get_symbol(const char* id) {
+    sym* sym = symtab_get_sym(id);
+    if (!sym) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return (expr){ .type = GVAR, .value.sval = (char*)id };
+    } else {
+        return (expr){ .type = GVAR, .value.sval = sym->sym };
     }
 }
 
 void handle_assignment(const char* id, const expr* value) {
     sym* entry = symtab_get_sym(id);
     if (!entry) {
-        error_logger_add(sym_not_exist_str, id);
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
 
     switch (value->type) {
         case GVAR:
             sym* src_entry = symtab_get_sym(value->value.sval);
+            if (!src_entry) {
+                error_logger_add(ERR_SYM_NOT_EXIST, value->value.sval);
+                break;
+            }
             mips_assign_var_from_var(entry, src_entry);
             break;
         case GINT:
@@ -78,7 +92,7 @@ void handle_assignment(const char* id, const expr* value) {
             mips_assign_var_f(entry, value->value.fval);
             break;
         default:
-            error_logger_add(sym_type_not_exist_str, value->type);
+            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, value->type);
     }
 }
 
@@ -92,7 +106,8 @@ void printstr(char* str) {
 void printid(char* id) {
     sym* entry = symtab_get_sym(id);
     if (!entry){
-        error_logger_add(sym_not_exist_str, id);
+        fprintf(stderr, "ah oue ?");
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
     } else {
         mips_print_var(entry);
     }
