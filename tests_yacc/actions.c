@@ -71,32 +71,121 @@ expr get_symbol(const char* id) {
     }
 }
 
-void handle_assignment(const char* id, const expr* value) {
-    sym* entry = symtab_get_sym(id);
-    if (!entry) {
+
+
+void handle_operation(const char* id, const char* op, const expr* value) {
+    sym* dest_entry = symtab_get_sym(id);
+    if (!dest_entry) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
 
-    switch (value->type) {
+    if (strcmp(op, "=") == 0) {
+        handle_assignment(dest_entry, value);
+        return;
+    }
+
+    expr result;
+    if (!compute_operation(dest_entry, op, value, &result)) {
+        return;
+    }
+
+    handle_assignment(dest_entry, &result);
+}
+
+void handle_assignment(sym* dest, const expr* src) {
+    switch (src->type) {
         case GVAR:
-            sym* src_entry = symtab_get_sym(value->value.sval);
+            sym* src_entry = symtab_get_sym(src->value.sval);
             if (!src_entry) {
-                error_logger_add(ERR_SYM_NOT_EXIST, value->value.sval);
-                break;
+                error_logger_add(ERR_SYM_NOT_EXIST, src->value.sval);
+                return;
             }
-            mips_assign_var_from_var(entry, src_entry);
+            mips_assign_var_from_var(dest, src_entry);
             break;
         case GINT:
-            mips_assign_var_i(entry, value->value.ival);
+            mips_assign_var_i(dest, src->value.ival);
             break;
         case GFLOAT:
-            mips_assign_var_f(entry, value->value.fval);
+            mips_assign_var_f(dest, src->value.fval);
             break;
         default:
-            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, value->type, id);
+            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, src->type, dest->sym);
             break;
     }
+}
+
+bool compute_operation(sym* dest, const char* op, const expr* src, expr* result) {
+    expr dest_val;
+    char* valValue = mips_get_data(dest->sym, false);
+    if (!valValue) {
+        return false;
+    }
+
+    if (!check_types_compatibility(dest_val.type, src->type)) {
+        error_logger_add("Pas bon type %s\n", dest->sym); //ERR_TYPE_MISMATCH
+        return false;
+    }
+
+    if (dest_val.type == GINT) {
+        int val1 = dest_val.value.ival;
+        int val2 = (src->type == GINT) ? src->value.ival : (int)src->value.fval;
+        
+        result->type = GINT;
+        switch(op[0]) {
+            case '+': result->value.ival = val1 + val2; break;
+            case '-': result->value.ival = val1 - val2; break;
+            case '*': result->value.ival = val1 * val2; break;
+            case '/': 
+                if (val2 == 0) {
+                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
+                    return false;
+                }
+                result->value.ival = val1 / val2; 
+                break;
+            case '%':
+                if (val2 == 0) {
+                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
+                    return false;
+                }
+                result->value.ival = val1 % val2;
+                break;
+            default:
+                error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
+                return false;
+        }
+    } else if (dest_val.type == GFLOAT) {
+        float val1 = dest_val.value.fval;
+        float val2 = (src->type == GFLOAT) ? src->value.fval : (float)src->value.ival;
+        
+        result->type = GFLOAT;
+        switch(op[0]) {
+            case '+': result->value.fval = val1 + val2; break;
+            case '-': result->value.fval = val1 - val2; break;
+            case '*': result->value.fval = val1 * val2; break;
+            case '/': 
+                if (val2 == 0.0f) {
+                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
+                    return false;
+                }
+                result->value.fval = val1 / val2; 
+                break;
+            case '%':
+                error_logger_add("%s\n", dest->sym); //ERR_MOD_ON_FLOAT
+                return false;
+            default:
+                error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
+                return false;
+        }
+    }
+
+    return true;
+}
+
+bool check_types_compatibility(enum type type1, enum type type2) {
+    return (type1 == type2) || 
+           (type1 == GINT && type2 == GFLOAT) ||
+           (type1 == GFLOAT && type2 == GINT);
 }
 
 void printstr(char* str) {

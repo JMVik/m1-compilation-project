@@ -26,7 +26,13 @@
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
-%type <expr> E
+%type <expr> E T F
+%type <sval> OP
+
+%right '='
+%left '+' '-'
+%left '*' '/' '%'
+%right UMINUS
 
 %%
 PROG : 
@@ -63,12 +69,33 @@ LISTEI :
     ;
 
 I :
-      ID '=' E { handle_assignment($1, &$3); }
+      ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
     ;
 
-E: 
+OP :  
+      '+' { $$ = '+'; }
+    | '-' { $$ = '-'; }
+    | '*' { $$ = '*'; }
+    | '/' { $$ = '/'; }
+    | '=' { $$ = '='; }
+
+E : 
+      E '+' T
+    | E '-' T 
+    | '-' E %prec UMINUS
+    | T
+    ;
+
+T : 
+      T '*' F 
+    | T '/' F 
+    | T '%' F 
+    | F
+    ;
+
+F: 
       ID { $$ = get_symbol($1); }
     | TINT { $$.type = GINT; $$.value.ival = $1; }
     | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
