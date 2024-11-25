@@ -108,8 +108,15 @@ void mips_assign_var_f(sym* sym_entry, float value) {
     char instr[128] = {0};
     snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
-    snprintf(instr, 128, "li.s $f1, %f", value);
+
+    int int_value;
+    memcpy(&int_value, &value, sizeof(float));
+
+    snprintf(instr, 128, "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
     add_instruction(instr);
+    snprintf(instr, 128, "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
+    add_instruction(instr);
+    add_instruction("mtc1 $t1, $f1");
     add_instruction("s.s $f1, 0($t0)");
 }
 

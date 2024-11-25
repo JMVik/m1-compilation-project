@@ -139,7 +139,6 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
     }*/
 
     if (expr1.type == GINT) {
-        fprintf(stderr, "%d %s %d\n", expr1.value.ival, op, expr2.value.ival);
         int val1 = expr1.value.ival;
         int val2 = (expr2.type == GINT) ? expr2.value.ival : (int)expr2.value.fval;
         result->type = GINT;
@@ -166,7 +165,6 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
                 return NULL;
         }
     } else if (expr1.type == GFLOAT) {
-        fprintf(stderr, "%f %s %f\n", expr1.value.fval, op, expr2.value.fval);
         float val1 = expr1.value.fval;
         float val2 = (expr2.type == GFLOAT) ? expr2.value.fval : (float)expr2.value.ival;
         result->type = GFLOAT;
