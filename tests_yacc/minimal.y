@@ -1,6 +1,7 @@
 %{
     #include <stdio.h>
     #include <stdlib.h>
+    #include <string.h>
     #include "types.h"
     #include "mips.h"
     #include "symtab.h"
@@ -18,6 +19,7 @@
     char* sval;
     int ival;
     float fval;
+    char* op;
     expr expr;
 }
 
@@ -27,7 +29,7 @@
 %token <fval> TFLOAT
 %token Main 
 %type <expr> E T F
-%type <sval> OP
+%type <op> OP
 
 %right '='
 %left '+' '-'
@@ -75,24 +77,24 @@ I :
     ;
 
 OP :  
-      '+' { $$ = '+'; }
-    | '-' { $$ = '-'; }
-    | '*' { $$ = '*'; }
-    | '/' { $$ = '/'; }
-    | '=' { $$ = '='; }
+      '+' { $$ = strdup("+"); }
+    | '-' { $$ = strdup("-"); }
+    | '*' { $$ = strdup("*"); }
+    | '/' { $$ = strdup("/"); }
+    | '=' { $$ = strdup("="); }
 
 E : 
-      E '+' T
-    | E '-' T 
-    | '-' E %prec UMINUS
-    | T
+      E '+' T { expr* res = compute_operation($1, "+", $3); $$ = *res; free(res); }
+    | E '-' T { expr* res = compute_operation($1, "-", $3); $$ = *res; free(res); }
+    //| '-' E %prec UMINUS { $$ = -$2; }
+    | T { $$ = $1; }
     ;
 
 T : 
-      T '*' F 
-    | T '/' F 
-    | T '%' F 
-    | F
+      T '*' F { expr* res = compute_operation($1, "*", $3); $$ = *res; free(res); }
+    | T '/' F { expr* res = compute_operation($1, "/", $3); $$ = *res; free(res); }
+    | T '%' F { expr* res = compute_operation($1, "%", $3); $$ = *res; free(res); }
+    | F { $$ = $1; }
     ;
 
 F: 

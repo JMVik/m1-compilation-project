@@ -73,24 +73,24 @@ expr get_symbol(const char* id) {
 
 
 
-void handle_operation(const char* id, const char* op, const expr* value) {
+void handle_operation(const char* id, const char* op, expr* value) {
     sym* dest_entry = symtab_get_sym(id);
     if (!dest_entry) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
-
     if (strcmp(op, "=") == 0) {
         handle_assignment(dest_entry, value);
         return;
     }
 
-    expr result;
-    if (!compute_operation(dest_entry, op, value, &result)) {
+    expr dest = get_symbol(id);
+    expr* result = compute_operation(dest, op, *value);
+    if (!result) {
         return;
     }
 
-    handle_assignment(dest_entry, &result);
+    handle_assignment(dest_entry, result);
 }
 
 void handle_assignment(sym* dest, const expr* src) {
@@ -115,22 +115,33 @@ void handle_assignment(sym* dest, const expr* src) {
     }
 }
 
-bool compute_operation(sym* dest, const char* op, const expr* src, expr* result) {
-    expr dest_val;
-    char* valValue = mips_get_data(dest->sym, false);
-    if (!valValue) {
-        return false;
+expr* compute_operation(expr expr1, const char* op, expr expr2) {
+    expr* result = malloc(sizeof(expr));
+    if (!result) {
+        error_logger_add("Fail malloc"); //ERR_MALLOC_FAILED
+        return NULL;
+    }
+    /*
+    sym* sym1 = symtab_get_sym(expr1.value.sval);
+    if (!sym1) {
+        error_logger_add(ERR_SYM_NOT_EXIST, expr1.value.sval);
+        return NULL;
+    }
+    char* valType = mips_get_data(sym1->sym, true);
+    char* valValue = mips_get_data(sym1->sym, false);
+    if (!valValue || !valType) {
+        return NULL;
     }
 
-    if (!check_types_compatibility(dest_val.type, src->type)) {
+    if (!check_types_compatibility(valType, expr2.type)) {
         error_logger_add("Pas bon type %s\n", dest->sym); //ERR_TYPE_MISMATCH
-        return false;
-    }
+        return NULL;
+    }*/
 
-    if (dest_val.type == GINT) {
-        int val1 = dest_val.value.ival;
-        int val2 = (src->type == GINT) ? src->value.ival : (int)src->value.fval;
-        
+    if (expr1.type == GINT) {
+        fprintf(stderr, "%d %s %d\n", expr1.value.ival, op, expr2.value.ival);
+        int val1 = expr1.value.ival;
+        int val2 = (expr2.type == GINT) ? expr2.value.ival : (int)expr2.value.fval;
         result->type = GINT;
         switch(op[0]) {
             case '+': result->value.ival = val1 + val2; break;
@@ -138,26 +149,26 @@ bool compute_operation(sym* dest, const char* op, const expr* src, expr* result)
             case '*': result->value.ival = val1 * val2; break;
             case '/': 
                 if (val2 == 0) {
-                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
-                    return false;
+                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                    return NULL;
                 }
                 result->value.ival = val1 / val2; 
                 break;
             case '%':
                 if (val2 == 0) {
-                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
-                    return false;
+                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                    return NULL;
                 }
                 result->value.ival = val1 % val2;
                 break;
             default:
                 error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
-                return false;
+                return NULL;
         }
-    } else if (dest_val.type == GFLOAT) {
-        float val1 = dest_val.value.fval;
-        float val2 = (src->type == GFLOAT) ? src->value.fval : (float)src->value.ival;
-        
+    } else if (expr1.type == GFLOAT) {
+        fprintf(stderr, "%f %s %f\n", expr1.value.fval, op, expr2.value.fval);
+        float val1 = expr1.value.fval;
+        float val2 = (expr2.type == GFLOAT) ? expr2.value.fval : (float)expr2.value.ival;
         result->type = GFLOAT;
         switch(op[0]) {
             case '+': result->value.fval = val1 + val2; break;
@@ -165,27 +176,21 @@ bool compute_operation(sym* dest, const char* op, const expr* src, expr* result)
             case '*': result->value.fval = val1 * val2; break;
             case '/': 
                 if (val2 == 0.0f) {
-                    error_logger_add("%s\n", dest->sym); //ERR_DIV_BY_ZERO
-                    return false;
+                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                    return NULL;
                 }
                 result->value.fval = val1 / val2; 
                 break;
             case '%':
-                error_logger_add("%s\n", dest->sym); //ERR_MOD_ON_FLOAT
-                return false;
+                error_logger_add("%s\n"); //ERR_MOD_ON_FLOAT
+                return NULL;
             default:
                 error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
-                return false;
+                return NULL;
         }
     }
 
-    return true;
-}
-
-bool check_types_compatibility(enum type type1, enum type type2) {
-    return (type1 == type2) || 
-           (type1 == GINT && type2 == GFLOAT) ||
-           (type1 == GFLOAT && type2 == GINT);
+    return result;
 }
 
 void printstr(char* str) {

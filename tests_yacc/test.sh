@@ -1,7 +1,7 @@
 #!/bin/bash
 
 error_test_files=("multiplevariable_err")
-test_files=("helloworld" "multipleprint" "simplevariable" "multiplevariable")
+test_files=("helloworld" "multipleprint" "simplevariable" "multiplevariable" "simpleoperation")
 
 run_test() {
     local test_file=$1
