@@ -1,6 +1,8 @@
 #ifndef ACTIONS_H
 #define ACTIONS_H
 
+#include <stdbool.h>
+
 #include "types.h"
 #include "symtab.h"
 #include "mips.h"
@@ -11,7 +13,7 @@ expr get_symbol(const char* id);
 void handle_operation(const char* id, const char* op, expr* value);
 void handle_assignment(sym* dest, const expr* src);
 expr* compute_operation(expr expr1, const char* op, expr expr2);
-bool check_types_compatibility(enum type type1, enum type type2);
+bool check_types_compatibility(char* type1, char* type2);
 
 void printstr(char* str);
 void printid(char* id);

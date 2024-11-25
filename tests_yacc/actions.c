@@ -115,80 +115,124 @@ void handle_assignment(sym* dest, const expr* src) {
     }
 }
 
+void get_expr_value(expr expr, char** type, char** value) {
+    switch (expr.type) {
+        case GVAR:
+            sym* sym = symtab_get_sym(expr.value.sval);
+            if (!sym) {
+                error_logger_add(ERR_SYM_NOT_EXIST, expr.value.sval);
+                return;
+            }
+            *type = strdup(mips_get_data(sym->sym, true));
+            *value = strdup(mips_get_data(sym->sym, false));
+            if (!*type || !*value) {
+                return;
+            }
+            break;
+        case GINT:
+            *type = strdup(".word");
+            *value = (char*)malloc(32);
+            if (*value) {
+                snprintf(*value, 32, "%d", expr.value.ival);
+            }
+            break;
+        case GFLOAT:
+            *type = ".float";
+            *value = (char*)malloc(32);
+            if (*value) {
+                snprintf(*value, 32, "%0.f", expr.value.fval);
+            }
+            break;
+        default:
+            error_logger_add("Pas bon type %s\n", expr.value.sval); //ERR_TYPE_MISMATCH
+            return;
+    }
+}
+
 expr* compute_operation(expr expr1, const char* op, expr expr2) {
     expr* result = malloc(sizeof(expr));
     if (!result) {
         error_logger_add("Fail malloc"); //ERR_MALLOC_FAILED
         return NULL;
     }
-    /*
-    sym* sym1 = symtab_get_sym(expr1.value.sval);
-    if (!sym1) {
-        error_logger_add(ERR_SYM_NOT_EXIST, expr1.value.sval);
-        return NULL;
-    }
-    char* valType = mips_get_data(sym1->sym, true);
-    char* valValue = mips_get_data(sym1->sym, false);
-    if (!valValue || !valType) {
+    char* type1 = NULL;
+    char* value1 = NULL;
+    char* type2 = NULL;
+    char* value2 = NULL;
+
+    get_expr_value(expr1, &type1, &value1);
+    get_expr_value(expr2, &type2, &value2);
+
+    if (!type1 || !type2 || !value1 || !value2) {
         return NULL;
     }
 
-    if (!check_types_compatibility(valType, expr2.type)) {
-        error_logger_add("Pas bon type %s\n", dest->sym); //ERR_TYPE_MISMATCH
+    if (!check_types_compatibility(type1, type2)) {
+        error_logger_add("Pas bon type %s %s\n", type1, type2); //ERR_TYPE_MISMATCH
         return NULL;
-    }*/
+    }
 
-    if (expr1.type == GINT) {
-        int val1 = expr1.value.ival;
-        int val2 = (expr2.type == GINT) ? expr2.value.ival : (int)expr2.value.fval;
-        result->type = GINT;
-        switch(op[0]) {
-            case '+': result->value.ival = val1 + val2; break;
-            case '-': result->value.ival = val1 - val2; break;
-            case '*': result->value.ival = val1 * val2; break;
-            case '/': 
-                if (val2 == 0) {
+    result->type = (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) ? GFLOAT : GINT;
+    switch(op[0]) {
+        case '+':
+            if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
+                result->value.fval = atof(value1) + atof(value2);
+            } else {
+                result->value.ival = atoi(value1) + atoi(value2);
+            }
+            break;
+        case '-':
+            if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
+                result->value.fval = atof(value1) - atof(value2);
+            } else {
+                result->value.ival = atoi(value1) - atoi(value2);
+            }
+            break;
+        case '*':
+            if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
+                result->value.fval = atof(value1) * atof(value2);
+            } else {
+                result->value.ival = atoi(value1) * atoi(value2);
+            }
+            break;
+        case '/':
+            if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
+                if (atof(value2) == 0.0f) {
                     error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
                     return NULL;
                 }
-                result->value.ival = val1 / val2; 
-                break;
-            case '%':
-                if (val2 == 0) {
+                result->value.fval = atof(value1) / atof(value2);
+            } else {
+                if (atoi(value2) == 0) {
                     error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
                     return NULL;
                 }
-                result->value.ival = val1 % val2;
-                break;
-            default:
-                error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
-                return NULL;
-        }
-    } else if (expr1.type == GFLOAT) {
-        float val1 = expr1.value.fval;
-        float val2 = (expr2.type == GFLOAT) ? expr2.value.fval : (float)expr2.value.ival;
-        result->type = GFLOAT;
-        switch(op[0]) {
-            case '+': result->value.fval = val1 + val2; break;
-            case '-': result->value.fval = val1 - val2; break;
-            case '*': result->value.fval = val1 * val2; break;
-            case '/': 
-                if (val2 == 0.0f) {
-                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
-                    return NULL;
-                }
-                result->value.fval = val1 / val2; 
-                break;
-            case '%':
+                result->value.ival = atoi(value1) / atoi(value2);
+            }
+            break;
+        case '%':
+            if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
                 error_logger_add("%s\n"); //ERR_MOD_ON_FLOAT
                 return NULL;
-            default:
-                error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
+            }
+            if (atoi(value2) == 0) {
+                error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
                 return NULL;
-        }
+            }
+            result->value.ival = atoi(value1) % atoi(value2);
+            break;
+        default:
+            error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
+            return NULL;
     }
 
     return result;
+}
+
+bool check_types_compatibility(char* symType1, char* symType2) {
+    return (strcmp(symType1, symType2) == 0) || 
+           (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
+           (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
 }
 
 void printstr(char* str) {

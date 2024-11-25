@@ -1,6 +1,6 @@
 prog nomprog {
     def Main {
-        Loc: N=2, alpha=1.20
+        Loc: N=2, alpha=1.20, X=10
         Rec: {
             N=4+2;
             alpha=1.0+2.0;
@@ -13,7 +13,13 @@ prog nomprog {
             printstr("\nN vaut : ");
             print(N);
             printstr("\nalpha vaut : ");
-            print(alpha)
+            print(alpha);
+            N=X*2;
+            printstr("\nN vaut : ");
+            print(N);
+            N=N*4;
+            printstr("\nN vaut : ");
+            print(N)
         }
     }
 }
