@@ -35,6 +35,7 @@ typedef struct mips_globl {
 
 typedef struct mips_output {
     mips_data data;
+    mips_data update_data;
     mips_text text;
     mips_globl globl;
     mips_func main;

@@ -101,7 +101,16 @@ void handle_assignment(sym* dest, const expr* src) {
                 error_logger_add(ERR_SYM_NOT_EXIST, src->value.sval);
                 return;
             }
-            mips_assign_var_from_var(dest, src_entry);
+            char* value = mips_get_data(src_entry->sym, false);
+            if (!value) {
+                error_logger_add(ERR_DATA_NOT_EXIST, src_entry->sym);
+                return;
+            }
+            if (src_entry->type == SINT) {
+                mips_assign_var_i(dest, atoi(value));
+            } else if (src_entry->type == SFLOAT) {
+                mips_assign_var_f(dest, atof(value));
+            }
             break;
         case GINT:
             mips_assign_var_i(dest, src->value.ival);
