@@ -74,6 +74,11 @@ expr get_symbol(const char* id) {
 
 
 void handle_operation(const char* id, const char* op, expr* value) {
+    if (!value) {
+        error_logger_add(ERR_NO_VALUE);
+        return;
+    }
+
     sym* dest_entry = symtab_get_sym(id);
     if (!dest_entry) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
@@ -153,7 +158,7 @@ void get_expr_value(expr expr, char** type, char** value) {
             }
             break;
         default:
-            error_logger_add("Pas bon type %s\n", expr.value.sval); //ERR_TYPE_MISMATCH
+            error_logger_add(ERR_TYPE_MISMATCH, expr.value.sval, expr.type);
             return;
     }
 }
@@ -161,7 +166,7 @@ void get_expr_value(expr expr, char** type, char** value) {
 expr* compute_operation(expr expr1, const char* op, expr expr2) {
     expr* result = malloc(sizeof(expr));
     if (!result) {
-        error_logger_add("Fail malloc"); //ERR_MALLOC_FAILED
+        error_logger_add(ERR_MALLOC_FAILED);
         return NULL;
     }
     char* type1 = NULL;
@@ -177,7 +182,7 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
     }
 
     if (!check_types_compatibility(type1, type2)) {
-        error_logger_add("Pas bon type %s %s\n", type1, type2); //ERR_TYPE_MISMATCH
+        error_logger_add(ERR_TYPE_COMPATIBILITY, type1, type2);
         return NULL;
     }
 
@@ -207,13 +212,13 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
         case '/':
             if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
                 if (atof(value2) == 0.0f) {
-                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                    error_logger_add(ERR_DIV_BY_ZERO);
                     return NULL;
                 }
                 result->value.fval = atof(value1) / atof(value2);
             } else {
                 if (atoi(value2) == 0) {
-                    error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                    error_logger_add(ERR_DIV_BY_ZERO);
                     return NULL;
                 }
                 result->value.ival = atoi(value1) / atoi(value2);
@@ -221,17 +226,17 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
             break;
         case '%':
             if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
-                error_logger_add("%s\n"); //ERR_MOD_ON_FLOAT
+                error_logger_add(ERR_MOD_ON_FLOAT);
                 return NULL;
             }
             if (atoi(value2) == 0) {
-                error_logger_add("%s\n"); //ERR_DIV_BY_ZERO
+                error_logger_add(ERR_DIV_BY_ZERO);
                 return NULL;
             }
             result->value.ival = atoi(value1) % atoi(value2);
             break;
         default:
-            error_logger_add("%s\n", op); //ERR_INVALID_OPERATOR
+            error_logger_add(ERR_INVALID_OPERATOR, op);
             return NULL;
     }
 

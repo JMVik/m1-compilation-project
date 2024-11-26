@@ -111,7 +111,7 @@ void trim_leading_spaces(char* line) {
 void print_logged_errors() {
     fprintf(stderr, "Total number of errors in %s : %d\n", logger->filename, logger->nb_errors);
     for (int i = 0; i < logger->nb_errors; i++) {
-        fprintf(stderr, "Error in file %s at line %d: %s\n",
+        fprintf(stderr, RED "Error" NC " in file " BLUE "%s" NC " at line %d: " RED "%s" NC "\n",
             logger->filename,
             logger->error_lines[i],
             logger->errors[i]);

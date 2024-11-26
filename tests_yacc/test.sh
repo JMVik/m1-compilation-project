@@ -1,39 +1,57 @@
 #!/bin/bash
 
-error_test_files=("multiplevariable_err")
-test_files=("helloworld" "multipleprint" "simplevariable" "multiplevariable" "simpleoperation")
+make
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m'
 
 run_test() {
     local test_file=$1
+    local test_name=$2
 
-    diff output.txt "references/$test_file.output" > diff_result.txt
+    local reference_file="references/${test_file#corec/}"
+    reference_file="${reference_file%.corec}.output"
+
+    if [ ! -f $reference_file ]; then
+        echo -e "${RED}Reference file $reference_file not found.${NC}"
+        return 1
+    fi
+
+    diff output.txt "$reference_file" > diff_result_$test_name.txt
 
     if [ ! -s diff_result.txt ]; then
-        echo "Test $test_file passed."
-        rm -f diff_result.txt output.txt output.s
+        echo -e "${GREEN}Test $test_name passed.${NC}"
+        rm -f diff_result_$test_name.txt output.txt output.s
     else
-        echo "Test $test_file failed. See diff_result.txt for details."
+        echo "${RED}Test $test_name failed. See diff_result_$test_name.txt for details.${NC}"
         return 1
     fi
 }
 
 echo "> Tests avec erreurs"
-for error_test_file in "${error_test_files[@]}";
-do
-    ./cmat "corec/$error_test_file.corec" 2> output.txt
+find corec -type d -name 'err_*' -print | while read -r dir; do
+    find "$dir" -type f -name '*.corec' -print | while read -r test_file; do
+        test_name=$(basename "$test_file" .corec)
+        ./cmat "$test_file" 2> output.txt
 
-    if ! run_test "$error_test_file"; then
-        break
-    fi
+        if ! run_test "$test_file" "$test_name"; then
+            exit 1
+        fi
+    done
 done
 
 echo "> Tests sans erreurs"
-for test_file in "${test_files[@]}"; 
-do
-    ./cmat "corec/$test_file.corec"
-    java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+find corec -type d -name 'err_*' -prune -o -type f -name '*.corec' -print | while read -r test_file; do
+    if [[ $test_file != corec/**/err_* ]]; then
+        test_name=$(basename "$test_file" .corec)
+        ./cmat "$test_file"
+        java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
 
-    if ! run_test "$test_file"; then
-        break
+        if ! run_test "$test_file" "$test_name"; then
+            exit 1
+        fi
     fi
 done
+
+make clean

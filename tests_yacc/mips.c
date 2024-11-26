@@ -97,27 +97,6 @@ void update_data(const char* sym, const char* value) {
     error_logger_add(ERR_SYM_NOT_EXIST, sym);
 }
 
-//
-// Fonctions d'affectation des variables
-//
-// void mips_assign_var_from_var(sym* sym_entry_dest, sym* sym_entry_src) { // DEPRECATED
-//     char instr[128] = {0};
-//     snprintf(instr, 128, "la $t0, %s", sym_entry_dest->sym);
-//     add_instruction(instr);
-//     snprintf(instr, 128, "la $t1, %s", sym_entry_src->sym);
-//     add_instruction(instr);
-
-//     if (sym_entry_src->type == SINT){
-//         add_instruction("lw $t1, 0($t1)");
-//         add_instruction("sw $t1, 0($t0)");
-//         update_data(sym_entry_dest->sym, sym_entry_src->sym);
-//     } else if (sym_entry_src->type == SFLOAT) {
-//         add_instruction("l.s $f1, 0($t1)");
-//         add_instruction("s.s $f1, 0($t0)");
-//         sym_entry_dest->value.fval = sym_entry_src->value.fval;
-//     }
-// }
-
 void mips_assign_var_i(sym* sym_entry, int value) {
     char instr[128] = {0};
     snprintf(instr, 128, "la $t0, %s", sym_entry->sym);

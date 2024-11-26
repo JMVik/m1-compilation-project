@@ -10,3 +10,4 @@ lex_test.c
 tests/lex/output
 tests_yacc/*.s
 tests_yacc/output.txt
+tests_yacc/diff_result.txt

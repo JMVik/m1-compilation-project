@@ -1,0 +1,13 @@
+Total number of errors in corec/err_operation/simpleoperation_err.corec : 4
+[0;31mError[0m in file [0;34mcorec/err_operation/simpleoperation_err.corec[0m at line 5: [0;31mDivision by zero.[0m
+    > N=2/0;
+
+[0;31mError[0m in file [0;34mcorec/err_operation/simpleoperation_err.corec[0m at line 6: [0;31mDivision by zero.[0m
+    > alpha=4.0/0.0;
+
+[0;31mError[0m in file [0;34mcorec/err_operation/simpleoperation_err.corec[0m at line 7: [0;31mDivision by zero.[0m
+    > N=2%0;
+
+[0;31mError[0m in file [0;34mcorec/err_operation/simpleoperation_err.corec[0m at line 8: [0;31mModulo operation on float.[0m
+    > alpha=2.0%2.0
+

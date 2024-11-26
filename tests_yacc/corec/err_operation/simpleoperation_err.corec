@@ -1,0 +1,11 @@
+prog nomprog {
+    def Main {
+        Loc: N=2, alpha=1.20
+        Rec: {
+            N=2/0;
+            alpha=4.0/0.0;
+            N=2%0;
+            alpha=2.0%2.0
+        }
+    }
+}

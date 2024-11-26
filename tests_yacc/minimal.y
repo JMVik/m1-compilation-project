@@ -84,16 +84,16 @@ OP :
     | '=' { $$ = strdup("="); }
 
 E : 
-      E '+' T { expr* res = compute_operation($1, "+", $3); $$ = *res; free(res); }
-    | E '-' T { expr* res = compute_operation($1, "-", $3); $$ = *res; free(res); }
+      E '+' T { expr* res = compute_operation($1, "+", $3); if (res) { $$ = *res; free(res); } }
+    | E '-' T { expr* res = compute_operation($1, "-", $3); if (res) { $$ = *res; free(res); } }
     //| '-' E %prec UMINUS { $$ = -$2; }
     | T { $$ = $1; }
     ;
 
 T : 
-      T '*' F { expr* res = compute_operation($1, "*", $3); $$ = *res; free(res); }
-    | T '/' F { expr* res = compute_operation($1, "/", $3); $$ = *res; free(res); }
-    | T '%' F { expr* res = compute_operation($1, "%", $3); $$ = *res; free(res); }
+      T '*' F { expr* res = compute_operation($1, "*", $3); if (res) { $$ = *res; free(res); } }
+    | T '/' F { expr* res = compute_operation($1, "/", $3); if (res) { $$ = *res; free(res); } }
+    | T '%' F { expr* res = compute_operation($1, "%", $3); if (res) { $$ = *res; free(res); } }
     | F { $$ = $1; }
     ;
 
