@@ -14,6 +14,7 @@ void handle_operation(const char* id, const char* op, expr* value);
 void handle_assignment(sym* dest, const expr* src);
 expr* compute_operation(expr expr1, const char* op, expr expr2);
 bool check_types_compatibility(char* type1, char* type2);
+expr* handle_unary_minus(expr expr1);
 
 void printstr(char* str);
 void printid(char* id);

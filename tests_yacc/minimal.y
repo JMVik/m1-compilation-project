@@ -86,7 +86,7 @@ OP :
 E : 
       E '+' T { expr* res = compute_operation($1, "+", $3); if (res) { $$ = *res; free(res); } }
     | E '-' T { expr* res = compute_operation($1, "-", $3); if (res) { $$ = *res; free(res); } }
-    //| '-' E %prec UMINUS { $$ = -$2; }
+    | '-' E %prec UMINUS { expr* res = handle_unary_minus($2); if (res) { $$ = *res; free(res); } }
     | T { $$ = $1; }
     ;
 

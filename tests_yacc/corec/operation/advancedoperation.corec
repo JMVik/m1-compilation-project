@@ -2,8 +2,6 @@ prog nomprog {
     def Main {
         Loc: N=2, alpha=1.20, X=10
         Rec: {
-            N=4+2;
-            alpha=1.0+2.0;
             printstr("N vaut : ");
             print(N);
             printstr("\nalpha vaut : ");

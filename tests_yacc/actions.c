@@ -244,9 +244,56 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
 }
 
 bool check_types_compatibility(char* symType1, char* symType2) {
-    return (strcmp(symType1, symType2) == 0) || 
-           (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
-           (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
+    return (strcmp(symType1, symType2) == 0);
+        //|| (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
+        //   (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
+}
+
+expr* handle_unary_minus(expr expr1) {
+    expr* res = malloc(sizeof(expr));
+    if (!res) {
+        error_logger_add(ERR_MALLOC_FAILED);
+        return NULL;
+    }
+
+    switch (expr1.type) {
+        case GVAR:
+            sym* sym = symtab_get_sym(expr1.value.sval);
+            if (!sym) {
+                error_logger_add(ERR_SYM_NOT_EXIST, expr1.value.sval);
+                return NULL;
+            }
+            char* type = mips_get_data(sym->sym, true);
+            char* value = mips_get_data(sym->sym, false);
+            if (!type || !value) {
+                error_logger_add(ERR_DATA_NOT_EXIST, sym->sym);
+                return NULL;
+            }
+            if (strcmp(type, ".word") == 0) {
+                res->type = GINT;
+                res->value.ival = -atoi(value);
+            } else if (strcmp(type, ".float") == 0) {
+                res->type = GFLOAT;
+                res->value.fval = -atof(value);
+            } else {
+                error_logger_add(ERR_TYPE_MISMATCH, expr1.value.sval, expr1.type);
+                return NULL;
+            }
+            break;
+        case GINT:
+            res->type = GINT;
+            res->value.ival = -expr1.value.ival;
+            break;
+        case GFLOAT:
+            res->type = GFLOAT;
+            res->value.fval = -expr1.value.fval;
+            break;
+        default:
+            error_logger_add(ERR_TYPE_MISMATCH, expr1.value.sval, expr1.type);
+            break;
+    }
+
+    return res;
 }
 
 void printstr(char* str) {
