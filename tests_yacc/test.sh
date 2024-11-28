@@ -29,36 +29,55 @@ run_test() {
     fi
 }
 
-echo "- Tests avec erreurs"
-find corec -type d -name 'err_*' -print | while read -r dir; do
-    echo " > $dir"
+run_tests_in_directory() {
+    local dir=$1
+    local is_error_test=0
+
+    if [[ $dir == *"err_"* ]]; then
+        is_error_test=1
+    fi
+
+    echo "- Tests dans le dossier $dir"
     find "$dir" -type f -name '*.corec' -print | while read -r test_file; do
         test_name=$(basename "$test_file" .corec)
-        ./cmat "$test_file" 2> output.txt
+
+        if [ $is_error_test -eq 1 ]; then
+            ./cmat "$test_file" 2> output.txt
+        else
+            ./cmat "$test_file"
+            java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+        fi
 
         if ! run_test "$test_file" "$test_name"; then
             exit 1
         fi
     done
-done
+}
 
-echo "- Tests sans erreurs"
-find corec -type d -name 'err_*' -prune -o -type f -name '*.corec' -print | while read -r test_file; do
-    current_dir=$(dirname "$test_file")
-    if [[ $current_dir != $prev_dir ]]; then
-        echo " > $current_dir"
-        prev_dir=$current_dir
-    fi
+if [ -n "$1" ]; then
+    run_tests_in_directory "$1"
+else
+    echo "- Tests de tous les fichiers"
+    find corec -type f -name '*.corec' -print | while read -r test_file; do
+        current_dir=$(dirname "$test_file")
+        if [[ $current_dir != $prev_dir ]]; then
+            echo " > $current_dir"
+            prev_dir=$current_dir
+        fi
 
-    if [[ $test_file != corec/**/err_* ]]; then
         test_name=$(basename "$test_file" .corec)
-        ./cmat "$test_file"
-        java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+
+        if [[ $test_file != corec/err_*/* ]]; then
+            ./cmat "$test_file"
+            java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+        else
+            ./cmat "$test_file" 2> output.txt
+        fi
 
         if ! run_test "$test_file" "$test_name"; then
             exit 1
         fi
-    fi
-done
+    done
+fi
 
 make clean
