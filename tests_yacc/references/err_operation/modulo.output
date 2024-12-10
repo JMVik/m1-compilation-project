@@ -1,0 +1,4 @@
+Total number of errors in corec/err_operation/modulo.corec : 1
+[0;31mError[0m in file [0;34mcorec/err_operation/modulo.corec[0m at line 6: [0;31mDivision by zero.[0m
+    > alpha=1.0/0.0;
+

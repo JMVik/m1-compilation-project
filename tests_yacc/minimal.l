@@ -12,7 +12,7 @@ FLOAT   [0-9]+(\.[0-9]+)?
 
 %%
 {STRING} { yylval.sval = strdup(yytext); return STRING; }
-"{"|"}"|"("|")"|";"|"="|"," { return yytext[0]; }
+"{"|"}"|"("|")"|";"|"="|","|"+"|"-"|"*"|"/"|"%" { return yytext[0]; }
 "def" { return KWDEF; }
 "prog" { return KWPROG; }
 "Loc:" { return KWLOC; }

@@ -1,6 +1,7 @@
 %{
     #include <stdio.h>
     #include <stdlib.h>
+    #include <string.h>
     #include "types.h"
     #include "mips.h"
     #include "symtab.h"
@@ -18,6 +19,7 @@
     char* sval;
     int ival;
     float fval;
+    char* op;
     expr expr;
 }
 
@@ -26,7 +28,13 @@
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
-%type <expr> E
+%type <expr> E T F
+%type <op> OP
+
+%right '='
+%left '+' '-'
+%left '*' '/' '%'
+%right UMINUS
 
 %%
 PROG : 
@@ -63,13 +71,35 @@ LISTEI :
     ;
 
 I :
-      ID '=' E { handle_assignment($1, &$3); }
+      ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
     ;
 
-E: 
-      ID { $$ = get_symbol($1); }
+OP :  
+      '+' { $$ = strdup("+"); }
+    | '-' { $$ = strdup("-"); }
+    | '*' { $$ = strdup("*"); }
+    | '/' { $$ = strdup("/"); }
+    | '=' { $$ = strdup("="); }
+
+E : 
+      E '+' T { expr* res = compute_operation($1, "+", $3); if (res) { $$ = *res; free(res); } }
+    | E '-' T { expr* res = compute_operation($1, "-", $3); if (res) { $$ = *res; free(res); } }
+    | '-' E %prec UMINUS { expr* res = handle_unary_minus($2); if (res) { $$ = *res; free(res); } }
+    | T { $$ = $1; }
+    ;
+
+T : 
+      T '*' F { expr* res = compute_operation($1, "*", $3); if (res) { $$ = *res; free(res); } }
+    | T '/' F { expr* res = compute_operation($1, "/", $3); if (res) { $$ = *res; free(res); } }
+    | T '%' F { expr* res = compute_operation($1, "%", $3); if (res) { $$ = *res; free(res); } }
+    | F { $$ = $1; }
+    ;
+
+F: 
+      '(' E ')' { $$ = $2; }
+    |  ID { $$ = get_symbol($1); }
     | TINT { $$.type = GINT; $$.value.ival = $1; }
     | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
     ;

@@ -35,6 +35,7 @@ typedef struct mips_globl {
 
 typedef struct mips_output {
     mips_data data;
+    mips_data update_data;
     mips_text text;
     mips_globl globl;
     mips_func main;
@@ -50,7 +51,6 @@ char* mips_get_data(const char* sym, bool get_type);
 void mips_write_to_file(char* filename);
 void mips_print_str(char* sym);
 void mips_print_var(sym* sym_entry);
-void mips_assign_var_from_var(sym* sym_entry_dest, sym* sym_entry_src);
 void mips_assign_var_i(sym* sym_entry, int value);
 void mips_assign_var_f(sym* sym_entry, float value);
 

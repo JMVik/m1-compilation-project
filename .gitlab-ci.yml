@@ -17,7 +17,6 @@ test_yacc:
   script:
     - cd tests_yacc
     - apt-get update && apt-get install -y bison libbison-dev flex default-jre
-    - make
     - chmod +x test.sh
     - ./test.sh
   artifacts:

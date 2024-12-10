@@ -1,0 +1,7 @@
+Total number of errors in corec/err_operation/division.corec : 2
+[0;31mError[0m in file [0;34mcorec/err_operation/division.corec[0m at line 5: [0;31mDivision by zero.[0m
+    > A=4/0;
+
+[0;31mError[0m in file [0;34mcorec/err_operation/division.corec[0m at line 6: [0;31mDivision by zero.[0m
+    > alpha=1.0/0.0;
+

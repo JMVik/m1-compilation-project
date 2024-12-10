@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Loc: A=2
+        Rec: {
+            A=4%2;
+            printstr("A vaut : ");
+            print(A)
+        }
+    }
+}
