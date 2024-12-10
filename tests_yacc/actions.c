@@ -118,10 +118,26 @@ void handle_assignment(sym* dest, const expr* src) {
             }
             break;
         case GINT:
-            mips_assign_var_i(dest, src->value.ival);
+            if (dest->type == SFLOAT) {
+                char str_value[32];
+                snprintf(str_value, sizeof(str_value), "%d", src->value.ival);
+                mips_assign_var_f(dest, atof(str_value));
+            } else {
+                char str_value[32];
+                snprintf(str_value, sizeof(str_value), "%d", src->value.ival);
+                mips_assign_var_i(dest, atoi(str_value));
+            }
             break;
         case GFLOAT:
-            mips_assign_var_f(dest, src->value.fval);
+            if (dest->type == SINT) {
+                char str_value[32];
+                snprintf(str_value, sizeof(str_value), "%f", src->value.fval);
+                mips_assign_var_i(dest, atoi(str_value));
+            } else {
+                char str_value[32];
+                snprintf(str_value, sizeof(str_value), "%f", src->value.fval);
+                mips_assign_var_f(dest, atof(str_value));
+            }
             break;
         default:
             error_logger_add(ERR_SYM_TYPE_NOT_EXIST, src->type, dest->sym);
@@ -244,9 +260,9 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
 }
 
 bool check_types_compatibility(char* symType1, char* symType2) {
-    return (strcmp(symType1, symType2) == 0);
-        //|| (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
-        //   (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
+    return (strcmp(symType1, symType2) == 0)
+        || (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
+           (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
 }
 
 expr* handle_unary_minus(expr expr1) {

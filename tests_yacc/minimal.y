@@ -98,7 +98,8 @@ T :
     ;
 
 F: 
-      ID { $$ = get_symbol($1); }
+      '(' E ')' { $$ = $2; }
+    |  ID { $$ = get_symbol($1); }
     | TINT { $$.type = GINT; $$.value.ival = $1; }
     | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
     ;
