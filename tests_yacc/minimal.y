@@ -38,7 +38,24 @@
 
 %%
 PROG : 
-    KWPROG ID '{' KWDEF Main '{' LOC REC '}' '}'
+    KWPROG ID '{' LFONC KWDEF Main {
+      begin_function_declaration("Main");
+    } '{' LOC REC '}' {
+      end_function_declaration();
+    } '}'
+    ;
+
+LFONC : 
+      LFONC FONC 
+    | /* epsilon */ {  }
+    ;
+
+FONC : 
+    KWDEF ID {
+        begin_function_declaration($2);
+    } '{' LOC REC '}' {
+        end_function_declaration();
+    }
     ;
 
 LOC :

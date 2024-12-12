@@ -1,7 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-enum type { GINT, GFLOAT, GVAR };
+enum type { GINT, GFLOAT, GVAR, GFUNC };
 
 typedef struct expr {
     enum type type;

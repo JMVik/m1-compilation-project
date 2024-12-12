@@ -19,4 +19,7 @@ expr* handle_unary_minus(expr expr1);
 void printstr(char* str);
 void printid(char* id);
 
+void begin_function_declaration(const char* name);
+void end_function_declaration();
+
 #endif

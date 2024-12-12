@@ -9,14 +9,17 @@
 
 mips_output* output = NULL;
 
+mips_func* current_function = NULL;
+
 bool limit_reached(mips_common common, char* element, int max);
 
-void add_instruction(const char* instr);
+//void add_instruction(const char* instr); // A remettre en private
 void update_data(const char* sym, const char* value);
 
 void write_data_segment(FILE* file);
 void write_text_segment(FILE* file);
 void write_globl_segment(FILE* file);
+void write_functions(FILE* file);
 void write_main(FILE* file);
 
 //
@@ -64,13 +67,18 @@ void mips_add_data(const char* sym, const char* type, const char* value) {
 }
 
 void mips_add_globl(char* sym) {
+    if (!current_function) {
+        fprintf(stderr, "No current function set\n"); // TODO: Error handling
+        return;
+    }
+
     if (limit_reached(output->globl.common, "Global", MAX_DATA)) return;
     output->globl.sym[output->globl.common.nb++] = strdup(sym);
 }
 
 void add_instruction(const char* instr){
-    if (limit_reached(output->main.common, "Intruction", MAX_INSTR)) return;
-    output->main.instr[output->main.common.nb++] = strdup(instr);
+    if (limit_reached(current_function->common, "Intruction", MAX_INSTR)) return;
+    current_function->instr[current_function->common.nb++] = strdup(instr);
 }
 
 char* mips_get_data(const char* sym, bool get_type) {
@@ -157,21 +165,50 @@ void mips_print_var(sym* sym_entry) {
 }
 
 //
+// Fonctions de gestion des functions
+//
+void mips_add_function(const char* name) {
+    if (limit_reached(output->functions.common, "Function", MAX_DATA)) return;
+    
+    int idx = output->functions.common.nb;
+    output->functions.functions[idx].name = strdup(name);
+    output->functions.functions[idx].common.nb = 0;
+    output->functions.common.nb++;
+}
+
+void mips_set_current_function(const char* name) {
+    if (strcmp(name, "Main") == 0) {
+        output->main.name = strdup("Main");
+        current_function = &output->main;
+        current_function->common.nb = 0;
+        fprintf(stderr, "Set current function to Main\n");
+        return;
+    }
+    
+    for (int i = 0; i < output->functions.common.nb; i++) {
+        if (strcmp(output->functions.functions[i].name, name) == 0) {
+            current_function = &output->functions.functions[i];
+            current_function->common.nb = 0;
+            return;
+        }
+    }
+    current_function = NULL;
+}
+
+//
 // Fonctions d'écriture du fichier MIPS
 //
 void mips_write_to_file(char* filename) {
-    add_instruction("li $v0, 10");
-    add_instruction("syscall");
-
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
-        fprintf(stderr, "Error opening file %s\n", filename);
+        fprintf(stderr, "Error opening file %s\n", filename); // TODO: Error handling
         exit(1);
     }
     write_data_segment(file);
     write_text_segment(file);
     write_globl_segment(file);
     write_main(file);
+    write_functions(file);
 
     fclose(file);
 }
@@ -197,9 +234,23 @@ void write_globl_segment(FILE* file) {
     }
 }
 
+void write_functions(FILE* file) {
+    for (int i = 0; i < output->functions.common.nb; i++) {
+        mips_func* func = &output->functions.functions[i];
+        fprintf(file, "%s:\n", func->name);
+        
+        for (int j = 0; j < func->common.nb; j++) {
+            fprintf(file, "    %s\n", func->instr[j]);
+        }
+    }
+    fprintf(file, "    jr $ra\n");
+}
+
 void write_main(FILE* file) {
     fprintf(file, "main:\n");
     for (int i = 0; i < output->main.common.nb; i++) {
         fprintf(file, "    %s\n", output->main.instr[i]);
     }
+    fprintf(file, "    li $v0, 10\n");
+    fprintf(file, "    syscall\n");
 }
