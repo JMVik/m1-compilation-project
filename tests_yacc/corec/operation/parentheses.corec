@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Loc: N=2
+        Rec: {
+            N=(4+6)*8/5;
+            printstr("\nN vaut : ");
+            print(N)
+        }
+    }
+}
