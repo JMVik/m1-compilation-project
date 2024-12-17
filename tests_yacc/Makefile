@@ -1,9 +1,9 @@
 lex=minimal.l
 yacc=minimal.y
 output=cmat
-deps=mips.c actions.c symtab.c error_logger.c
+deps=mips.c actions.c symtab.c error_logger.c actions/declarations.c actions/functions.c actions/io.c actions/operations.c
 
-deps_o=$(patsubst %.c,%.o,$(deps))
+deps_o=$(notdir $(patsubst %.c,%.o,$(deps)))
 
 all: y.tab.o lex.yy.o $(deps_o)
 	gcc y.tab.o lex.yy.o $(deps_o) -lfl -ly -o $(output)
