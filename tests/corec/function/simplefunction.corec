@@ -4,7 +4,8 @@ prog nomprog {
         Rec: {
             B=4;
             printstr("B vaut : ");
-            print(B)
+            print(B);
+            printstr("\n")
         }
     }
 
@@ -22,7 +23,10 @@ prog nomprog {
         Rec: {
             A=4+2;
             printstr("A vaut : ");
-            print(A)
+            print(A);
+            printstr("\n");
+            One;
+            Two
         }
     }
 }

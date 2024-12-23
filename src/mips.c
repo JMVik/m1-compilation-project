@@ -11,8 +11,6 @@ mips_output* output = NULL;
 
 mips_func* current_function = NULL;
 
-bool limit_reached(mips_common common, char* element, int max);
-
 //void add_instruction(const char* instr); // A remettre en private
 void update_data(const char* sym, const char* value);
 
@@ -41,8 +39,8 @@ void mips_free() {
 //
 // Fonctions de vérifications
 //
-bool limit_reached(mips_common common, char* element, int max){
-    if (common.nb >= max) {
+bool limit_reached(int nb, char* element, int max) {
+    if (nb >= max) {
         error_logger_add(ERR_SEGMENT_LIMIT_REACHED, element, max);
         return true;
     }
@@ -53,17 +51,17 @@ bool limit_reached(mips_common common, char* element, int max){
 // Fonctions d'ajout/obtention de variables
 //
 void mips_add_data(const char* sym, const char* type, const char* value) {
-    if (limit_reached(output->data.common, "Data", MAX_DATA)) return;
-    output->data.sym[output->data.common.nb] = strdup(sym);
-    output->data.type[output->data.common.nb] = strdup(type);
-    output->data.value[output->data.common.nb] = strdup(value);
-    output->data.common.nb++;
+    if (limit_reached(output->data.nb, "Data", MAX_DATA)) return;
+    output->data.sym[output->data.nb] = strdup(sym);
+    output->data.type[output->data.nb] = strdup(type);
+    output->data.value[output->data.nb] = strdup(value);
+    output->data.nb++;
 
-    if (limit_reached(output->update_data.common, "Data", MAX_DATA)) return;
-    output->update_data.sym[output->update_data.common.nb] = strdup(sym);
-    output->update_data.type[output->update_data.common.nb] = strdup(type);
-    output->update_data.value[output->update_data.common.nb] = strdup(value);
-    output->update_data.common.nb++;
+    if (limit_reached(output->update_data.nb, "Data", MAX_DATA)) return;
+    output->update_data.sym[output->update_data.nb] = strdup(sym);
+    output->update_data.type[output->update_data.nb] = strdup(type);
+    output->update_data.value[output->update_data.nb] = strdup(value);
+    output->update_data.nb++;
 }
 
 void mips_add_globl(char* sym) {
@@ -72,17 +70,17 @@ void mips_add_globl(char* sym) {
         return;
     }
 
-    if (limit_reached(output->globl.common, "Global", MAX_DATA)) return;
-    output->globl.sym[output->globl.common.nb++] = strdup(sym);
+    if (limit_reached(output->globl.nb, "Global", MAX_DATA)) return;
+    output->globl.sym[output->globl.nb++] = strdup(sym);
 }
 
 void add_instruction(const char* instr){
-    if (limit_reached(current_function->common, "Intruction", MAX_INSTR)) return;
-    current_function->instr[current_function->common.nb++] = strdup(instr);
+    if (limit_reached(current_function->nb, "Intruction", MAX_INSTR)) return;
+    current_function->instr[current_function->nb++] = strdup(instr);
 }
 
 char* mips_get_data(const char* sym, bool get_type) {
-    for (int i = 0; i < output->update_data.common.nb; i++) {
+    for (int i = 0; i < output->update_data.nb; i++) {
         if (strcmp(output->update_data.sym[i], sym) == 0) {
             if (get_type) {
                 return output->update_data.type[i];
@@ -95,7 +93,7 @@ char* mips_get_data(const char* sym, bool get_type) {
 }
 
 void update_data(const char* sym, const char* value) {
-    for (int i = 0; i < output->update_data.common.nb; i++) {
+    for (int i = 0; i < output->update_data.nb; i++) {
         if (strcmp(output->update_data.sym[i], sym) == 0) {
             free(output->update_data.value[i]);
             output->update_data.value[i] = strdup(value);
@@ -168,27 +166,27 @@ void mips_print_var(sym* sym_entry) {
 // Fonctions de gestion des functions
 //
 void mips_add_function(const char* name) {
-    if (limit_reached(output->functions.common, "Function", MAX_DATA)) return;
+    if (limit_reached(output->functions.nb, "Function", MAX_DATA)) return;
     
-    int idx = output->functions.common.nb;
+    int idx = output->functions.nb;
     output->functions.functions[idx].name = strdup(name);
-    output->functions.functions[idx].common.nb = 0;
-    output->functions.common.nb++;
+    output->functions.functions[idx].nb = 0;
+    output->functions.nb++;
 }
 
 void mips_set_current_function(const char* name) {
     if (strcmp(name, "Main") == 0) {
         output->main.name = strdup("Main");
         current_function = &output->main;
-        current_function->common.nb = 0;
+        current_function->nb = 0;
         fprintf(stderr, "Set current function to Main\n");
         return;
     }
     
-    for (int i = 0; i < output->functions.common.nb; i++) {
+    for (int i = 0; i < output->functions.nb; i++) {
         if (strcmp(output->functions.functions[i].name, name) == 0) {
             current_function = &output->functions.functions[i];
-            current_function->common.nb = 0;
+            current_function->nb = 0;
             return;
         }
     }
@@ -215,31 +213,31 @@ void mips_write_to_file(char* filename) {
 
 void write_data_segment(FILE* file) {
     fprintf(file, ".data\n");
-    for (int i = 0; i < output->data.common.nb; i++) {
+    for (int i = 0; i < output->data.nb; i++) {
         fprintf(file, "%s: %s %s\n", output->data.sym[i], output->data.type[i], output->data.value[i]);
     }
 }
 
 void write_text_segment(FILE* file) {
     fprintf(file, ".text\n");
-    for (int i = 0; i < output->text.common.nb; i++) {
+    for (int i = 0; i < output->text.nb; i++) {
         fprintf(file, "%s\n", output->text.sym[i]);
     }
 }
 
 void write_globl_segment(FILE* file) {
     fprintf(file, ".globl main\n");
-    for (int i = 0; i < output->globl.common.nb; i++) {
+    for (int i = 0; i < output->globl.nb; i++) {
         fprintf(file, "%s\n", output->globl.sym[i]);
     }
 }
 
 void write_functions(FILE* file) {
-    for (int i = 0; i < output->functions.common.nb; i++) {
+    for (int i = 0; i < output->functions.nb; i++) {
         mips_func* func = &output->functions.functions[i];
         fprintf(file, "%s:\n", func->name);
         
-        for (int j = 0; j < func->common.nb; j++) {
+        for (int j = 0; j < func->nb; j++) {
             fprintf(file, "    %s\n", func->instr[j]);
         }
     }
@@ -248,7 +246,7 @@ void write_functions(FILE* file) {
 
 void write_main(FILE* file) {
     fprintf(file, "main:\n");
-    for (int i = 0; i < output->main.common.nb; i++) {
+    for (int i = 0; i < output->main.nb; i++) {
         fprintf(file, "    %s\n", output->main.instr[i]);
     }
     fprintf(file, "    li $v0, 10\n");

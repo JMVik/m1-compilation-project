@@ -91,6 +91,11 @@ I :
       ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
+    | CALL
+    ;
+
+CALL : 
+      ID // Appel de fonction donc il faut vérifier que la fonction existe
     ;
 
 OP :  
@@ -128,8 +133,8 @@ int main(int argc, char** argv) {
     #endif
 
     if (argc > 2) {
-      fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
-      exit(EXIT_FAILURE);
+        fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
+        exit(EXIT_FAILURE);
     }
 
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
@@ -141,13 +146,13 @@ int main(int argc, char** argv) {
     yyparse();
 
     if (logger->nb_errors != 0) {
-      print_logged_errors();
+        print_logged_errors();
     } else {
-      mips_write_to_file("output.s");
+        mips_write_to_file("output.s");
     }
     
     if (argc > 1) {
-      fclose(yyin);
+        fclose(yyin);
     }
 
     symtab_free();

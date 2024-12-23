@@ -7,35 +7,31 @@
 #define MAX_DATA 100
 #define MAX_INSTR 1000
 
-typedef struct {
-    int nb;
-} mips_common;
-
 typedef struct mips_func {
-    mips_common common;
+    int nb;
     char* name;
     char* instr[MAX_INSTR];
 } mips_func;
 
 typedef struct mips_functions {
-    mips_common common;
+    int nb;
     mips_func functions[MAX_DATA];
 } mips_functions;
 
 typedef struct mips_data {
-    mips_common common;
+    int nb;
     char* sym[MAX_DATA];
     char* type[MAX_DATA];
     char* value[MAX_DATA];
 } mips_data;
 
 typedef struct mips_text {
-    mips_common common;
+    int nb;
     char* sym[MAX_DATA];
 } mips_text;
 
 typedef struct mips_globl {
-    mips_common common;
+    int nb;
     char* sym[MAX_DATA];
 } mips_globl;
 

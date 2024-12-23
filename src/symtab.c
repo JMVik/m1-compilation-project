@@ -12,7 +12,7 @@ symtab* st = NULL;
 //
 // Fonctions d'initialisation et de destruction
 //
-void symtab_init(){
+void symtab_init() {
     st = malloc(sizeof(symtab));
     if (!st){
         fprintf(stderr, "Failed to allocate memory for symtab.\n");
@@ -21,9 +21,9 @@ void symtab_init(){
     st->nb_sym = 0;
 }
 
-void symtab_free(){
+void symtab_free() {
     if (!st) return;
-    for (int i=0; i < st->nb_sym; i++){
+    for (int i = 0; i < st->nb_sym; i++) {
         free(st->tab[i].sym);
     }
     free(st);

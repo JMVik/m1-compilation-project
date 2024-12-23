@@ -14,8 +14,7 @@ void functions_begin_function_declaration(const char* name) {
         return;
     }
 
-    fprintf(stderr, "Begin function declaration: %s\n", name);
-    if (strcmp(name, "Main") != 0) {
+    if (strcmp(name, "Main") != 0) { 
         mips_add_function(name);
         symtab_add_sym(name, GFUNC);
     }
