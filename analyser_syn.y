@@ -2,12 +2,12 @@
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
-    #include "types.h"
-    #include "mips.h"
-    #include "symtab.h"
-    #include "error_logger.h"
-    #include "lexer.h"
-    #include "actions.h"
+    #include "src/types.h"
+    #include "src/mips.h"
+    #include "src/symtab.h"
+    #include "src/error_logger.h"
+    #include "src/lexer.h"
+    #include "src/actions.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;

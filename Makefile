@@ -1,31 +1,33 @@
-lex=lex_analyzer.l
-yacc=syn_analyzer.y
-deps=symbtab.c wordtoken.c
-output=compiler
+lex=analyser_lex.l
+yacc=analyser_syn.y
+output=cmat
+src_dir=src
+bin_dir=bin
 
-lex_test_c=lex_test.c
-lex_main_test_path=tests/lex/main.c
-lex_test_exe=lex.exe
+deps=$(shell find $(src_dir) -name '*.c')
+deps_o=$(patsubst $(src_dir)/%.c,$(bin_dir)/%.o,$(deps))
 
-deps_o=$(patsubst %.c,%.o,$(deps))
+all: $(bin_dir) $(bin_dir)/y.tab.o $(bin_dir)/lex.yy.o $(deps_o)
+	gcc $(bin_dir)/*.o -lfl -ly -o $(output)
 
-all: y.tab.o lex.yy.o $(deps_o)
-	gcc y.tab.o lex.yy.o $(deps_o) -lfl -ly -o $(output)
+$(bin_dir):
+	mkdir -p $(bin_dir)
 
-y.tab.o: $(yacc)
+$(bin_dir)/y.tab.o: $(yacc) $(bin_dir)
 	yacc -d $(yacc)
-	gcc -c y.tab.c
+	gcc -c y.tab.c -o $(bin_dir)/y.tab.o
 
-lex.yy.o: $(lex)
+$(bin_dir)/lex.yy.o: $(lex) $(bin_dir)
 	lex $(lex)
-	gcc -c lex.yy.c
+	gcc -c lex.yy.c -o $(bin_dir)/lex.yy.o
 
-test: $(deps_o) $(lex)
-	lex -o $(lex_test_c) $(lex)
-	gcc $(lex_test_c) $(deps_o) $(lex_main_test_path) -DTEST -lfl -o $(lex_test_exe)
+$(bin_dir)/%.o: $(src_dir)/%.c $(bin_dir)
+	gcc -c $< -o $(bin_dir)/$(notdir $@)
 
-$(deps_o): $(deps)
-	gcc -c $(deps)
+test:
+	bash -c "\
+		cd tests && ./test.sh\
+	"\
 
 clean: 
-	rm -f *.o y.tab.c lex.yy.c y.tab.h $(output) $(lex_test_exe) $(lex_test_c)
+	rm -rf $(bin_dir) *.o y.tab.c lex.yy.c y.tab.h $(output)

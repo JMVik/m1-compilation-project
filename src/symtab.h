@@ -2,7 +2,6 @@
 #define SYMTAB_H
 
 #include <stdbool.h>
-#include "error_logger.h"
 
 #define MAX_SYM 256
 

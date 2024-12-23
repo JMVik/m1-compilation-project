@@ -1,9 +1,11 @@
 %{
-    #include "types.h"
+    #include "src/types.h"
     #include "y.tab.h"
-    #include "lexer.h"
+    #include "src/lexer.h"
 %}
+
 %option yylineno
+
 STRING  \"[^"]*\"
 COMMENT "/*"([^*]|\*+[^/])*"*/"
 ID      [a-zA-Z0-9_]*[a-zA-Z_][a-zA-Z0-9_]*

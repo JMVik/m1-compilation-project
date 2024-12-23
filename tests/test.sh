@@ -1,6 +1,8 @@
 #!/bin/bash
 
+cd ..
 make
+cd tests
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -42,10 +44,10 @@ run_tests_in_directory() {
         test_name=$(basename "$test_file" .corec)
 
         if [ $is_error_test -eq 1 ]; then
-            ./cmat "$test_file" 2> output.txt
+            ../cmat "$test_file" 2> output.txt
         else
-            ./cmat "$test_file"
-            java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            ../cmat "$test_file"
+            java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
         fi
 
         if ! run_test "$test_file" "$test_name"; then
@@ -68,10 +70,10 @@ else
         test_name=$(basename "$test_file" .corec)
 
         if [[ $test_file != corec/err_*/* ]]; then
-            ./cmat "$test_file"
-            java -jar ../ressources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            ../cmat "$test_file"
+            java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
         else
-            ./cmat "$test_file" 2> output.txt
+            ../cmat "$test_file" 2> output.txt
         fi
 
         if ! run_test "$test_file" "$test_name"; then
@@ -80,4 +82,5 @@ else
     done
 fi
 
+cd ..
 make clean
