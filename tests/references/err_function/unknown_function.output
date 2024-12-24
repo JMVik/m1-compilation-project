@@ -1,0 +1,4 @@
+Total number of errors in tests/corec/err_function/unknown_function.corec : 1
+[0;31mError[0m in file [0;34mtests/corec/err_function/unknown_function.corec[0m at line 19: [0;31mSymbol 'Two' doesn't exist.[0m
+    > Two;
+

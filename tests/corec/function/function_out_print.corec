@@ -1,0 +1,14 @@
+prog nomprog {
+    def Test { [out: res]
+        Rec: {
+            res = 5
+        }
+    }
+
+    def Main {
+        Rec: {
+            printstr("Resultat : ");
+            print(Test)
+        }
+    }
+}

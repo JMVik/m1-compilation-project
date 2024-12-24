@@ -13,6 +13,8 @@
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
+
+    arglist tmp_arglist = {0};
 %}
 
 %union {
@@ -24,11 +26,11 @@
 }
 
 %token <sval> ID STRING
-%token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT
+%token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT KWPIN KWPOUT KWPINOUT
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
-%type <expr> E T F CALL
+%type <expr> E T F CALL ELTARG
 %type <op> OP
 
 %right '='
@@ -53,9 +55,35 @@ LFONC :
 FONC : 
     KWDEF ID {
         begin_function_declaration($2);
-    } '{' LOC REC '}' {
+    } '{' ARGS LOC REC '}' {
         end_function_declaration();
     }
+    ;
+
+ARGS : 
+      '[' SECTIONARGS LARGS ']' 
+    ;
+
+SECTIONARGS : 
+      KWPIN ARGLIST 
+    | KWPOUT ARGLIST { 
+        fprintf(stderr, "%d %s\n", tmp_arglist.nb, tmp_arglist.sym[0]);
+     }
+    | KWPINOUT ARGLIST
+    ;
+
+LARGS : 
+      LARGS ';' SECTIONARGS 
+    | /* epsilon */
+    ;
+
+ARGLIST :
+      ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, &$3); }
+    | ELTARG { add_to_arglist(&tmp_arglist, &$1); }
+    ;
+
+ELTARG : 
+    ID { $$.type = GINT; $$.value.sval = $1; }
     ;
 
 LOC :
