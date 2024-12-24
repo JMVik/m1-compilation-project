@@ -13,7 +13,7 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
     declarations_declare_symbol(id, sym_type, value);
 }
 
-expr get_symbol(const char* id) {
+expr get_symbol_var(const char* id) {
     return operations_get_symbol(id);
 }
 
@@ -51,4 +51,12 @@ void begin_function_declaration(const char* name) {
 
 void end_function_declaration() {
     functions_end_function_declaration();
+}
+
+expr get_symbol_func(const char* id) {
+    return functions_get_symbol(id);
+}
+
+void handle_func_call(const expr *expr) {
+    functions_handle_func_call(expr);
 }

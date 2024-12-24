@@ -28,7 +28,7 @@
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
-%type <expr> E T F
+%type <expr> E T F CALL
 %type <op> OP
 
 %right '='
@@ -91,11 +91,11 @@ I :
       ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
-    | CALL
+    | CALL { handle_func_call(&$1); }
     ;
 
 CALL : 
-      ID // Appel de fonction donc il faut vérifier que la fonction existe
+      ID { $$ = get_symbol_func($1); }
     ;
 
 OP :  
@@ -121,7 +121,7 @@ T :
 
 F: 
       '(' E ')' { $$ = $2; }
-    |  ID { $$ = get_symbol($1); }
+    |  ID { $$ = get_symbol_var($1); }
     | TINT { $$.type = GINT; $$.value.ival = $1; }
     | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
     ;

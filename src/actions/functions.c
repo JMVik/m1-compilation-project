@@ -23,8 +23,21 @@ void functions_begin_function_declaration(const char* name) {
 
 void functions_end_function_declaration() {
     if (current_function && strcmp(current_function->name, "Main") != 0) {
-        //add_instruction("jr $ra");
+        add_instruction("jr $ra");
     }
     current_function = NULL;
-    fprintf(stderr, "End function declaration\n");
+}
+
+expr functions_get_symbol(const char *id) {
+    sym* sym = symtab_get_sym(id);
+    if (!sym) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return (expr){ .type = GFUNC, .value.sval = (char*)id };
+    } else {
+        return (expr){ .type = GFUNC, .value.sval = sym->sym };
+    }
+}
+
+void functions_handle_func_call(const expr *expr) {
+    mips_call_function(expr->value.sval);
 }

@@ -74,7 +74,7 @@ void mips_add_globl(char* sym) {
     output->globl.sym[output->globl.nb++] = strdup(sym);
 }
 
-void add_instruction(const char* instr){
+void add_instruction(const char* instr) {
     if (limit_reached(current_function->nb, "Intruction", MAX_INSTR)) return;
     current_function->instr[current_function->nb++] = strdup(instr);
 }
@@ -179,7 +179,6 @@ void mips_set_current_function(const char* name) {
         output->main.name = strdup("Main");
         current_function = &output->main;
         current_function->nb = 0;
-        fprintf(stderr, "Set current function to Main\n");
         return;
     }
     
@@ -191,6 +190,12 @@ void mips_set_current_function(const char* name) {
         }
     }
     current_function = NULL;
+}
+
+void mips_call_function(const char *name) {
+    char instr[128] = {0};
+    snprintf(instr, 128, "jal %s", name);
+    add_instruction(instr);
 }
 
 //
@@ -241,7 +246,7 @@ void write_functions(FILE* file) {
             fprintf(file, "    %s\n", func->instr[j]);
         }
     }
-    fprintf(file, "    jr $ra\n");
+    //fprintf(file, "    jr $ra\n");
 }
 
 void write_main(FILE* file) {

@@ -59,6 +59,7 @@ void add_instruction(const char* instr); // A remettre en private
 
 void mips_add_function(const char* name);
 void mips_set_current_function(const char* name);
+void mips_call_function(const char* name);
 
 void mips_write_to_file(char* filename);
 void mips_print_str(char* sym);

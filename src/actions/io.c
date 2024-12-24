@@ -21,5 +21,4 @@ void io_printid(char* id) {
     } else {
         mips_print_var(entry);
     }
-    fprintf(stderr, "Print id: %s\n", id);
 }

@@ -7,7 +7,8 @@
 
 typedef enum sym_type {
     SINT,
-    SFLOAT
+    SFLOAT,
+    SFUNC,
 } sym_type;
 
 typedef struct sym {
