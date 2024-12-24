@@ -105,28 +105,28 @@ void update_data(const char* sym, const char* value) {
 
 void mips_assign_var_i(sym* sym_entry, int value) {
     char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
-    snprintf(instr, 128, "li $t1, %d", value);
+    snprintf(instr, sizeof(instr), "li $t1, %d", value);
     add_instruction(instr);
     add_instruction("sw $t1, 0($t0)");
     
     char str_value[32];
-    snprintf(str_value, 32, "%d", value);
+    snprintf(str_value, sizeof(str_value), "%d", value);
     update_data(sym_entry->sym, str_value);
 }
 
 void mips_assign_var_f(sym* sym_entry, float value) {
     char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
 
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
 
-    snprintf(instr, 128, "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
+    snprintf(instr, sizeof(instr), "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, 128, "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
+    snprintf(instr, sizeof(instr), "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
     add_instruction(instr);
     add_instruction("mtc1 $t1, $f1");
     add_instruction("s.s $f1, 0($t0)");
@@ -141,7 +141,7 @@ void mips_assign_var_f(sym* sym_entry, float value) {
 //
 void mips_print_str(char* sym) {
     char instr[128] = {0};
-    snprintf(instr, 128, "la $a0, %s", sym);
+    snprintf(instr, sizeof(instr), "la $a0, %s", sym);
     add_instruction("li $v0, 4");
     add_instruction(instr);
     add_instruction("syscall");
@@ -149,7 +149,7 @@ void mips_print_str(char* sym) {
 
 void mips_print_var(sym* sym_entry) {
     char instr[128] = {0};
-    snprintf(instr, 128, "la $t0, %s", sym_entry->sym);
+    snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
     if (sym_entry->type == SINT) {
         add_instruction("lw $a0, 0($t0)");
@@ -194,7 +194,7 @@ void mips_set_current_function(const char* name) {
 
 void mips_call_function(const char *name) {
     char instr[128] = {0};
-    snprintf(instr, 128, "jal %s", name);
+    snprintf(instr, sizeof(instr), "jal %s", name);
     add_instruction(instr);
 }
 
@@ -246,7 +246,6 @@ void write_functions(FILE* file) {
             fprintf(file, "    %s\n", func->instr[j]);
         }
     }
-    //fprintf(file, "    jr $ra\n");
 }
 
 void write_main(FILE* file) {

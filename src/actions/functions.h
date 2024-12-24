@@ -3,10 +3,10 @@
 
 #include "../types.h"
 
-void functions_begin_function_declaration(const char* name);
-void functions_end_function_declaration();
+void begin_function_declaration(const char* name);
+void end_function_declaration();
 
-expr functions_get_symbol(const char* id);
-void functions_handle_func_call(const expr* expr);
+expr get_symbol_func(const char* id);
+void handle_func_call(const expr* expr);
 
 #endif

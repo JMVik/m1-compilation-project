@@ -7,7 +7,7 @@
 
 void add_sym_with_data(const char* id, enum type sym_type, const char* data_type, const char* value);
 
-void declarations_declare_symbol(const char* id, enum type sym_type, const expr* value) {
+void declare_symbol(const char* id, enum type sym_type, const expr* value) {
     char buffer[64] = {0};
     if (value) {
         switch (sym_type) {

@@ -8,7 +8,10 @@
 #include "../types.h"
 #include "../error_logger.h"
 
-void functions_begin_function_declaration(const char* name) {
+void begin_function_declaration(const char* name) {
+#if DEBUG
+    fprintf(stderr, "Begin function declaration : %s\n", name);
+#endif
     if (!name) {
         fprintf(stderr, "No function name provided\n"); // TODO: Error handling
         return;
@@ -21,14 +24,17 @@ void functions_begin_function_declaration(const char* name) {
     mips_set_current_function(name);
 }
 
-void functions_end_function_declaration() {
+void end_function_declaration() {
+#if DEBUG
+    fprintf(stderr, "End function declaration\n");
+#endif
     if (current_function && strcmp(current_function->name, "Main") != 0) {
         add_instruction("jr $ra");
     }
     current_function = NULL;
 }
 
-expr functions_get_symbol(const char *id) {
+expr get_symbol_func(const char *id) {
     sym* sym = symtab_get_sym(id);
     if (!sym) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
@@ -38,6 +44,6 @@ expr functions_get_symbol(const char *id) {
     }
 }
 
-void functions_handle_func_call(const expr *expr) {
+void handle_func_call(const expr *expr) {
     mips_call_function(expr->value.sval);
 }

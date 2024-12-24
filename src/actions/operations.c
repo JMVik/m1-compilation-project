@@ -6,7 +6,7 @@
 #include "../error_logger.h"
 #include "../mips.h"
 
-expr operations_get_symbol(const char* id) {
+expr get_symbol_var(const char* id) {
     sym* sym = symtab_get_sym(id);
     if (!sym) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
@@ -16,7 +16,11 @@ expr operations_get_symbol(const char* id) {
     }
 }
 
-void operations_handle_operation(const char* id, const char* op, expr* value) {
+void handle_operation(const char* id, const char* op, expr* value) {
+#if DEBUG
+    fprintf(stderr, "  Handle operation : \"%s %s\" \n", id, op);
+#endif
+
     if (!value) {
         error_logger_add(ERR_NO_VALUE);
         return;
@@ -28,20 +32,20 @@ void operations_handle_operation(const char* id, const char* op, expr* value) {
         return;
     }
     if (strcmp(op, "=") == 0) {
-        operations_handle_assignment(dest_entry, value);
+        handle_assignment(dest_entry, value);
         return;
     }
 
-    expr dest = operations_get_symbol(id);
-    expr* result = operations_compute_operation(dest, op, *value);
+    expr dest = get_symbol_var(id);
+    expr* result = compute_operation(dest, op, *value);
     if (!result) {
         return;
     }
 
-    operations_handle_assignment(dest_entry, result);
+    handle_assignment(dest_entry, result);
 }
 
-void operations_handle_assignment(sym* dest, const expr* src) {
+void handle_assignment(sym* dest, const expr* src) {
     switch (src->type) {
         case GVAR:
             sym* src_entry = symtab_get_sym(src->value.sval);
@@ -88,7 +92,7 @@ void operations_handle_assignment(sym* dest, const expr* src) {
     }
 }
 
-void operations_get_expr_value(expr expr, char** type, char** value) {
+void get_expr_value(expr expr, char** type, char** value) {
     switch (expr.type) {
         case GVAR:
             sym* sym = symtab_get_sym(expr.value.sval);
@@ -122,7 +126,7 @@ void operations_get_expr_value(expr expr, char** type, char** value) {
     }
 }
 
-expr* operations_compute_operation(expr expr1, const char* op, expr expr2) {
+expr* compute_operation(expr expr1, const char* op, expr expr2) {
     expr* result = malloc(sizeof(expr));
     if (!result) {
         error_logger_add(ERR_MALLOC_FAILED);
@@ -133,14 +137,18 @@ expr* operations_compute_operation(expr expr1, const char* op, expr expr2) {
     char* type2 = NULL;
     char* value2 = NULL;
 
-    operations_get_expr_value(expr1, &type1, &value1);
-    operations_get_expr_value(expr2, &type2, &value2);
+    get_expr_value(expr1, &type1, &value1);
+    get_expr_value(expr2, &type2, &value2);
+
+#if DEBUG
+    fprintf(stderr, "  Compute operation %s %s %s\n", type1, op, type2);
+#endif
 
     if (!type1 || !type2 || !value1 || !value2) {
         return NULL;
     }
 
-    if (!operations_check_types_compatibility(type1, type2)) {
+    if (!check_types_compatibility(type1, type2)) {
         error_logger_add(ERR_TYPE_COMPATIBILITY, type1, type2);
         return NULL;
     }
@@ -202,13 +210,13 @@ expr* operations_compute_operation(expr expr1, const char* op, expr expr2) {
     return result;
 }
 
-bool operations_check_types_compatibility(char* symType1, char* symType2) {
+bool check_types_compatibility(char* symType1, char* symType2) {
     return (strcmp(symType1, symType2) == 0)
         || (strcmp(symType1, ".word") == 0 && strcmp(symType2, ".float") == 0) ||
            (strcmp(symType1, ".float") == 0 && strcmp(symType2, ".word") == 0);
 }
 
-expr* operations_handle_unary_minus(expr expr1) {
+expr* handle_unary_minus(expr expr1) {
     expr* res = malloc(sizeof(expr));
     if (!res) {
         error_logger_add(ERR_MALLOC_FAILED);
