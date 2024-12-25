@@ -53,11 +53,9 @@ LFONC :
     ;
 
 FONC : 
-    KWDEF ID {
-        begin_function_declaration($2);
-    } '{' ARGS LOC REC '}' {
-        end_function_declaration();
-    }
+    KWDEF ID { begin_function_declaration($2); } 
+    '{' ARGS { declare_function_arguments(); }
+    LOC REC '}' { end_function_declaration(); }
     ;
 
 ARGS : 
@@ -66,10 +64,8 @@ ARGS :
 
 SECTIONARGS : 
       KWPIN ARGLIST 
-    | KWPOUT ARGLIST { 
-        fprintf(stderr, "%d %s\n", tmp_arglist.nb, tmp_arglist.sym[0]);
-     }
-    | KWPINOUT ARGLIST
+    | KWPOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_OUT); }
+    | KWPINOUT ARGLIST 
     ;
 
 LARGS : 
@@ -83,7 +79,7 @@ ARGLIST :
     ;
 
 ELTARG : 
-    ID { $$.type = GINT; $$.value.sval = $1; }
+    ID { $$.type = VT_INT; $$.value.sval = $1; }
     ;
 
 LOC :
@@ -98,7 +94,7 @@ LDECL:
     ;
 
 DECL: 
-      ID { declare_symbol($1, SINT, NULL); }
+      ID { declare_symbol($1, VT_INT, NULL); }
     | ID '=' E { declare_symbol($1, $3.type, &$3); }
     ;
 
@@ -119,6 +115,7 @@ I :
       ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
+    | KWPRINT '(' CALL ')' // Conflit shit reduce donc pour la règle juste au dessus différencier si le symbole est une fonction ou une var ?
     | CALL { handle_func_call(&$1); }
     ;
 
@@ -150,8 +147,8 @@ T :
 F: 
       '(' E ')' { $$ = $2; }
     |  ID { $$ = get_symbol_var($1); }
-    | TINT { $$.type = GINT; $$.value.ival = $1; }
-    | TFLOAT { $$.type = GFLOAT; $$.value.fval = $1; }
+    | TINT { $$.type = VT_INT; $$.value.ival = $1; }
+    | TFLOAT { $$.type = VT_FLOAT; $$.value.fval = $1; }
     ;
 %%
 

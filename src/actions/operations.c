@@ -10,9 +10,9 @@ expr get_symbol_var(const char* id) {
     sym* sym = symtab_get_sym(id);
     if (!sym) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return (expr){ .type = GVAR, .value.sval = (char*)id };
+        return (expr){ .type = VT_VAR, .value.sval = (char*)id };
     } else {
-        return (expr){ .type = GVAR, .value.sval = sym->sym };
+        return (expr){ .type = VT_VAR, .value.sval = sym->sym };
     }
 }
 
@@ -47,7 +47,7 @@ void handle_operation(const char* id, const char* op, expr* value) {
 
 void handle_assignment(sym* dest, const expr* src) {
     switch (src->type) {
-        case GVAR:
+        case VT_VAR:
             sym* src_entry = symtab_get_sym(src->value.sval);
             if (!src_entry) {
                 error_logger_add(ERR_SYM_NOT_EXIST, src->value.sval);
@@ -58,14 +58,14 @@ void handle_assignment(sym* dest, const expr* src) {
                 error_logger_add(ERR_DATA_NOT_EXIST, src_entry->sym);
                 return;
             }
-            if (src_entry->type == SINT) {
+            if (src_entry->type == VT_INT) {
                 mips_assign_var_i(dest, atoi(value));
-            } else if (src_entry->type == SFLOAT) {
+            } else if (src_entry->type == VT_FLOAT) {
                 mips_assign_var_f(dest, atof(value));
             }
             break;
-        case GINT:
-            if (dest->type == SFLOAT) {
+        case VT_INT:
+            if (dest->type == VT_FLOAT) {
                 char str_value[32];
                 snprintf(str_value, sizeof(str_value), "%d", src->value.ival);
                 mips_assign_var_f(dest, atof(str_value));
@@ -75,8 +75,8 @@ void handle_assignment(sym* dest, const expr* src) {
                 mips_assign_var_i(dest, atoi(str_value));
             }
             break;
-        case GFLOAT:
-            if (dest->type == SINT) {
+        case VT_FLOAT:
+            if (dest->type == VT_INT) {
                 char str_value[32];
                 snprintf(str_value, sizeof(str_value), "%f", src->value.fval);
                 mips_assign_var_i(dest, atoi(str_value));
@@ -94,7 +94,7 @@ void handle_assignment(sym* dest, const expr* src) {
 
 void get_expr_value(expr expr, char** type, char** value) {
     switch (expr.type) {
-        case GVAR:
+        case VT_VAR:
             sym* sym = symtab_get_sym(expr.value.sval);
             if (!sym) {
                 error_logger_add(ERR_SYM_NOT_EXIST, expr.value.sval);
@@ -106,14 +106,14 @@ void get_expr_value(expr expr, char** type, char** value) {
                 return;
             }
             break;
-        case GINT:
+        case VT_INT:
             *type = strdup(".word");
             *value = (char*)malloc(32);
             if (*value) {
                 snprintf(*value, 32, "%d", expr.value.ival);
             }
             break;
-        case GFLOAT:
+        case VT_FLOAT:
             *type = ".float";
             *value = (char*)malloc(32);
             if (*value) {
@@ -153,7 +153,7 @@ expr* compute_operation(expr expr1, const char* op, expr expr2) {
         return NULL;
     }
 
-    result->type = (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) ? GFLOAT : GINT;
+    result->type = (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) ? VT_FLOAT : VT_INT;
     switch(op[0]) {
         case '+':
             if (strcmp(type1, ".float") == 0 || strcmp(type2, ".float") == 0) {
@@ -224,7 +224,7 @@ expr* handle_unary_minus(expr expr1) {
     }
 
     switch (expr1.type) {
-        case GVAR:
+        case VT_VAR:
             sym* sym = symtab_get_sym(expr1.value.sval);
             if (!sym) {
                 error_logger_add(ERR_SYM_NOT_EXIST, expr1.value.sval);
@@ -237,22 +237,22 @@ expr* handle_unary_minus(expr expr1) {
                 return NULL;
             }
             if (strcmp(type, ".word") == 0) {
-                res->type = GINT;
+                res->type = VT_INT;
                 res->value.ival = -atoi(value);
             } else if (strcmp(type, ".float") == 0) {
-                res->type = GFLOAT;
+                res->type = VT_FLOAT;
                 res->value.fval = -atof(value);
             } else {
                 error_logger_add(ERR_TYPE_MISMATCH, expr1.value.sval, expr1.type);
                 return NULL;
             }
             break;
-        case GINT:
-            res->type = GINT;
+        case VT_INT:
+            res->type = VT_INT;
             res->value.ival = -expr1.value.ival;
             break;
-        case GFLOAT:
-            res->type = GFLOAT;
+        case VT_FLOAT:
+            res->type = VT_FLOAT;
             res->value.fval = -expr1.value.fval;
             break;
         default:

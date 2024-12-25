@@ -7,6 +7,7 @@
 #include "../symtab.h"
 #include "../types.h"
 #include "../error_logger.h"
+#include "declarations.h"
 
 void begin_function_declaration(const char* name) {
 #if DEBUG
@@ -19,7 +20,7 @@ void begin_function_declaration(const char* name) {
 
     if (strcmp(name, "Main") != 0) { 
         mips_add_function(name);
-        symtab_add_sym(name, GFUNC);
+        symtab_add_sym(name, VT_FUNC);
     }
     mips_set_current_function(name);
 }
@@ -38,12 +39,40 @@ expr get_symbol_func(const char *id) {
     sym* sym = symtab_get_sym(id);
     if (!sym) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return (expr){ .type = GFUNC, .value.sval = (char*)id };
+        return (expr){ .type = VT_FUNC, .value.sval = (char*)id };
     } else {
-        return (expr){ .type = GFUNC, .value.sval = sym->sym };
+        return (expr){ .type = VT_FUNC, .value.sval = sym->sym };
     }
 }
 
 void handle_func_call(const expr *expr) {
+#if DEBUG
+    fprintf(stderr, "  Handle calling function %s\n", expr->value.sval);
+#endif
     mips_call_function(expr->value.sval);
+}
+
+void function_define_arguments(arglist* args, args_type type) {
+#if DEBUG
+    fprintf(stderr, "Defining %s arguments #%d\n", args_type_to_string(type), args->nb);
+#endif
+    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
+    switch (type) {
+        case ARGS_IN:
+            arglist_copy(args, &sym->args.in);
+            break;
+        case ARGS_OUT:
+            arglist_copy(args, &sym->args.out);
+            break;
+        case ARGS_INOUT:
+            arglist_copy(args, &sym->args.inout);
+            break;
+    }
+}
+
+void declare_function_arguments() {
+    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
+    for (int i = 0; i < sym->args.out.nb; i++) {
+        declare_symbol(sym->args.out.sym[i], sym->args.out.types[i], NULL);
+    }
 }

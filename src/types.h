@@ -1,12 +1,21 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-#define MAX_NB_ARGS 16
+typedef enum var_type { 
+    VT_INT, 
+    VT_FLOAT, 
+    VT_VAR, 
+    VT_FUNC 
+} var_type;
 
-enum type { GINT, GFLOAT, GVAR, GFUNC };
+typedef enum args_type { 
+    ARGS_IN, 
+    ARGS_OUT, 
+    ARGS_INOUT 
+} args_type;
 
 typedef struct expr {
-    enum type type;
+    var_type type;
     union {
         int ival;
         float fval;
@@ -14,13 +23,6 @@ typedef struct expr {
     } value;
 } expr;
 
-typedef struct arglist {
-    char* sym[MAX_NB_ARGS];
-    enum type types[MAX_NB_ARGS];
-    int nb;
-} arglist;
-
-void init_arglist(arglist* arglist);
-void add_to_arglist(arglist* arglist, const expr* id);
+char* args_type_to_string(args_type type);
 
 #endif // TYPES_H

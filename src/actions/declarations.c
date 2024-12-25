@@ -5,13 +5,13 @@
 #include "../error_logger.h"
 #include "../mips.h"
 
-void add_sym_with_data(const char* id, enum type sym_type, const char* data_type, const char* value);
+void add_sym_with_data(const char* id, var_type sym_type, const char* data_type, const char* value);
 
-void declare_symbol(const char* id, enum type sym_type, const expr* value) {
+void declare_symbol(const char* id, var_type sym_type, const expr* value) {
     char buffer[64] = {0};
     if (value) {
         switch (sym_type) {
-            case GVAR:
+            case VT_VAR:
                 char* valType = mips_get_data(value->value.sval, true);
                 char* valValue = mips_get_data(value->value.sval, false);
                 if (!valType || !valValue) {
@@ -19,39 +19,41 @@ void declare_symbol(const char* id, enum type sym_type, const expr* value) {
                     return;
                 }
                 if (strcmp(valType, ".word") == 0) {
-                    add_sym_with_data(id, SINT, ".word", valValue);
+                    add_sym_with_data(id, VT_INT, ".word", valValue);
                 } else if (strcmp(valType, ".float") == 0) {
-                    add_sym_with_data(id, SFLOAT, ".float", valValue);
+                    add_sym_with_data(id, VT_FLOAT, ".float", valValue);
                 } else {
                     error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
                 }
                 break;
-            case GINT:
+            case VT_INT:
                 snprintf(buffer, sizeof(buffer), "%d", value->value.ival);
-                add_sym_with_data(id, SINT, ".word", buffer);
+                add_sym_with_data(id, VT_INT, ".word", buffer);
                 break;
-            case GFLOAT:
+            case VT_FLOAT:
                 snprintf(buffer, sizeof(buffer), "%0.2f", value->value.fval);
-                add_sym_with_data(id, SFLOAT, ".float", buffer);
+                add_sym_with_data(id, VT_FLOAT, ".float", buffer);
                 break;
             default:
                 error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
+                break;
         }
     } else {
         switch (sym_type) {
-            case SINT:
-                add_sym_with_data(id, SINT, ".word", "0");
+            case VT_INT:
+                add_sym_with_data(id, VT_INT, ".word", "0");
                 break;
-            case SFLOAT:
-                add_sym_with_data(id, SFLOAT, ".float", "0.0");
+            case VT_FLOAT:
+                add_sym_with_data(id, VT_FLOAT, ".float", "0.0");
                 break;
             default:
                 error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
+                break;
         }
     }
 }
 
-void add_sym_with_data(const char* id, enum type sym_type, const char* data_type, const char* value) {
+void add_sym_with_data(const char* id, var_type sym_type, const char* data_type, const char* value) {
     if (!symtab_add_sym(id, sym_type)) return;
     mips_add_data(id, data_type, value);
 }

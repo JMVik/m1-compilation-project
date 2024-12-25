@@ -151,11 +151,11 @@ void mips_print_var(sym* sym_entry) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
-    if (sym_entry->type == SINT) {
+    if (sym_entry->type == VT_INT) {
         add_instruction("lw $a0, 0($t0)");
         add_instruction("li $v0, 1");
         add_instruction("syscall");
-    } else if (sym_entry->type == SFLOAT) {
+    } else if (sym_entry->type == VT_FLOAT) {
         add_instruction("l.s $f12, 0($t0)");
         add_instruction("li $v0, 2");
         add_instruction("syscall");
