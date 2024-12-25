@@ -30,7 +30,7 @@
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
-%type <expr> E T F CALL ELTARG
+%type <expr> E T F ELTARG
 %type <op> OP
 
 %right '='
@@ -63,9 +63,9 @@ ARGS :
     ;
 
 SECTIONARGS : 
-      KWPIN ARGLIST 
+      KWPIN ARGLIST { function_define_arguments(&tmp_arglist, ARGS_IN); }
     | KWPOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_OUT); }
-    | KWPINOUT ARGLIST 
+    | KWPINOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_INOUT); }
     ;
 
 LARGS : 
@@ -115,12 +115,24 @@ I :
       ID OP E { handle_operation($1, $2, &$3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
-    | KWPRINT '(' CALL ')' // Conflit shit reduce donc pour la règle juste au dessus différencier si le symbole est une fonction ou une var ?
-    | CALL { handle_func_call(&$1); }
+    | KWPRINT '(' CALL ')' 
+    | ID { handle_func_call($1); }
     ;
 
-CALL : 
-      ID { $$ = get_symbol_func($1); }
+CALL: 
+    ID '(' LCALL ')'
+    ;
+
+LCALL:
+      LCALL ',' CALL 
+    | LCALL ',' PRECINST 
+    | CALL 
+    | PRECINST 
+    | ID
+    ;
+
+PRECINST: 
+    '%' TINT
     ;
 
 OP :  

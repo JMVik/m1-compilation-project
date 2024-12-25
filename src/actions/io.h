@@ -3,5 +3,6 @@
 
 void printstr(char* str);
 void printid(char* id);
+void print_res_func(char* func_name);
 
 #endif

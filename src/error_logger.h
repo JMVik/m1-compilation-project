@@ -16,6 +16,7 @@
 #define ERR_SYM_TYPE_NOT_EXIST "Unhandled value type '%s' for '%s'."
 #define ERR_SYM_MEMORY_ALLOCATION_FAIL "Memory allocation failed while retrieving symbol '%s'."
 #define ERR_SYM_VALUE_NOT_EXIST "Symbol '%s' not found in data segment."
+#define ERR_SYM_IS_NOT_A_FUNCTION "Symbol '%s' is not a callable."
 
 // Mips_output
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
@@ -27,6 +28,9 @@
 #define ERR_DIV_BY_ZERO "Division by zero."
 #define ERR_MOD_ON_FLOAT "Modulo operation on float."
 #define ERR_INVALID_OPERATOR "Invalid operator '%s'."
+
+// Fonctions
+#define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
 
 // Autres
 #define ERR_MALLOC_FAILED "Memory allocation failed."

@@ -45,16 +45,25 @@ expr get_symbol_func(const char *id) {
     }
 }
 
-void handle_func_call(const expr *expr) {
+void handle_func_call(const char* id) {
+    sym* sym = symtab_get_sym(id);
+    if (!sym) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
+    }
+    if (sym->type != VT_FUNC) {
+        error_logger_add(ERR_SYM_IS_NOT_A_FUNCTION, id);
+        return;
+    }
 #if DEBUG
-    fprintf(stderr, "  Handle calling function %s\n", expr->value.sval);
+    fprintf(stderr, "  Handle calling function %s\n", id);
 #endif
-    mips_call_function(expr->value.sval);
+    mips_call_function(id);
 }
 
 void function_define_arguments(arglist* args, args_type type) {
 #if DEBUG
-    fprintf(stderr, "Defining %s arguments #%d\n", args_type_to_string(type), args->nb);
+    fprintf(stderr, "  Defining %d '%s' arguments\n", args->nb, args_type_to_string(type));
 #endif
     sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
     switch (type) {
@@ -68,6 +77,7 @@ void function_define_arguments(arglist* args, args_type type) {
             arglist_copy(args, &sym->args.inout);
             break;
     }
+    args->nb = 0; // Reset the number of args
 }
 
 void declare_function_arguments() {
