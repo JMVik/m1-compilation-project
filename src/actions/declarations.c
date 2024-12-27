@@ -1,59 +1,69 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "declarations.h"
 #include "../error_logger.h"
 #include "../mips.h"
 
-void add_sym_with_data(const char* id, var_type sym_type, const char* data_type, const char* value);
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-void declare_symbol(const char* id, var_type sym_type, const expr* value) {
-    char buffer[64] = {0};
-    if (value) {
-        switch (sym_type) {
-            case VT_VAR:
-                char* valType = mips_get_data(value->value.sval, true);
-                char* valValue = mips_get_data(value->value.sval, false);
-                if (!valType || !valValue) {
-                    error_logger_add(ERR_DATA_NOT_EXIST, value->value.sval);
-                    return;
-                }
-                if (strcmp(valType, ".word") == 0) {
-                    add_sym_with_data(id, VT_INT, ".word", valValue);
-                } else if (strcmp(valType, ".float") == 0) {
-                    add_sym_with_data(id, VT_FLOAT, ".float", valValue);
-                } else {
-                    error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
-                }
-                break;
-            case VT_INT:
-                snprintf(buffer, sizeof(buffer), "%d", value->value.ival);
-                add_sym_with_data(id, VT_INT, ".word", buffer);
-                break;
-            case VT_FLOAT:
-                snprintf(buffer, sizeof(buffer), "%0.2f", value->value.fval);
-                add_sym_with_data(id, VT_FLOAT, ".float", buffer);
-                break;
-            default:
-                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
-                break;
-        }
-    } else {
-        switch (sym_type) {
-            case VT_INT:
-                add_sym_with_data(id, VT_INT, ".word", "0");
-                break;
-            case VT_FLOAT:
-                add_sym_with_data(id, VT_FLOAT, ".float", "0.0");
-                break;
-            default:
-                error_logger_add(ERR_SYM_TYPE_NOT_EXIST, (char*)sym_type, id);
-                break;
-        }
+/**
+ * Declare a symbole named "id" of type "sym_type" i.e. add it to the symbol table.
+ * @param id the name of the symbol.
+ * @param sym_type the type of the symbol.
+ * @param from_loc indicates if the declaration come from "loc" segment. 
+ */
+void declare_symbol(const char* id, var_type sym_type, bool from_loc) {
+#if DEBUG
+    fprintf(stderr, "  declaring symbol '%s' of type '%s\n", id, var_type_to_string(sym_type));
+#endif
+    sym* symbol = symtab_get_sym(id);
+    if (symbol == NULL) {
+        symbol = symtab_add_sym(id, sym_type);
+    }
+    switch (symbol->type) {
+        case VT_INT:
+        case VT_FLOAT:
+            if (symbol->sym_info.sym_var.has_already_been_declared) {
+                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            } else {
+                symbol->sym_info.sym_var.has_already_been_declared = from_loc;
+            }
+            break;
     }
 }
 
-void add_sym_with_data(const char* id, var_type sym_type, const char* data_type, const char* value) {
-    if (!symtab_add_sym(id, sym_type)) return;
-    mips_add_data(id, data_type, value);
+/**
+ * Declare a symbol with a value which is computed with an expression. This method
+ * will add the symbol to the symbol table and sets its value.
+ * 
+ * WARNING: this methode frees expr.
+ * @param id the name of the symbol.
+ * @param expr the expression to compute the value of the symbol.
+ */
+void declare_symbol_with_value(const char *id, expr *expr) {
+#if DEBUG
+    fprintf(stderr, "  Declaring symbol '%s' with value\n", id);
+#endif
+    sym* symbol = symtab_get_sym(id);
+    if (symbol == NULL) {
+        symbol = symtab_add_sym(id, expr->type);
+    }
+    switch (symbol->type) {
+        case VT_INT:
+            if (symbol->sym_info.sym_var.has_already_been_declared) {
+                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            } else {
+                symbol->sym_info.sym_var.has_already_been_declared = true;
+                symbol->sym_info.sym_var.value.ival = expr->value.ival;
+            }
+            break;
+        case VT_FLOAT:
+            if (symbol->sym_info.sym_var.has_already_been_declared) {
+                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            } else {
+                symbol->sym_info.sym_var.has_already_been_declared = true;
+                symbol->sym_info.sym_var.value.fval = expr->value.fval;
+            }
+            break;
+    }
 }

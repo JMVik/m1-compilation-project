@@ -32,10 +32,10 @@ void printid(char* id) {
 
 void print_res_func(char *func_name) {
     sym* sym_func = symtab_get_sym(func_name); // TODO : error handling ?
-    if (sym_func->args.out.nb == 0) {
+    if (sym_func->sym_info.args.out.nb == 0) {
         error_logger_add(ERR_FUNC_NO_OUT_VAR, func_name);
         return;
     }
-    sym* out_sym = symtab_get_sym(sym_func->args.out.sym[0]);
+    sym* out_sym = symtab_get_sym(sym_func->sym_info.args.out.sym[0]);
     mips_print_var(out_sym);
 }

@@ -110,10 +110,6 @@ void mips_assign_var_i(sym* sym_entry, int value) {
     snprintf(instr, sizeof(instr), "li $t1, %d", value);
     add_instruction(instr);
     add_instruction("sw $t1, 0($t0)");
-    
-    char str_value[32];
-    snprintf(str_value, sizeof(str_value), "%d", value);
-    update_data(sym_entry->sym, str_value);
 }
 
 void mips_assign_var_f(sym* sym_entry, float value) {
@@ -130,10 +126,6 @@ void mips_assign_var_f(sym* sym_entry, float value) {
     add_instruction(instr);
     add_instruction("mtc1 $t1, $f1");
     add_instruction("s.s $f1, 0($t0)");
-
-    char str_value[32];
-    snprintf(str_value, 32, "%f", value);
-    update_data(sym_entry->sym, str_value);
 }
 
 //
@@ -159,6 +151,18 @@ void mips_print_var(sym* sym_entry) {
         add_instruction("l.s $f12, 0($t0)");
         add_instruction("li $v0, 2");
         add_instruction("syscall");
+    }
+}
+
+char *var_type_to_mips_type(var_type type) {
+    switch (type) {
+        case VT_INT:
+            return ".word";
+        case VT_FLOAT:
+            return ".float";
+        default:
+            error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(type), "MIPS");
+            return NULL;
     }
 }
 

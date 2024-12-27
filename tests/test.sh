@@ -20,11 +20,12 @@ run_test() {
         return 1
     fi
 
-    diff output.txt "$reference_file" > diff_result_$test_name.txt
+    diff --strip-trailing-cr output.txt "$reference_file" > diff_result_$test_name.txt
 
-    if [ ! -s diff_result.txt ]; then
+    if [ $? -eq 0 ]; then
         echo -e "   ${GREEN}Test $test_name passed.${NC}"
         rm -f diff_result_$test_name.txt output.txt output.s
+        return 0
     else
         echo "   ${RED}Test $test_name failed. See diff_result_$test_name.txt for details.${NC}"
         return 1
@@ -42,6 +43,7 @@ run_tests_in_directory() {
     echo "- Tests dans le dossier $dir"
     find "$dir" -type f -name '*.corec' -print | while read -r test_file; do
         test_name=$(basename "$test_file" .corec)
+        echo $test_name
 
         if [ $is_error_test -eq 1 ]; then
             ../cmat "$test_file" 2> output.txt

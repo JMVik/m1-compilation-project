@@ -23,7 +23,16 @@ typedef struct args {
 typedef struct sym {
     char* sym;
     var_type type;
-    args args; // Only used if function
+    union {
+        args args; // Only used if function
+        struct {   // Only used if variable
+            bool has_already_been_declared;
+            union {
+                int ival;
+                float fval;
+            } value;
+        } sym_var;
+    } sym_info;
 } sym;
 
 typedef struct symtab {
@@ -38,8 +47,7 @@ void symtab_free();
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
 
-void init_arglist(arglist* arglist);
-void add_to_arglist(arglist* arglist, const expr* id);
+void add_to_arglist(arglist *arglist, expr *expr);
 void arglist_copy(arglist* src, arglist* dst);
 
 #endif // SYMTAB_H

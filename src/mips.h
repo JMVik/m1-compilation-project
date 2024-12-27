@@ -65,4 +65,6 @@ void mips_write_to_file(char* filename);
 void mips_print_str(char* sym);
 void mips_print_var(sym* sym_entry);
 
+char* var_type_to_mips_type(var_type type);
+
 #endif // MIPS_H

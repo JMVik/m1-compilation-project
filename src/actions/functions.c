@@ -18,9 +18,9 @@ void begin_function_declaration(const char* name) {
         return;
     }
 
-    if (strcmp(name, "Main") != 0) { 
+    if (strcmp(name, "Main") != 0) {
+        declare_symbol(name, VT_FUNC, false);
         mips_add_function(name);
-        symtab_add_sym(name, VT_FUNC);
     }
     mips_set_current_function(name);
 }
@@ -68,13 +68,13 @@ void function_define_arguments(arglist* args, args_type type) {
     sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
     switch (type) {
         case ARGS_IN:
-            arglist_copy(args, &sym->args.in);
+            arglist_copy(args, &sym->sym_info.args.in);
             break;
         case ARGS_OUT:
-            arglist_copy(args, &sym->args.out);
+            arglist_copy(args, &sym->sym_info.args.out);
             break;
         case ARGS_INOUT:
-            arglist_copy(args, &sym->args.inout);
+            arglist_copy(args, &sym->sym_info.args.inout);
             break;
     }
     args->nb = 0; // Reset the number of args
@@ -82,7 +82,21 @@ void function_define_arguments(arglist* args, args_type type) {
 
 void declare_function_arguments() {
     sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
-    for (int i = 0; i < sym->args.out.nb; i++) {
-        declare_symbol(sym->args.out.sym[i], sym->args.out.types[i], NULL);
+    for (int i = 0; i < sym->sym_info.args.out.nb; i++) {
+        declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], NULL);
+    }
+}
+
+void end_program_declaration() {
+    char buffer[32] = {0};
+    for (int i = 0; i < st->nb_sym; i++) {
+        if (st->tab[i].type != VT_FUNC) {
+            if (st->tab[i].type == VT_FLOAT) {
+                snprintf(buffer, sizeof(buffer), "%f", st->tab[i].sym_info.sym_var.value.fval);
+            } else {
+                snprintf(buffer, sizeof(buffer), "%d", st->tab[i].sym_info.sym_var.value.ival);
+            }
+            mips_add_data(st->tab[i].sym, var_type_to_mips_type(st->tab[i].type), buffer);
+        }
     }
 }

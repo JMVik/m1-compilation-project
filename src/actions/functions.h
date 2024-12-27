@@ -13,4 +13,6 @@ void handle_func_call(const char* id);
 void function_define_arguments(arglist* args, args_type type);
 void declare_function_arguments();
 
+void end_program_declaration();
+
 #endif

@@ -21,8 +21,8 @@
     char* sval;
     int ival;
     float fval;
-    char* op;
-    expr expr;
+    op_type op;
+    expr* expr;
 }
 
 %token <sval> ID STRING
@@ -44,7 +44,7 @@ PROG :
       begin_function_declaration("Main");
     } '{' LOC REC '}' {
       end_function_declaration();
-    } '}'
+    } '}' { end_program_declaration(); }
     ;
 
 LFONC : 
@@ -74,12 +74,12 @@ LARGS :
     ;
 
 ARGLIST :
-      ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, &$3); }
-    | ELTARG { add_to_arglist(&tmp_arglist, &$1); }
+      ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, $3); }
+    | ELTARG { add_to_arglist(&tmp_arglist, $1); }
     ;
 
 ELTARG : 
-    ID { $$.type = VT_INT; $$.value.sval = $1; }
+    ID { $$ = malloc(sizeof(expr)); $$->type = VT_INT; $$->value.sval = $1; }
     ;
 
 LOC :
@@ -94,8 +94,8 @@ LDECL:
     ;
 
 DECL: 
-      ID { declare_symbol($1, VT_INT, NULL); }
-    | ID '=' E { declare_symbol($1, $3.type, &$3); }
+      ID { declare_symbol($1, VT_INT, true); }
+    | ID '=' E { declare_symbol_with_value($1, $3); }
     ;
 
 REC : 
@@ -112,7 +112,7 @@ LISTEI :
     ;
 
 I :
-      ID OP E { handle_operation($1, $2, &$3); }
+      ID OP E { handle_operation($1, $2, $3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
     | KWPRINT '(' CALL ')' 
@@ -136,31 +136,31 @@ PRECINST:
     ;
 
 OP :  
-      '+' { $$ = "+"; }
-    | '-' { $$ = "-"; }
-    | '*' { $$ = "*"; }
-    | '/' { $$ = "/"; }
-    | '=' { $$ = "="; }
+      '+' { $$ = OP_PLUS; }
+    | '-' { $$ = OP_MINUS; }
+    | '*' { $$ = OP_MULT; }
+    | '/' { $$ = OP_DIV; }
+    | '=' { $$ = OP_EQUAL; }
 
 E : 
-      E '+' T { expr* res = compute_operation($1, "+", $3); if (res) { $$ = *res; free(res); } }
-    | E '-' T { expr* res = compute_operation($1, "-", $3); if (res) { $$ = *res; free(res); } }
-    | '-' E %prec UMINUS { expr* res = handle_unary_minus($2); if (res) { $$ = *res; free(res); } }
+      E '+' T { $$ = compute_operation($1, OP_PLUS, $3); }
+    | E '-' T { $$ = compute_operation($1, OP_MINUS, $3); }
+    | '-' E %prec UMINUS { $$ = compute_unary_minus($2); }
     | T { $$ = $1; }
     ;
 
 T : 
-      T '*' F { expr* res = compute_operation($1, "*", $3); if (res) { $$ = *res; free(res); } }
-    | T '/' F { expr* res = compute_operation($1, "/", $3); if (res) { $$ = *res; free(res); } }
-    | T '%' F { expr* res = compute_operation($1, "%", $3); if (res) { $$ = *res; free(res); } }
+      T '*' F { $$ = compute_operation($1, OP_MULT, $3); }
+    | T '/' F { $$ = compute_operation($1, OP_DIV, $3); }
+    | T '%' F { $$ = compute_operation($1, OP_MOD, $3); }
     | F { $$ = $1; }
     ;
 
 F: 
       '(' E ')' { $$ = $2; }
-    |  ID { $$ = get_symbol_var($1); }
-    | TINT { $$.type = VT_INT; $$.value.ival = $1; }
-    | TFLOAT { $$.type = VT_FLOAT; $$.value.fval = $1; }
+    |  ID { $$ = get_symbol_expr($1); }
+    | TINT { $$ = malloc(sizeof(expr)); $$->type = VT_INT; $$->value.ival = $1; }
+    | TFLOAT { $$ = malloc(sizeof(expr)); $$->type = VT_FLOAT; $$->value.fval = $1; }
     ;
 %%
 
