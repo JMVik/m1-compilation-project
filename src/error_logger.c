@@ -12,27 +12,32 @@ error_logger* logger = NULL;
 char* get_line_from_file(const char* filename);
 void trim_leading_spaces(char *line);
 
-//
-// Fonctions d'initialisation et de destruction
-//
+/**
+ * Initialize the error logger if it fails to allocate memory, the program will exit.
+ * 
+ * @param filename The name of the file to log errors from
+ */
 void error_logger_init(const char* filename) {
     logger = malloc(sizeof(error_logger));
-    if (!logger) {
+    if (logger == NULL) {
         fprintf(stderr, "Failed to allocate memory for error logger.\n");
         exit(EXIT_FAILURE);
     }
     logger->nb_errors = 0;
     logger->max_errors = MAX_ERR_LOGS;
     logger->filename = strdup(filename);
-    if (!logger->filename) {
+    if (logger->filename == NULL) {
         fprintf(stderr, "Failed to allocate memory for filename.\n");
         free(logger);
         exit(EXIT_FAILURE);
     }
 }
 
-void error_logger_free() {
-    if (!logger) return;
+/**
+ * Free the error logger it will free all the errors and their contexts.
+ */
+void error_logger_free(void) {
+    if (logger == NULL) return;
     for (int i = 0; i < logger->nb_errors; i++) {
         free(logger->errors[i]);
         free(logger->error_contexts[i]);
@@ -41,9 +46,12 @@ void error_logger_free() {
     free(logger);
 }
 
-//
-// Fonction d'ajout d'erreur
-//
+/**
+ * Add an error message to the error logger with the line number and the context of the error.
+ * 
+ * @param format The format of the error message
+ * @param ... The arguments to format the error message
+ */
 void error_logger_add(const char* format, ...) {
     if (logger->nb_errors < logger->max_errors) {
         va_list args;
@@ -64,16 +72,19 @@ void error_logger_add(const char* format, ...) {
     }
 }
 
-//
-// Fonctions utilitaires pour récupérer et nettoyer la ligne contenant l'erreur
-//
+/**
+ * Get the line from a file at the current line number.
+ * 
+ * @param filename The name of the file to get the line from
+ * @return The line at the current line number
+ */
 char* get_line_from_file(const char* filename) {
     if (yylineno <= 0) return NULL;
 
     FILE* file = fopen(filename, "r");
-    if (!file) return NULL;
+    if (file == NULL) return NULL;
 
-    size_t buffer_size = 256;
+    const size_t buffer_size = 256;
     char* buffer = malloc(buffer_size);
     if (buffer == NULL) {
         fclose(file);
@@ -95,8 +106,13 @@ char* get_line_from_file(const char* filename) {
     return "<no context available>";
 }
 
+/**
+ * Trim leading spaces from a string.
+ * 
+ * @param line The line to trim
+ */
 void trim_leading_spaces(char* line) {
-    char* start = line;
+    const char* start = line;
     while (isspace((unsigned char)* start)) {
         start++;
     }
@@ -105,10 +121,13 @@ void trim_leading_spaces(char* line) {
     }
 }
 
-//
-// Fonction pour afficher les erreurs
-//
-void print_logged_errors() {
+/**
+ * Print all the errors logged by the error logger.
+ * The errors will be printed in red.
+ * The context of the error will be printed with an indentation.
+ * The total number of errors will be printed at the end.
+ */
+void print_logged_errors(void) {
     fprintf(stderr, "Total number of errors in %s : %d\n", logger->filename, logger->nb_errors);
     for (int i = 0; i < logger->nb_errors; i++) {
         fprintf(stderr, RED "Error" NC " in file " BLUE "%s" NC " at line %d: " RED "%s" NC "\n",

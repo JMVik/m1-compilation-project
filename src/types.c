@@ -3,6 +3,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/**
+ * Give a string representation of the args_type.
+ * 
+ * @param type The args_type to convert
+ * @return The string representation of the args_type
+ */
 char* args_type_to_string(const args_type type) {
     switch (type) {
         case ARGS_IN: return "in";
@@ -12,6 +18,12 @@ char* args_type_to_string(const args_type type) {
     }
 }
 
+/**
+ * Give a string representation of the var_type.
+ * 
+ * @param type The var_type to convert
+ * @return The string representation of the var_type
+ */
 char* var_type_to_string(const var_type type) {
     switch (type) {
         case VT_INT: return "int";
@@ -21,6 +33,12 @@ char* var_type_to_string(const var_type type) {
     }
 }
 
+/**
+ * Give a string representation of the op_type.
+ * 
+ * @param type The op_type to convert
+ * @return The string representation of the op_type
+ */
 char *op_type_to_string(const op_type type) {
     switch (type) {
         case OP_PLUS: return "+";
@@ -33,6 +51,12 @@ char *op_type_to_string(const op_type type) {
     }
 }
 
+/**
+ * Get the float value of an expression, if the expression is an integer, it will be casted to a float.
+ * 
+ * @param expr The expression to get the value from
+ * @return The float value of the expression
+ */
 float float_value_of_expr(const expr *expr) {
     if (expr->type == VT_INT) {
         return (float)expr->expr_info.value.ival;
@@ -40,6 +64,12 @@ float float_value_of_expr(const expr *expr) {
     return expr->expr_info.value.fval;
 }
 
+/**
+ * Get the integer value of an expression, if the expression is a float, it will be casted to an integer.
+ * 
+ * @param expr The expression to get the value from
+ * @return The integer value of the expression
+ */
 int int_value_of_expr(const expr *expr) {
     if (expr->type == VT_FLOAT) {
         return (int)expr->expr_info.value.fval;
@@ -47,6 +77,12 @@ int int_value_of_expr(const expr *expr) {
     return expr->expr_info.value.ival;
 }
 
+/**
+ * Get the string value of an expression.
+ * 
+ * @param expr The expression to get the value from
+ * @return The string value of the expression
+ */
 char* string_value_of_expr(const expr* expr) {
     char* buffer = calloc(256, sizeof(char));
     if (expr->computable) {
@@ -88,6 +124,11 @@ char* string_value_of_expr(const expr* expr) {
     return buffer;
 }
 
+/**
+ * Free an expression, if the expression has sub expressions, they will be freed too.
+ * 
+ * @param expr The expression to free
+ */
 void free_expr(expr* expr) {
     if (expr == NULL) {
         return;

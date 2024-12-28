@@ -16,8 +16,8 @@ prog nomprog {
             printstr("A vaut : ");
             print(A);
             printstr("\n");
-            Two;
-            One
+            Two();
+            One()
         }
     }
 }

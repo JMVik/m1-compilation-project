@@ -9,6 +9,12 @@
 #include "../error_logger.h"
 #include "declarations.h"
 
+/**
+ * Begin the declaration of a function i.e. add the function to the symbol table and 
+ * set the current function to the one being declared.
+ * 
+ * @param name The name of the function
+ */
 void begin_function_declaration(const char* name) {
 #if DEBUG
     fprintf(stderr, "Begin function declaration : %s\n", name);
@@ -25,19 +31,27 @@ void begin_function_declaration(const char* name) {
     mips_set_current_function(name);
 }
 
-void end_function_declaration() {
+/**
+ * End the declaration of a function i.e. reset the current function.
+ */
+void end_function_declaration(void) {
 #if DEBUG
     fprintf(stderr, "End function declaration\n");
 #endif
     if (current_function && strcmp(current_function->name, "Main") != 0) {
-        add_instruction("jr $ra");
+        mips_add_return();
     }
     current_function = NULL;
 }
 
+/**
+ * Handle a function call by checking if the function exists and is callable.
+ * 
+ * @param id The name of the function to call
+ */
 void handle_func_call(const char* id) {
-    sym* sym = symtab_get_sym(id);
-    if (!sym) {
+    const sym* sym = symtab_get_sym(id);
+    if (sym == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
@@ -51,7 +65,14 @@ void handle_func_call(const char* id) {
     mips_call_function(id);
 }
 
-void function_define_arguments(arglist* args, args_type type) {
+/**
+ * Define the arguments of a function.
+ * 
+ * WARNING: this function reset the number of arguments in the arglist.
+ * @param args The arguments to define
+ * @param type The type of arguments to define
+ */
+void function_define_arguments(arglist* args, const args_type type) {
 #if DEBUG
     fprintf(stderr, "  Defining %d '%s' arguments\n", args->nb, args_type_to_string(type));
 #endif
@@ -70,14 +91,20 @@ void function_define_arguments(arglist* args, args_type type) {
     args->nb = 0; // Reset the number of args
 }
 
-void declare_function_arguments() {
+/**
+ * Declare the arguments of a function i.e. declare the symbols corresponding to the arguments.
+ */
+void declare_function_arguments(void) {
     const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
     for (int i = 0; i < sym->sym_info.args.out.nb; i++) {
         declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], false);
     }
 }
 
-void end_program_declaration() {
+/***
+ * End the declaration of the program i.e. add the variables to the data segment.
+ */
+void end_program_declaration(void) {
     char buffer[32] = {0};
     for (int i = 0; i < st->nb_sym; i++) {
         if (st->tab[i].type != VT_FUNC) {

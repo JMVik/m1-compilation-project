@@ -42,12 +42,12 @@ typedef struct symtab {
 
 extern symtab* st;
 
-void symtab_init();
-void symtab_free();
+void symtab_init(void);
+void symtab_free(void);
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
 
 void add_to_arglist(arglist *arglist, expr *expr);
-void arglist_copy(arglist* src, arglist* dst);
+void arglist_copy(const arglist* src, arglist* dst);
 
 #endif // SYMTAB_H

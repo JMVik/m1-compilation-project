@@ -32,6 +32,7 @@
 %token Main 
 %type <expr> E T F ELTARG
 %type <op> OP
+%type <sval> CALL
 
 %right '='
 %left '+' '-'
@@ -116,12 +117,13 @@ I :
       ID OP E { handle_operation($1, $2, $3); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
-    | KWPRINT '(' CALL ')' 
-    | ID { handle_func_call($1); }
+    | KWPRINT '(' CALL ')' { print_res_func($3); }
+    | CALL
     ;
 
 CALL: 
-    ID '(' LCALL ')'
+      ID '(' LCALL ')'
+    | ID '(' ')'{ $$ = $1; handle_func_call($1); }
     ;
 
 LCALL:

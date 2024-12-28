@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "io.h"
 #include "../error_logger.h"
 #include "../mips.h"
@@ -8,30 +7,43 @@
 
 int str_counter = 1;
 
-void printstr(char* str) {
+/**
+ * Genererate a MIPS instruction to print a string and add the string to the data segment.
+ * 
+ * @param str The string to print
+ */
+void printstr(const char* str) {
     char strval[32];
     snprintf(strval, sizeof(strval), "str%d", str_counter++);
     mips_add_data(strval, ".asciiz", str);
     mips_print_str(strval);
 }
 
+/**
+ * Generate a MIPS instruction to print the value of a variable.
+ * 
+ * @param id The variable to print
+ */
 void printid(char* id) {
     sym* entry = symtab_get_sym(id);
-    if (!entry) {
+    if (entry == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     } 
     if (entry->type == VT_FUNC) {
-        handle_func_call(id);
-        print_res_func(id);
+        error_logger_add(ERR_SYM_IS_NOT_A_VAR, "id");
+        return;
     }
-    else {
-        mips_print_var(entry);
-    }
+    mips_print_var(entry);
 }
 
+/**
+ * Generate a MIPS instruction to print the result of a function.
+ * 
+ * @param func_name The function to print
+ */
 void print_res_func(char *func_name) {
-    sym* sym_func = symtab_get_sym(func_name); // TODO : error handling ?
+    const sym* sym_func = symtab_get_sym(func_name); // TODO : error handling ?
     if (sym_func->sym_info.args.out.nb == 0) {
         error_logger_add(ERR_FUNC_NO_OUT_VAR, func_name);
         return;

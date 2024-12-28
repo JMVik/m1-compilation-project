@@ -1,8 +1,6 @@
 #ifndef ERR_LOGGER_H
 #define ERR_LOGGER_H
 
-#include <stdarg.h>
-
 #define RED "\033[0;31m"
 #define BLUE "\033[0;34m"
 #define NC "\033[0m" // No Color
@@ -16,6 +14,7 @@
 #define ERR_SYM_TYPE_NOT_EXIST "Unhandled value type '%s' for '%s'."
 #define ERR_SYM_MEMORY_ALLOCATION_FAIL "Memory allocation failed while retrieving symbol '%s'."
 #define ERR_SYM_VALUE_NOT_EXIST "Symbol '%s' not found in data segment."
+#define ERR_SYM_IS_NOT_A_VAR "Symbol '%s' is not a variable"
 #define ERR_SYM_IS_NOT_A_FUNCTION "Symbol '%s' is not a callable."
 
 // Mips_output
@@ -48,8 +47,8 @@ typedef struct {
 extern error_logger* logger;
 
 void error_logger_init(const char* filename);
-void error_logger_free();
+void error_logger_free(void);
 void error_logger_add(const char* format, ...);
-void print_logged_errors();
+void print_logged_errors(void);
 
 #endif

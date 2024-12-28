@@ -22,14 +22,14 @@ void declare_symbol(const char* id, const var_type sym_type, const bool from_loc
         symbol = symtab_add_sym(id, sym_type);
     }
     switch (symbol->type) {
-        case VT_INT:
-        case VT_FLOAT:
-            if (symbol->sym_info.sym_var.has_already_been_declared) {
-                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
-            } else {
-                symbol->sym_info.sym_var.has_already_been_declared = from_loc;
-            }
-            break;
+    case VT_INT:
+    case VT_FLOAT:
+        if (symbol->sym_info.sym_var.has_already_been_declared) {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+        } else {
+            symbol->sym_info.sym_var.has_already_been_declared = from_loc;
+        }
+        break;
     }
 }
 

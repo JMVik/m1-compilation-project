@@ -27,7 +27,7 @@ run_test() {
         rm -f diff_result_$test_name.txt output.txt output.s
         return 0
     else
-        echo "   ${RED}Test $test_name failed. See diff_result_$test_name.txt for details.${NC}"
+        echo -e "   ${RED}Test $test_name failed. See diff_result_$test_name.txt for details.${NC}"
         return 1
     fi
 }

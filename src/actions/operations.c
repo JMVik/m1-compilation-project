@@ -10,6 +10,7 @@ static bool __types_can_match(var_type type1, var_type type2);
 
 /**
  * Get a new expression with the value of a symbol.
+ *
  * @param id the name of the symbol.
  * @return a new expression with the value of the symbol.
  */
@@ -29,6 +30,7 @@ expr* get_symbol_expr(const char* id) {
 
 /**
  * Get a new expression with an int value.
+ *
  * @param value the int value.
  * @return a new expression with the int value.
  */
@@ -43,6 +45,7 @@ expr *get_new_int_expr(const int value) {
 
 /**
  * Get a new expression with a float value.
+ *
  * @param value the float value.
  * @return a new expression with the float value.
  */
@@ -57,6 +60,7 @@ expr *get_new_float_expr(const float value) {
 
 /**
  * Get a new expression with a string value.
+ *
  * @param value the string value.
  * @return a new expression with the string value.
  */
