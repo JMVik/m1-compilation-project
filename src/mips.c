@@ -100,7 +100,7 @@ void mips_assign_var_i(const sym* sym_entry, const int value) {
 }
 
 /**
- * Assign a float value to a variable in the symbol table.
+ * Generate the MIPS code to assign a float value from a variable in the symbol table.
  * 
  * @param sym_entry The symbol table entry to assign the value to
  * @param value The value to assign

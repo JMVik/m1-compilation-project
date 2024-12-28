@@ -27,7 +27,7 @@ prog doitgen {
       {
         r=i;
         q=j;
-        Eq1 // appel de fonction dans une fonction
+        Eq1() // appel de fonction dans une fonction
       }::
     }
   }
@@ -43,7 +43,7 @@ prog doitgen {
         printstr("Entrez une valeur entière NP : ");
         read(NP); 
         printstr("Le résultat est : ");
-        print(Eq2(Initc4,Inita))
+        print(Eq2(Initc4(),Inita()))
       }
   }
 }

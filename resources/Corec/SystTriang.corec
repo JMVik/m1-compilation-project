@@ -37,14 +37,14 @@ prog SystTriang {
         printstr("Entrez une valeur entière : ");
         read(N);
         printstr("Le résultat de la résolution du système est : ");
-        print(OutX(Eq2(Inita,Initb,Eq1(Inita,Initx))))
+        print(OutX(Eq2(Inita(),Initb(),Eq1(Inita(),Initx()))))
       
         /* Autre écriture
       
-        Inita;
-        Initx;
+        Inita();
+        Initx();
         Eq1(%1,%2);
-        Initb;
+        Initb();
         Eq2(%4,%1,%2);
         OutX(%1);
         printstr("Le résultat de la résolution du système est : ");

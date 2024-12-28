@@ -22,7 +22,7 @@ prog FloydWarshall {
         printstr("Entrez une valeur entière N : ");
         read(N);
         printstr("Le résultat est : ");
-        print(Eq(Initpath))
+        print(Eq(Initpath()))
       }
   }
 /* Résultat attendu pour N=60 :

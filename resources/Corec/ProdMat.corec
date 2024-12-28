@@ -26,11 +26,11 @@ prog ProdMat {
         printstr("Entrez une valeur entière : ");
         read(N);
         printstr("Le résultat du produit des matrices est : ");
-        print(OutC(Eq(Initabc)))
+        print(OutC(Eq(Initabc())))
       
         /* Autre écriture
       
-        Initabc;
+        Initabc();
         Eq(%1); => Eq s'applique au résultat de l'appel précédent à Initabc
         OutC(%1); => OutC s'applique au résultat de l'appel précédent à Eq
         printstr("Le résultat du produit des matrices est : ");
