@@ -128,6 +128,55 @@ void mips_assign_var_f(sym* sym_entry, float value) {
     add_instruction("s.s $f1, 0($t0)");
 }
 
+void mips_assign_from_reg(const sym* sym_entry, const char* reg) {
+    char instr[128] = {0};
+    snprintf(instr, sizeof(instr), "sw %s %s", reg, sym_entry->sym);
+    add_instruction(instr);
+}
+
+void mips_add_operation(const char* reg_dest, const char* reg1, const char* reg2, const op_type op) {
+    char instr[128] = {0};
+    switch (op) {
+    case OP_MULT:
+        snprintf(instr, sizeof(instr), "mul %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_DIV:
+        snprintf(instr, sizeof(instr), "div %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_MINUS:
+        snprintf(instr, sizeof(instr), "sub %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_PLUS:
+        snprintf(instr, sizeof(instr), "add %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    }
+    add_instruction(instr);
+}
+
+void mips_load_int_into(const char* reg, const int value) {
+    char buffer[128] = {0};
+    snprintf(buffer, sizeof(buffer), "li %s, %d", reg, value);
+    add_instruction(buffer);
+}
+
+void mips_load_float_into(const char* reg, const float value) {
+    char buffer[128] = {0};
+    snprintf(buffer, sizeof(buffer), "li %s, %.3f", reg, value);
+    add_instruction(buffer);
+}
+
+void mips_load_from_var(const char* reg, const char* value) {
+    char buffer[128] = {0};
+    snprintf(buffer, sizeof(buffer), "lw %s, %s", reg, value);
+    add_instruction(buffer);
+}
+
+void mips_move(const char *reg_dest, const char *reg_src) {
+    char instr[128] = {0};
+    snprintf(instr, sizeof(instr), "move %s, %s", reg_dest, reg_src);
+    add_instruction(instr);
+}
+
 //
 // Fonctions d'affichage des variables
 //

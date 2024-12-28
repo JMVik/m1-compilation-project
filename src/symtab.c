@@ -37,6 +37,7 @@ sym* symtab_add_sym(const char* sym, var_type type) {
     fprintf(stderr, "    Adding symbol to symtab '%s' of type '%s'\n", sym, var_type_to_string(type));
 #endif
     st->tab[st->nb_sym].sym = strdup(sym);
+    st->tab[st->nb_sym].sym_info.sym_var.has_already_been_declared = false;
     st->tab[st->nb_sym++].type = type;
     switch (type) {
         case VT_INT:
@@ -66,7 +67,7 @@ sym* symtab_get_sym(const char* sym) {
  * @param expr the expression to add.
  */
 void add_to_arglist(arglist *arglist, expr *expr) {
-    arglist->sym[arglist->nb] = strdup(expr->value.sval);
+    arglist->sym[arglist->nb] = strdup(expr->expr_info.value.sval);
     arglist->types[arglist->nb++] = expr->type;
     free(expr);
 }

@@ -1,10 +1,12 @@
 %{
+    //#define YY_NO_UNISTD_H 1
     #include "src/types.h"
     #include "y.tab.h"
     #include "src/lexer.h"
 %}
 
 %option yylineno
+%option noyywrap
 
 STRING  \"[^"]*\"
 COMMENT "/*"([^*]|\*+[^/])*"*/"

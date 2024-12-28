@@ -75,13 +75,13 @@ char* get_line_from_file(const char* filename) {
 
     size_t buffer_size = 256;
     char* buffer = malloc(buffer_size);
-    if (!buffer) {
+    if (buffer == NULL) {
         fclose(file);
         return NULL;
     }
 
     int current_line = 1;
-    while (getline(&buffer, &buffer_size, file) != -1) {
+    while (fgets(buffer, buffer_size, file)) {
         if (current_line == yylineno) {
             fclose(file);
             trim_leading_spaces(buffer);

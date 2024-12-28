@@ -35,16 +35,6 @@ void end_function_declaration() {
     current_function = NULL;
 }
 
-expr get_symbol_func(const char *id) {
-    sym* sym = symtab_get_sym(id);
-    if (!sym) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return (expr){ .type = VT_FUNC, .value.sval = (char*)id };
-    } else {
-        return (expr){ .type = VT_FUNC, .value.sval = sym->sym };
-    }
-}
-
 void handle_func_call(const char* id) {
     sym* sym = symtab_get_sym(id);
     if (!sym) {
@@ -81,9 +71,9 @@ void function_define_arguments(arglist* args, args_type type) {
 }
 
 void declare_function_arguments() {
-    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
+    const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
     for (int i = 0; i < sym->sym_info.args.out.nb; i++) {
-        declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], NULL);
+        declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], false);
     }
 }
 

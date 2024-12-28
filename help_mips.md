@@ -3,6 +3,8 @@
 ## Instructions
 * `add regA, regB, regC` effectue l'addition regA = regB + regC
     - `add $v0, $a0, $a1` $v0 = $a0 + $a1
+* `div regA, regB, regC` effectue la division regA = regB / regC
+    - `div $a0, $a0, $t1` $a0 = $a0 / $t1
 * `jr reg` effectue un saut vers l'adresse contenu dans reg
     - `jr $ra` effectue un saut vers l'adresse contenu dans $ra
 * `la reg, addr` charge l'adresse dans reg
@@ -11,6 +13,8 @@
     - `li $v0, 5` met 5 dans le registre $v0
 * `lw reg, addr` charge le contenu de addr dans reg
     - `lw $a0, res` charge le contenu de res dans $a0
+* `mul regA, regB, regC` effectue la multiplication regA = regB * regC
+    - `mul $a0, $a0, $t0` $a0 = $a0 * $t0
 * `sw reg, addr` stocke le contenu de reg à l'addr
     - `sw $v0, res` stocke le contenu de $v0 dans res
 

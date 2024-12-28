@@ -7,7 +7,6 @@
 void begin_function_declaration(const char* name);
 void end_function_declaration();
 
-expr get_symbol_func(const char* id);
 void handle_func_call(const char* id);
 
 void function_define_arguments(arglist* args, args_type type);

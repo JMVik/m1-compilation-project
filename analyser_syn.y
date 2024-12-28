@@ -79,7 +79,7 @@ ARGLIST :
     ;
 
 ELTARG : 
-    ID { $$ = malloc(sizeof(expr)); $$->type = VT_INT; $$->value.sval = $1; }
+    ID { $$ = get_new_string_expr($1); }
     ;
 
 LOC :
@@ -159,8 +159,8 @@ T :
 F: 
       '(' E ')' { $$ = $2; }
     |  ID { $$ = get_symbol_expr($1); }
-    | TINT { $$ = malloc(sizeof(expr)); $$->type = VT_INT; $$->value.ival = $1; }
-    | TFLOAT { $$ = malloc(sizeof(expr)); $$->type = VT_FLOAT; $$->value.fval = $1; }
+    | TINT { $$ = get_new_int_expr($1); }
+    | TFLOAT { $$ = get_new_float_expr($1); }
     ;
 %%
 

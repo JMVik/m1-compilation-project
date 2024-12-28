@@ -4,15 +4,15 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 /**
  * Declare a symbole named "id" of type "sym_type" i.e. add it to the symbol table.
+ *
  * @param id the name of the symbol.
  * @param sym_type the type of the symbol.
  * @param from_loc indicates if the declaration come from "loc" segment. 
  */
-void declare_symbol(const char* id, var_type sym_type, bool from_loc) {
+void declare_symbol(const char* id, const var_type sym_type, const bool from_loc) {
 #if DEBUG
     fprintf(stderr, "  declaring symbol '%s' of type '%s\n", id, var_type_to_string(sym_type));
 #endif
@@ -44,6 +44,7 @@ void declare_symbol_with_value(const char *id, expr *expr) {
 #if DEBUG
     fprintf(stderr, "  Declaring symbol '%s' with value\n", id);
 #endif
+    //TODO: error handling if the expr isnt calculable
     sym* symbol = symtab_get_sym(id);
     if (symbol == NULL) {
         symbol = symtab_add_sym(id, expr->type);
@@ -54,7 +55,7 @@ void declare_symbol_with_value(const char *id, expr *expr) {
                 error_logger_add(ERR_SYM_ALREADY_EXIST, id);
             } else {
                 symbol->sym_info.sym_var.has_already_been_declared = true;
-                symbol->sym_info.sym_var.value.ival = expr->value.ival;
+                symbol->sym_info.sym_var.value.ival = expr->expr_info.value.ival;
             }
             break;
         case VT_FLOAT:
@@ -62,7 +63,7 @@ void declare_symbol_with_value(const char *id, expr *expr) {
                 error_logger_add(ERR_SYM_ALREADY_EXIST, id);
             } else {
                 symbol->sym_info.sym_var.has_already_been_declared = true;
-                symbol->sym_info.sym_var.value.fval = expr->value.fval;
+                symbol->sym_info.sym_var.value.fval = expr->expr_info.value.fval;
             }
             break;
     }
