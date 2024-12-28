@@ -131,7 +131,6 @@ LCALL:
     | LCALL ',' PRECINST 
     | CALL 
     | PRECINST 
-    | ID
     ;
 
 PRECINST: 

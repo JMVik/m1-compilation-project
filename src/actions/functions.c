@@ -19,7 +19,7 @@ void begin_function_declaration(const char* name) {
 #if DEBUG
     fprintf(stderr, "Begin function declaration : %s\n", name);
 #endif
-    if (!name) {
+    if (name == NULL) {
         fprintf(stderr, "No function name provided\n"); // TODO: Error handling
         return;
     }
@@ -99,10 +99,17 @@ void declare_function_arguments(void) {
     for (int i = 0; i < sym->sym_info.args.out.nb; i++) {
         declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], false);
     }
+    for (int i = 0; i < sym->sym_info.args.in.nb; i++) {
+        declare_symbol(sym->sym_info.args.in.sym[i], sym->sym_info.args.in.types[i], false);
+    }
+    for (int i = 0; i < sym->sym_info.args.inout.nb; i++){
+        declare_symbol(sym->sym_info.args.inout.sym[i], sym->sym_info.args.inout.types[i], false);
+    }
 }
 
 /***
- * End the declaration of the program i.e. add the variables to the data segment.
+ * End the declaration of the program i.e. add all the variables in the symbol table
+ * to the data segment.
  */
 void end_program_declaration(void) {
     char buffer[32] = {0};

@@ -20,19 +20,23 @@ typedef struct args {
     arglist inout;
 } args;
 
+typedef struct sym_var {
+    bool has_already_been_declared;
+    union {
+        int ival;
+        float fval;
+    } value;
+} sym_var;
+
+typedef union sym_info {
+    sym_var sym_var; // Only used if sym is a variable
+    args args;       // Only used if sym is a function
+} sym_info;
+
 typedef struct sym {
     char* sym;
     var_type type;
-    union {
-        args args; // Only used if function
-        struct {   // Only used if variable
-            bool has_already_been_declared;
-            union {
-                int ival;
-                float fval;
-            } value;
-        } sym_var;
-    } sym_info;
+    sym_info sym_info;
 } sym;
 
 typedef struct symtab {

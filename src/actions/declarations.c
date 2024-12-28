@@ -15,7 +15,7 @@
  */
 void declare_symbol(const char* id, const var_type sym_type, const bool from_loc) {
 #if DEBUG
-    fprintf(stderr, "  declaring symbol '%s' of type '%s\n", id, var_type_to_string(sym_type));
+    fprintf(stderr, "  Declaring symbol '%s' of type '%s\n", id, var_type_to_string(sym_type));
 #endif
     sym* symbol = symtab_get_sym(id);
     if (symbol == NULL) {

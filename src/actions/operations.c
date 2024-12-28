@@ -6,7 +6,7 @@
 #include "../error_logger.h"
 #include "../mips.h"
 
-static bool __types_can_match(var_type type1, var_type type2);
+static bool types_can_match(var_type type1, var_type type2);
 
 /**
  * Get a new expression with the value of a symbol.
@@ -89,7 +89,7 @@ expr* compute_operation(expr* expr1, const op_type op, expr* expr2) {
         return NULL;
     }
 
-    if (!__types_can_match(expr1->type, expr2->type)) {
+    if (!types_can_match(expr1->type, expr2->type)) {
         error_logger_add(ERR_TYPE_COMPATIBILITY, var_type_to_string(expr1->type), var_type_to_string(expr2->type));
         return NULL;
     }
@@ -386,6 +386,6 @@ void handle_complex_assignment(sym* dest, const expr* expr_value, const int dept
  * @param type2 the second type.
  * @return true if the types can match, false otherwise.
  */
-static bool __types_can_match(const var_type type1, const var_type type2) {
+static bool types_can_match(const var_type type1, const var_type type2) {
     return type1 == type2 || (type1 == VT_INT && type2 == VT_FLOAT) || (type1 == VT_FLOAT && type2 == VT_INT);
 }

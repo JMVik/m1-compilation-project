@@ -1,6 +1,5 @@
 #include "mips.h"
 #include "error_logger.h"
-#include "lexer.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -11,12 +10,12 @@ mips_output* output = NULL;
 
 mips_func* current_function = NULL;
 
-void __add_instruction(const char* instr); // A remettre en private
-void __write_data_segment(FILE* file);
-void __write_text_segment(FILE* file);
-void __write_globl_segment(FILE* file);
-void __write_functions(FILE* file);
-void __write_main(FILE* file);
+void add_instruction(const char* instr);
+void write_data_segment(FILE* file);
+void write_text_segment(FILE* file);
+void write_globl_segment(FILE* file);
+void write_functions(FILE* file);
+void write_main(FILE* file);
 
 /**
  * Create the MIPS output structure if it fails to allocate memory, the program will exit.
@@ -46,7 +45,7 @@ void mips_free(void) {
  * @param max The maximum number of elements allowed
  * @return true if the limit is reached, false otherwise
  */
-bool limit_reached(int nb, char* element, int max) {
+bool limit_reached(const int nb, char* element, const int max) {
     if (nb >= max) {
         error_logger_add(ERR_SEGMENT_LIMIT_REACHED, element, max);
         return true;
@@ -57,7 +56,7 @@ bool limit_reached(int nb, char* element, int max) {
 /**
  * Add data to the data segment.
  * 
- * WARNING: This function will add the data to the update_data segment too.
+ * WARNING: This function will strdup all parameters.
  * @param sym The symbol of the data
  * @param type The type of the data
  * @param value The value of the data
@@ -68,12 +67,6 @@ void mips_add_data(const char* sym, const char* type, const char* value) {
     output->data.type[output->data.nb] = strdup(type);
     output->data.value[output->data.nb] = strdup(value);
     output->data.nb++;
-
-    if (limit_reached(output->update_data.nb, "Data", MAX_DATA)) return;
-    output->update_data.sym[output->update_data.nb] = strdup(sym);
-    output->update_data.type[output->update_data.nb] = strdup(type);
-    output->update_data.value[output->update_data.nb] = strdup(value);
-    output->update_data.nb++;
 }
 
 /**
@@ -81,8 +74,8 @@ void mips_add_data(const char* sym, const char* type, const char* value) {
  * 
  * @param sym The symbol to add
  */
-void mips_add_globl(char* sym) {
-    if (!current_function) {
+void mips_add_globl(const char* sym) {
+    if (current_function == NULL) {
         fprintf(stderr, "No current function set\n"); // TODO: Error handling
         return;
     }
@@ -97,13 +90,13 @@ void mips_add_globl(char* sym) {
  * @param sym_entry The symbol table entry to assign the value to
  * @param value The value to assign
  */
-void mips_assign_var_i(sym* sym_entry, int value) {
+void mips_assign_var_i(const sym* sym_entry, const int value) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
-    __add_instruction(instr);
+    add_instruction(instr);
     snprintf(instr, sizeof(instr), "li $t1, %d", value);
-    __add_instruction(instr);
-    __add_instruction("sw $t1, 0($t0)");
+    add_instruction(instr);
+    add_instruction("sw $t1, 0($t0)");
 }
 
 /**
@@ -112,20 +105,20 @@ void mips_assign_var_i(sym* sym_entry, int value) {
  * @param sym_entry The symbol table entry to assign the value to
  * @param value The value to assign
  */
-void mips_assign_var_f(sym* sym_entry, float value) {
+void mips_assign_var_f(const sym* sym_entry, const float value) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
-    __add_instruction(instr);
+    add_instruction(instr);
 
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
 
     snprintf(instr, sizeof(instr), "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
-    __add_instruction(instr);
+    add_instruction(instr);
     snprintf(instr, sizeof(instr), "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
-    __add_instruction(instr);
-    __add_instruction("mtc1 $t1, $f1");
-    __add_instruction("s.s $f1, 0($t0)");
+    add_instruction(instr);
+    add_instruction("mtc1 $t1, $f1");
+    add_instruction("s.s $f1, 0($t0)");
 }
 
 /**
@@ -137,7 +130,7 @@ void mips_assign_var_f(sym* sym_entry, float value) {
 void mips_assign_from_reg(const sym* sym_entry, const char* reg) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "sw %s %s", reg, sym_entry->sym);
-    __add_instruction(instr);
+    add_instruction(instr);
 }
 
 /**
@@ -164,7 +157,7 @@ void mips_add_operation(const char* reg_dest, const char* reg1, const char* reg2
         snprintf(instr, sizeof(instr), "add %s, %s, %s", reg_dest, reg1, reg2);
         break;
     }
-    __add_instruction(instr);
+    add_instruction(instr);
 }
 
 /**
@@ -176,7 +169,7 @@ void mips_add_operation(const char* reg_dest, const char* reg1, const char* reg2
 void mips_load_int_into(const char* reg, const int value) {
     char buffer[128] = {0};
     snprintf(buffer, sizeof(buffer), "li %s, %d", reg, value);
-    __add_instruction(buffer);
+    add_instruction(buffer);
 }
 
 /**
@@ -188,7 +181,7 @@ void mips_load_int_into(const char* reg, const int value) {
 void mips_load_float_into(const char* reg, const float value) {
     char buffer[128] = {0};
     snprintf(buffer, sizeof(buffer), "li %s, %.3f", reg, value);
-    __add_instruction(buffer);
+    add_instruction(buffer);
 }
 
 
@@ -201,7 +194,7 @@ void mips_load_float_into(const char* reg, const float value) {
 void mips_load_from_var(const char* reg, const char* value) {
     char buffer[128] = {0};
     snprintf(buffer, sizeof(buffer), "lw %s, %s", reg, value);
-    __add_instruction(buffer);
+    add_instruction(buffer);
 }
 
 
@@ -213,9 +206,9 @@ void mips_load_from_var(const char* reg, const char* value) {
 void mips_print_str(char* sym) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "la $a0, %s", sym);
-    __add_instruction("li $v0, 4");
-    __add_instruction(instr);
-    __add_instruction("syscall");
+    add_instruction("li $v0, 4");
+    add_instruction(instr);
+    add_instruction("syscall");
 }
 
 /**
@@ -223,18 +216,19 @@ void mips_print_str(char* sym) {
  * 
  * @param sym_entry The symbol table entry of the variable
  */
-void mips_print_var(sym* sym_entry) {
+void mips_print_var(const sym* sym_entry) {
     char instr[128] = {0};
-    snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
-    __add_instruction(instr);
     if (sym_entry->type == VT_INT) {
-        __add_instruction("lw $a0, 0($t0)");
-        __add_instruction("li $v0, 1");
-        __add_instruction("syscall");
+        snprintf(instr, sizeof(instr), "lw $a0, %s", sym_entry->sym);
+        add_instruction(instr);
+        add_instruction("li $v0, 1");
+        add_instruction("syscall");
     } else if (sym_entry->type == VT_FLOAT) {
-        __add_instruction("l.s $f12, 0($t0)");
-        __add_instruction("li $v0, 2");
-        __add_instruction("syscall");
+        snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
+        add_instruction(instr);
+        add_instruction("l.s $f12, 0($t0)");
+        add_instruction("li $v0, 2");
+        add_instruction("syscall");
     }
 }
 
@@ -244,7 +238,7 @@ void mips_print_var(sym* sym_entry) {
  * @param type The variable type to convert
  * @return The MIPS type
  */
-char *var_type_to_mips_type(var_type type) {
+char *var_type_to_mips_type(const var_type type) {
     switch (type) {
     case VT_INT:
         return ".word";
@@ -301,14 +295,14 @@ void mips_set_current_function(const char* name) {
 void mips_call_function(const char *name) {
     char instr[128] = {0};
     snprintf(instr, sizeof(instr), "jal %s", name);
-    __add_instruction(instr);
+    add_instruction(instr);
 }
 
 /**
  * Add a return instruction to the current function.
  */
-void mips_add_return() {
-    __add_instruction("jr $ra");
+void mips_add_return(void) {
+    add_instruction("jr $ra");
 }
 
 /**
@@ -322,44 +316,44 @@ void mips_write_to_file(char* filename) {
         fprintf(stderr, "Error opening file %s\n", filename); // TODO: Error handling
         exit(1);
     }
-    __write_data_segment(file);
-    __write_text_segment(file);
-    __write_globl_segment(file);
-    __write_main(file);
-    __write_functions(file);
+    write_data_segment(file);
+    write_text_segment(file);
+    write_globl_segment(file);
+    write_main(file);
+    write_functions(file);
 
     fclose(file);
 }
 
-void __add_instruction(const char* instr) {
+void add_instruction(const char* instr) {
     if (limit_reached(current_function->nb, "Intruction", MAX_INSTR)) return;
     current_function->instr[current_function->nb++] = strdup(instr);
 }
 
-void __write_data_segment(FILE* file) {
+void write_data_segment(FILE* file) {
     fprintf(file, ".data\n");
     for (int i = 0; i < output->data.nb; i++) {
         fprintf(file, "%s: %s %s\n", output->data.sym[i], output->data.type[i], output->data.value[i]);
     }
 }
 
-void __write_text_segment(FILE* file) {
+void write_text_segment(FILE* file) {
     fprintf(file, ".text\n");
     for (int i = 0; i < output->text.nb; i++) {
         fprintf(file, "%s\n", output->text.sym[i]);
     }
 }
 
-void __write_globl_segment(FILE* file) {
+void write_globl_segment(FILE* file) {
     fprintf(file, ".globl main\n");
     for (int i = 0; i < output->globl.nb; i++) {
         fprintf(file, "%s\n", output->globl.sym[i]);
     }
 }
 
-void __write_functions(FILE* file) {
+void write_functions(FILE* file) {
     for (int i = 0; i < output->functions.nb; i++) {
-        mips_func* func = &output->functions.functions[i];
+        const mips_func* func = &output->functions.functions[i];
         fprintf(file, "%s:\n", func->name);
         
         for (int j = 0; j < func->nb; j++) {
@@ -368,7 +362,7 @@ void __write_functions(FILE* file) {
     }
 }
 
-void __write_main(FILE* file) {
+void write_main(FILE* file) {
     fprintf(file, "main:\n");
     for (int i = 0; i < output->main.nb; i++) {
         fprintf(file, "    %s\n", output->main.instr[i]);
