@@ -40,10 +40,10 @@ run_tests_in_directory() {
         is_error_test=1
     fi
 
-    echo "- Tests dans le dossier $dir"
+    echo "########## Tests inside $dir ##########"
     find "$dir" -type f -name '*.corec' -print | while read -r test_file; do
         test_name=$(basename "$test_file" .corec)
-        echo $test_name
+        echo "Executing test $test_name..."
 
         if [ $is_error_test -eq 1 ]; then
             ../cmat "$test_file" 2> output.txt
@@ -56,6 +56,7 @@ run_tests_in_directory() {
             exit 1
         fi
     done
+    exit $?
 }
 
 if [ -n "$1" ]; then
@@ -82,6 +83,7 @@ else
             exit 1
         fi
     done
+    exit $?
 fi
 
 cd ..

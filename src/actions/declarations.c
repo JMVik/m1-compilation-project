@@ -1,6 +1,7 @@
 #include "declarations.h"
 #include "../error_logger.h"
 #include "../mips.h"
+#include "operations.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,33 +39,33 @@ void declare_symbol(const char* id, const var_type sym_type, const bool from_loc
  * 
  * WARNING: this methode frees expr.
  * @param id the name of the symbol.
- * @param expr the expression to compute the value of the symbol.
+ * @param expr_value the expression to compute the value of the symbol.
  */
-void declare_symbol_with_value(const char *id, expr *expr) {
+void declare_symbol_with_value(const char *id, expr *expr_value) {
 #if DEBUG
     fprintf(stderr, "  Declaring symbol '%s' with value\n", id);
 #endif
-    //TODO: error handling if the expr isnt calculable
+    force_compute_operation(expr_value);
     sym* symbol = symtab_get_sym(id);
     if (symbol == NULL) {
-        symbol = symtab_add_sym(id, expr->type);
+        symbol = symtab_add_sym(id, expr_value->type);
     }
     switch (symbol->type) {
-        case VT_INT:
-            if (symbol->sym_info.sym_var.has_already_been_declared) {
-                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
-            } else {
-                symbol->sym_info.sym_var.has_already_been_declared = true;
-                symbol->sym_info.sym_var.value.ival = expr->expr_info.value.ival;
-            }
-            break;
-        case VT_FLOAT:
-            if (symbol->sym_info.sym_var.has_already_been_declared) {
-                error_logger_add(ERR_SYM_ALREADY_EXIST, id);
-            } else {
-                symbol->sym_info.sym_var.has_already_been_declared = true;
-                symbol->sym_info.sym_var.value.fval = expr->expr_info.value.fval;
-            }
-            break;
+    case VT_INT:
+        if (symbol->sym_info.sym_var.has_already_been_declared) {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+        } else {
+            symbol->sym_info.sym_var.has_already_been_declared = true;
+            symbol->sym_info.sym_var.value.ival = expr_value->expr_info.value.ival;
+        }
+        break;
+    case VT_FLOAT:
+        if (symbol->sym_info.sym_var.has_already_been_declared) {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+        } else {
+            symbol->sym_info.sym_var.has_already_been_declared = true;
+            symbol->sym_info.sym_var.value.fval = expr_value->expr_info.value.fval;
+        }
+        break;
     }
 }

@@ -34,7 +34,7 @@
 
 // Autres
 #define ERR_MALLOC_FAILED "Memory allocation failed."
-#define ERR_NO_VALUE "No value provided."
+#define ERR_NO_VALUE "No value provided for '%s'."
 
 typedef struct {
     char* errors[MAX_ERR_LOGS];

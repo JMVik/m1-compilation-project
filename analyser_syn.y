@@ -60,6 +60,7 @@ FONC :
 
 ARGS : 
       '[' SECTIONARGS LARGS ']' 
+    | '[' ']'
     ;
 
 SECTIONARGS : 

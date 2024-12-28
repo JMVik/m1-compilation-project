@@ -70,132 +70,6 @@ expr *get_new_string_expr(const char *value) {
 }
 
 /**
- * Handle an operation i.e. generates the MIPS code for the operation.
- * 
- * WARNING: this method frees expr_value.
- * @param id the name of the symbol.
- * @param op the type of operator supported.
- * @param expr_value the value of the operation.
- */
-void handle_operation(const char* id, const op_type op, expr* expr_value) {
-#if DEBUG
-    fprintf(stderr, "  Handle operation : \"%s %s\" \n", id, op_type_to_string(op));
-#endif
-    if (expr_value == NULL) {
-        error_logger_add(ERR_NO_VALUE);
-        return;
-    }
-#if DEBUG
-    char* expr_string = string_value_of_expr(expr_value);
-    fprintf(stderr, "  Expression is : %s\n", expr_string);
-    free(expr_string);
-#endif
-
-    sym* sym_dest = symtab_get_sym(id);
-    if (sym_dest == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
-    if (op == OP_EQUAL) {
-        handle_assignment(sym_dest, expr_value);
-        return;
-    }
-
-    expr* dest = get_symbol_expr(id);
-    expr* result = compute_operation(dest, op, expr_value);
-    handle_assignment(sym_dest, result);
-}
-
-/**
- * Handle an assignment i.e. generates the MIPS code for the assignment.
- * 
- * WARNING: this method frees expr_value.
- * @param dest the destination symbol.
- * @param expr_value the value to assign to the destination symbol.
- */
-void handle_assignment(sym* dest, expr* expr_value) {
-#if DEBUG
-    fprintf(stderr, "    Handle assignment for '%s'\n", dest->sym);
-#endif
-    if (expr_value->computable) {
-        handle_simple_assignment(dest, expr_value);
-    } else {
-        handle_complex_assignment(dest, expr_value, 0, 0);
-    }
-    free_expr(expr_value);
-}
-
-/**
- * Handle a simple assignment i.e. generates the MIPS code for the simple assignment.
- * 
- * @param dest the destination symbol.
- * @param expr_value the value to assign to the destination symbol.
- */
-void handle_simple_assignment(sym* dest, const expr* expr_value) {
-    switch (expr_value->type) {
-    case VT_FLOAT:
-        if (dest->type == VT_INT) {
-            mips_assign_var_i(dest, int_value_of_expr(expr_value));
-        } else {
-            mips_assign_var_f(dest, float_value_of_expr(expr_value));
-        }
-        break;
-    case VT_INT:
-        if (dest->type == VT_FLOAT) {
-            mips_assign_var_f(dest, float_value_of_expr(expr_value));
-        } else {
-            mips_assign_var_i(dest, int_value_of_expr(expr_value));
-        }
-        break;
-    default:
-        error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), dest->sym);
-        break;
-    }
-}
-
-/**
- * Handle a complex assignment i.e. generates the MIPS code for the complex assignment.
- * 
- * @param dest the destination symbol.
- * @param expr_value the value to assign to the destination symbol.
- * @param depth the depth of the expression.
- * @param reg_offset the offset of the register.
- */
-void handle_complex_assignment(sym* dest, const expr* expr_value, const int depth, const int reg_offset)
-{
-    char current_reg[16] = {0};
-    char left_result[16] = {0};
-    char right_result[16] = {0};
-    snprintf(current_reg, sizeof(current_reg), "$t%d", reg_offset % 8);
-    snprintf(left_result, sizeof(left_result), "$t%d", (reg_offset + 1) % 8);
-    snprintf(right_result, sizeof(right_result), "$t%d", (reg_offset + 2) % 8);
-
-    if (expr_value->has_sub_expr) {
-        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr1, depth + 1, (reg_offset + 1) % 8);
-        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr2, depth + 1, (reg_offset + 2) % 8);
-        mips_add_operation(current_reg, left_result, right_result, expr_value->expr_info.sub_expr.op);
-        if (depth == 0) {
-            mips_assign_from_reg(dest, current_reg);
-        }
-        return;
-    }
-
-    if (expr_value->computable) {
-        switch (expr_value->type) {
-        case VT_INT:
-            mips_load_int_into(current_reg, expr_value->expr_info.value.ival);
-            break;
-        case VT_FLOAT:
-            mips_load_float_into(current_reg, expr_value->expr_info.value.fval);
-            break;
-        }
-    } else
-    {
-        mips_load_from_var(current_reg, expr_value->expr_info.value.sval);
-    }
-}
-
-/**
  * Compute an operation i.e. calculates the result of expr1 op expr2.
  * 
  * WARNING: this method frees expr1 & expr2 if the result is computable.
@@ -218,65 +92,13 @@ expr* compute_operation(expr* expr1, const op_type op, expr* expr2) {
     
     result->computable = expr1->computable && expr2->computable;
     result->type = expr1->type == VT_FLOAT || expr2->type == VT_FLOAT ? VT_FLOAT : VT_INT;
+    result->has_sub_expr = false;
     if (result->computable) {
-        switch (op) {
-        case OP_PLUS:
-            if (result->type == VT_FLOAT) {
-                result->expr_info.value.fval = float_value_of_expr(expr1) + float_value_of_expr(expr2);
-            } else {
-                result->expr_info.value.ival = int_value_of_expr(expr1) + int_value_of_expr(expr2);
-            }
-            break;
-        case OP_MINUS:
-            if (result->type == VT_FLOAT) {
-                result->expr_info.value.fval = float_value_of_expr(expr1) - float_value_of_expr(expr2);
-            } else {
-                result->expr_info.value.ival = int_value_of_expr(expr1) - int_value_of_expr(expr2);
-            }
-            break;
-        case OP_MULT:
-            if (result->type == VT_FLOAT) {
-                result->expr_info.value.fval = float_value_of_expr(expr1) * float_value_of_expr(expr2);
-            } else {
-                result->expr_info.value.ival = int_value_of_expr(expr1) * int_value_of_expr(expr2);
-            }
-            break;
-        case OP_DIV:
-            if (result->type == VT_FLOAT) {
-                if (float_value_of_expr(expr2) == 0.0f) {
-                    error_logger_add(ERR_DIV_BY_ZERO);
-                    return NULL;
-                }
-                result->expr_info.value.fval = float_value_of_expr(expr1) / float_value_of_expr(expr2);
-            } else {
-                if (int_value_of_expr(expr2) == 0) {
-                    error_logger_add(ERR_DIV_BY_ZERO);
-                    return NULL;
-                }
-                result->expr_info.value.ival = int_value_of_expr(expr1) / int_value_of_expr(expr2);
-            }
-            break;
-        case OP_MOD:
-            if (result->type == VT_FLOAT) {
-                error_logger_add(ERR_MOD_ON_FLOAT);
-                return NULL;
-            }
-            if (int_value_of_expr(expr2) == 0) {
-                error_logger_add(ERR_DIV_BY_ZERO);
-                return NULL;
-            }
-            result->expr_info.value.ival = int_value_of_expr(expr1) % int_value_of_expr(expr2);
-            break;
-        default:
-            error_logger_add(ERR_INVALID_OPERATOR, op_type_to_string(op));
-            return NULL;
-        }
-        free(expr1);
-        free(expr2);
+        compute_binary_operation(expr1, op, expr2, result);
         return result;
     } 
 
-    // Here the result expression is not computable so it's a composition of expr
+    // Here the result expression is not computable, so it's a composition of expr
     result->expr_info.sub_expr.expr1 = expr1;
     result->expr_info.sub_expr.expr2 = expr2;
     result->expr_info.sub_expr.op = op;
@@ -329,6 +151,230 @@ expr* compute_unary_minus(expr* expr1) {
     result->expr_info.sub_expr.op = OP_MULT;
     return result;
 }
+
+/**
+ * Compute a binary operation i.e. calculates the result of expr1 op expr2.
+ * 
+ * WARNING: this method frees expr1 & expr2.
+ * @param expr1 the first expression to compute.
+ * @param op the type of operator supported.
+ * @param expr2 the second expression to compute.
+ * @param result the result of the operation.
+ */
+void compute_binary_operation(expr* expr1, const op_type op, expr* expr2, expr* result) {
+    switch (op) {
+    case OP_PLUS:
+        if (result->type == VT_FLOAT) {
+            result->expr_info.value.fval = float_value_of_expr(expr1) + float_value_of_expr(expr2);
+        } else {
+            result->expr_info.value.ival = int_value_of_expr(expr1) + int_value_of_expr(expr2);
+        }
+        break;
+    case OP_MINUS:
+        if (result->type == VT_FLOAT) {
+            result->expr_info.value.fval = float_value_of_expr(expr1) - float_value_of_expr(expr2);
+        } else {
+            result->expr_info.value.ival = int_value_of_expr(expr1) - int_value_of_expr(expr2);
+        }
+        break;
+    case OP_MULT:
+        if (result->type == VT_FLOAT) {
+            result->expr_info.value.fval = float_value_of_expr(expr1) * float_value_of_expr(expr2);
+        } else {
+            result->expr_info.value.ival = int_value_of_expr(expr1) * int_value_of_expr(expr2);
+        }
+        break;
+    case OP_DIV:
+        if (result->type == VT_FLOAT) {
+            if (float_value_of_expr(expr2) == 0.0f) {
+                error_logger_add(ERR_DIV_BY_ZERO);
+                return;
+            }
+            result->expr_info.value.fval = float_value_of_expr(expr1) / float_value_of_expr(expr2);
+        } else {
+            if (int_value_of_expr(expr2) == 0) {
+                error_logger_add(ERR_DIV_BY_ZERO);
+                return;
+            }
+            result->expr_info.value.ival = int_value_of_expr(expr1) / int_value_of_expr(expr2);
+        }
+        break;
+    case OP_MOD:
+        if (result->type == VT_FLOAT) {
+            error_logger_add(ERR_MOD_ON_FLOAT);
+            return;
+        }
+        if (int_value_of_expr(expr2) == 0) {
+            error_logger_add(ERR_DIV_BY_ZERO);
+            return;
+        }
+        result->expr_info.value.ival = int_value_of_expr(expr1) % int_value_of_expr(expr2);
+        break;
+    default:
+        error_logger_add(ERR_INVALID_OPERATOR, op_type_to_string(op));
+        return;
+    }
+    free(expr1);
+    free(expr2);
+}
+
+/**
+ * This method will force the computation of all sub expressions and will free all expressions inside expr1.
+ * If there is a variable in the expression, it will be replaced by its value.
+ * 
+ * WARNING: this method frees all expression inside expr1.
+ * @param expr1 the expression to force the computation.
+ */
+void force_compute_operation(expr* expr1) {
+    if (expr1->has_sub_expr) {
+        force_compute_operation(expr1->expr_info.sub_expr.expr1);
+        force_compute_operation(expr1->expr_info.sub_expr.expr2);
+        compute_binary_operation(expr1->expr_info.sub_expr.expr1, expr1->expr_info.sub_expr.op, expr1->expr_info.sub_expr.expr2, expr1);
+        expr1->has_sub_expr = false;
+        expr1->computable = true;
+    } else {
+        if (expr1->computable) {
+            return;
+        }
+        expr1->computable = true;
+        if (expr1->type == VT_INT) {
+            const sym* symbol = symtab_get_sym(expr1->expr_info.value.sval);
+            expr1->expr_info.value.ival = symbol->sym_info.sym_var.value.ival;
+        } else {
+            const sym* symbol = symtab_get_sym(expr1->expr_info.value.sval);
+            expr1->expr_info.value.fval = symbol->sym_info.sym_var.value.fval;
+        }
+    }
+}
+
+/**
+ * Handle an operation i.e. generates the MIPS code for the operation.
+ *
+ * WARNING: this method frees expr_value.
+ * @param id the name of the symbol.
+ * @param op the type of operator supported.
+ * @param expr_value the value of the operation.
+ */
+void handle_operation(const char* id, const op_type op, expr* expr_value) {
+#if DEBUG
+    fprintf(stderr, "  Handle operation : \"%s %s\" \n", id, op_type_to_string(op));
+#endif
+    if (expr_value == NULL) {
+        error_logger_add(ERR_NO_VALUE, id);
+        return;
+    }
+#if DEBUG
+    char* expr_string = string_value_of_expr(expr_value);
+    fprintf(stderr, "  Expression is : %s\n", expr_string);
+    free(expr_string);
+#endif
+
+    sym* sym_dest = symtab_get_sym(id);
+    if (sym_dest == NULL) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
+    }
+    if (op == OP_EQUAL) {
+        handle_assignment(sym_dest, expr_value);
+        return;
+    }
+
+    expr* dest = get_symbol_expr(id);
+    expr* result = compute_operation(dest, op, expr_value);
+    handle_assignment(sym_dest, result);
+}
+
+/**
+ * Handle an assignment i.e. generates the MIPS code for the assignment.
+ *
+ * WARNING: this method frees expr_value.
+ * @param dest the destination symbol.
+ * @param expr_value the value to assign to the destination symbol.
+ */
+void handle_assignment(sym* dest, expr* expr_value) {
+#if DEBUG
+    fprintf(stderr, "    Handle assignment for '%s'\n", dest->sym);
+#endif
+    if (expr_value->computable) {
+        handle_simple_assignment(dest, expr_value);
+    } else {
+        handle_complex_assignment(dest, expr_value, 0, 0);
+    }
+    free_expr(expr_value);
+}
+
+/**
+ * Handle a simple assignment i.e. generates the MIPS code for the simple assignment.
+ *
+ * @param dest the destination symbol.
+ * @param expr_value the value to assign to the destination symbol.
+ */
+void handle_simple_assignment(sym* dest, const expr* expr_value)
+{
+    switch (expr_value->type) {
+    case VT_FLOAT:
+        if (dest->type == VT_INT) {
+            mips_assign_var_i(dest, int_value_of_expr(expr_value));
+        } else {
+            mips_assign_var_f(dest, float_value_of_expr(expr_value));
+        }
+        break;
+    case VT_INT:
+        if (dest->type == VT_FLOAT) {
+            mips_assign_var_f(dest, float_value_of_expr(expr_value));
+        } else {
+            mips_assign_var_i(dest, int_value_of_expr(expr_value));
+        }
+        break;
+    default:
+        error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), dest->sym);
+        break;
+    }
+}
+
+/**
+ * Handle a complex assignment i.e. generates the MIPS code for the complex assignment.
+ *
+ * @param dest the destination symbol.
+ * @param expr_value the value to assign to the destination symbol.
+ * @param depth the depth of the expression.
+ * @param reg_offset the offset of the register.
+ */
+void handle_complex_assignment(sym* dest, const expr* expr_value, const int depth, const int reg_offset) {
+    char current_reg[16] = {0};
+    char left_result[16] = {0};
+    char right_result[16] = {0};
+    snprintf(current_reg, sizeof(current_reg), "$t%d", reg_offset % 8);
+    snprintf(left_result, sizeof(left_result), "$t%d", (reg_offset + 1) % 8);
+    snprintf(right_result, sizeof(right_result), "$t%d", (reg_offset + 2) % 8);
+
+    if (expr_value->has_sub_expr) {
+        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr1, depth + 1, (reg_offset + 1) % 8);
+        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr2, depth + 1, (reg_offset + 2) % 8);
+        mips_add_operation(current_reg, left_result, right_result, expr_value->expr_info.sub_expr.op);
+        if (depth == 0) {
+            mips_assign_from_reg(dest, current_reg);
+        }
+        return;
+    }
+
+    if (expr_value->computable) {
+        switch (expr_value->type) {
+        case VT_INT:
+            mips_load_int_into(current_reg, expr_value->expr_info.value.ival);
+            break;
+        case VT_FLOAT:
+            mips_load_float_into(current_reg, expr_value->expr_info.value.fval);
+            break;
+        }
+    } else {
+        mips_load_from_var(current_reg, expr_value->expr_info.value.sval);
+        if (depth == 0) {
+            mips_assign_from_reg(dest, current_reg);
+        }
+    }
+}
+
 
 /**
  * Check if two types can match. They only match if they are the same or if one is an int and the other a float.

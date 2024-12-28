@@ -1,5 +1,5 @@
 prog nomprog {
-    def One {
+    def One { []
         Loc: B=0
         Rec: {
             B=4;
@@ -9,7 +9,7 @@ prog nomprog {
         }
     }
 
-    def Two {
+    def Two { []
         Loc: C=0
         Rec: {
             C=8;
