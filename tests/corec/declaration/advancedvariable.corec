@@ -1,0 +1,11 @@
+prog nomprog {
+    def Main {
+        Loc: X=10, Z=X*4/4*(10+X)
+        Rec: {
+            printstr("X vaut : ");
+            print(X);
+            printstr("\nZ vaut : ");
+            print(Z)
+        }
+    }
+}

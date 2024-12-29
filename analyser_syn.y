@@ -1,0 +1,223 @@
+%{
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "src/types.h"
+    #include "src/mips.h"
+    #include "src/symtab.h"
+    #include "src/error_logger.h"
+    #include "src/lexer.h"
+    #include "src/actions.h"
+    
+    #define YYDEBUG 1
+    extern FILE* yyin;
+    extern int yylex();
+    extern int yyerror();
+
+    arglist tmp_arglist = {0};
+    iterlist tmp_iterlist = {0};
+%}
+
+%union {
+    char* sval;
+    int ival;
+    float fval;
+    op_type op;
+    expr* expr;
+    iter* iter;
+}
+
+%token <sval> ID STRING
+%token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWPIN KWPOUT KWPINOUT KWIN KWRANGE
+%token <ival> TINT
+%token <fval> TFLOAT
+%token Main 
+%type <expr> E T F ELTARG
+%type <op> OP
+%type <sval> CALL
+%type <iter> D
+
+%right '='
+%left '+' '-'
+%left '*' '/' '%'
+%right UMINUS
+
+%%
+PROG : 
+    KWPROG ID '{' LFONC KWDEF Main { begin_function_declaration("Main"); } 
+    '{' LOC DOM { declare_function_iterations(); } 
+    REC '}' { end_function_declaration(); } 
+    '}' { end_program_declaration(); }
+    ;
+
+LFONC : 
+      LFONC FONC 
+    | /* epsilon */ {  }
+    ;
+
+FONC : 
+    KWDEF ID { begin_function_declaration($2); } 
+    '{' ARGS { declare_function_arguments(); }
+    LOC DOM { declare_function_iterations(); } 
+    REC '}' { end_function_declaration(); }
+    ;
+
+ARGS : 
+      '[' SECTIONARGS LARGS ']' 
+    | '[' ']'
+    ;
+
+SECTIONARGS : 
+      KWPIN ARGLIST { function_define_arguments(&tmp_arglist, ARGS_IN); }
+    | KWPOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_OUT); }
+    | KWPINOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_INOUT); }
+    ;
+
+LARGS : 
+      LARGS ';' SECTIONARGS 
+    | /* epsilon */
+    ;
+
+ARGLIST :
+      ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, $3); }
+    | ELTARG { add_to_arglist(&tmp_arglist, $1); }
+    ;
+
+ELTARG : 
+    ID { $$ = get_new_string_expr($1); }
+    ;
+
+DOM: 
+      KWDOM DOMLIST { function_define_iterlist(&tmp_iterlist); }
+    | KWDOM 
+    | /* epsilon */
+    ;
+
+DOMLIST:
+      DOMLIST ',' D { add_to_iterlist(&tmp_iterlist, $3); }
+    | D { add_to_iterlist(&tmp_iterlist, $1); }
+    ;
+
+D: 
+    ID KWIN '[' E KWRANGE E ']' { $$ = get_new_iter($1, $4, $6); }
+    ;
+
+LOC :
+      KWLOC LDECL 
+    | KWLOC 
+    | /* epsilon */
+    ;
+
+LDECL: 
+      LDECL ',' DECL 
+    | DECL
+    ;
+
+DECL: 
+      ID { declare_symbol($1, VT_INT, true); }
+    | ID '=' E { declare_symbol_with_value($1, $3); }
+    ;
+
+REC : 
+    KWREC BLOCKINST
+    ;
+
+BLOCKINST : 
+      '{' LISTEI '}' 
+    | I
+    ;
+
+LISTEI : 
+      LISTEI ';' I | I
+    ;
+
+I :
+      ID OP E { handle_operation($1, $2, $3); }
+    | KWPRINTSTR '(' STRING ')' { printstr($3); }
+    | KWPRINT '(' ID ')' { printid($3); }
+    | KWPRINT '(' CALL ')' { print_res_func($3); }
+    | CALL
+    ;
+
+CALL: 
+      ID '(' LCALL ')'
+    | ID '(' ')'{ $$ = $1; handle_func_call($1); }
+    ;
+
+LCALL:
+      LCALL ',' CALL 
+    | LCALL ',' PRECINST 
+    | CALL 
+    | PRECINST 
+    ;
+
+PRECINST: 
+    '%' TINT
+    ;
+
+OP :  
+      '+' { $$ = OP_PLUS; }
+    | '-' { $$ = OP_MINUS; }
+    | '*' { $$ = OP_MULT; }
+    | '/' { $$ = OP_DIV; }
+    | '=' { $$ = OP_EQUAL; }
+
+E : 
+      E '+' T { $$ = compute_operation($1, OP_PLUS, $3); }
+    | E '-' T { $$ = compute_operation($1, OP_MINUS, $3); }
+    | '-' E %prec UMINUS { $$ = compute_unary_minus($2); }
+    | T { $$ = $1; }
+    ;
+
+T : 
+      T '*' F { $$ = compute_operation($1, OP_MULT, $3); }
+    | T '/' F { $$ = compute_operation($1, OP_DIV, $3); }
+    | T '%' F { $$ = compute_operation($1, OP_MOD, $3); }
+    | F { $$ = $1; }
+    ;
+
+F: 
+      '(' E ')' { $$ = $2; }
+    |  ID { $$ = get_symbol_expr($1); }
+    | TINT { $$ = get_new_int_expr($1); }
+    | TFLOAT { $$ = get_new_float_expr($1); }
+    ;
+%%
+
+int main(int argc, char** argv) {
+    #if YYDEBUG
+        yydebug = 0;
+    #endif
+
+    if (argc > 2) {
+        fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
+
+    symtab_init();
+    mips_create_output();
+    error_logger_init(argv[1]);
+
+    yyparse();
+
+    if (logger->nb_errors != 0) {
+        print_logged_errors();
+    } else {
+        mips_write_to_file("output.s");
+    }
+    
+    if (argc > 1) {
+        fclose(yyin);
+    }
+
+    symtab_free();
+    mips_free();
+    error_logger_free();
+}
+
+int yyerror(char* s) {
+    error_logger_add("Parser error : %s", s);
+    return 0;
+}

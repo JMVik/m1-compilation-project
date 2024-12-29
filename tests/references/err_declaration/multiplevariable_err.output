@@ -1,0 +1,13 @@
+Total number of errors in corec/err_declaration/multiplevariable_err.corec : 4
+[0;31mError[0m in file [0;34mcorec/err_declaration/multiplevariable_err.corec[0m at line 3: [0;31mSymbol 'N' already exists.[0m
+    > Loc: N, N, Y=24, alpha=1.20
+
+[0;31mError[0m in file [0;34mcorec/err_declaration/multiplevariable_err.corec[0m at line 6: [0;31mSymbol 'X' doesn't exist.[0m
+    > X = 2;
+
+[0;31mError[0m in file [0;34mcorec/err_declaration/multiplevariable_err.corec[0m at line 11: [0;31mSymbol 'X' doesn't exist.[0m
+    > Y = X;
+
+[0;31mError[0m in file [0;34mcorec/err_declaration/multiplevariable_err.corec[0m at line 11: [0;31mNo value provided for 'Y'.[0m
+    > Y = X;
+

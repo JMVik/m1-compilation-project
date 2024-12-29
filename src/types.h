@@ -1,0 +1,86 @@
+#ifndef TYPES_H
+#define TYPES_H
+
+#include <stdbool.h>
+
+#define MAX_ITER 10
+#define MAX_NB_ARGS 16
+
+typedef enum var_type { 
+    VT_INT,
+    VT_FLOAT,
+    VT_FUNC
+} var_type;
+
+typedef enum op_type {
+    OP_PLUS,
+    OP_MINUS,
+    OP_DIV,
+    OP_MULT,
+    OP_MOD,
+    OP_EQUAL
+} op_type;
+
+typedef enum args_type { 
+    ARGS_IN, 
+    ARGS_OUT, 
+    ARGS_INOUT 
+} args_type;
+
+typedef struct expr expr;
+
+typedef struct expr {
+    var_type type;
+    union {
+        union {
+            int ival;
+            float fval;
+            char* sval;
+        } value;
+        struct { 
+            expr* expr1;
+            expr* expr2;
+            op_type op;
+        } sub_expr;
+    } expr_info;
+    bool computable;
+    bool has_sub_expr;
+} expr;
+
+typedef struct arglist {
+    char* sym[MAX_NB_ARGS];
+    var_type types[MAX_NB_ARGS];
+    int nb;
+} arglist;
+
+typedef struct args {
+    arglist in;
+    arglist out;
+    arglist inout;
+} args;
+
+typedef struct iter {
+    char* sym;
+    expr* start;
+    expr* stop;
+} iter;
+
+typedef struct iterlist {
+    iter iterations[MAX_ITER];
+    int nb;
+} iterlist;
+
+void add_to_arglist(arglist* arglist, expr* expr);
+void arglist_copy(const arglist* src, arglist* dst);
+void add_to_iterlist(iterlist* iterlist, iter* iter);
+
+char* args_type_to_string(args_type type);
+char* var_type_to_string(var_type type);
+char* op_type_to_string(op_type type);
+char* string_value_of_expr(const expr* expr);
+
+float float_value_of_expr(const expr* expr);
+int int_value_of_expr(const expr* expr);
+void free_expr(expr* expr);
+
+#endif // TYPES_H

@@ -1,0 +1,23 @@
+prog nomprog {
+    def One { []
+        Loc: B=0
+        Rec: {
+            B=4;
+            printstr("B vaut : ");
+            print(B);
+            printstr("\n")
+        }
+    }
+
+    def Main {
+        Loc: A=2
+        Rec: {
+            A=4+2;
+            printstr("A vaut : ");
+            print(A);
+            printstr("\n");
+            Two();
+            One()
+        }
+    }
+}

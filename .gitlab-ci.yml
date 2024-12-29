@@ -3,19 +3,10 @@ stages:
 
 image: kartaltabak/lex-yacc
 
-test_lex:
+test:
   stage: test
   script:
-    - cd tests/lex
-    - chmod +x tests.sh
-    - ./tests.sh
-  artifacts:
-    expire_in: 1 week
-
-test_yacc:
-  stage: test
-  script:
-    - cd tests_yacc
+    - cd tests
     - apt-get update && apt-get install -y bison libbison-dev flex default-jre
     - chmod +x test.sh
     - ./test.sh
