@@ -8,7 +8,8 @@
 
 /**
  * Declare a symbole named "id" of type "sym_type" i.e. add it to the symbol table.
- *
+ * If it is a variable declaration, the "from_loc" parameter indicates if the declaration comes from the "loc" segment.
+ * 
  * @param id the name of the symbol.
  * @param sym_type the type of the symbol.
  * @param from_loc indicates if the declaration come from "loc" segment. 

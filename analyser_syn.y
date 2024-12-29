@@ -15,6 +15,7 @@
     extern int yyerror();
 
     arglist tmp_arglist = {0};
+    iterlist tmp_iterlist = {0};
 %}
 
 %union {
@@ -23,16 +24,18 @@
     float fval;
     op_type op;
     expr* expr;
+    iter* iter;
 }
 
 %token <sval> ID STRING
-%token KWPROG KWDEF KWLOC KWREC KWPRINTSTR KWPRINT KWPIN KWPOUT KWPINOUT
+%token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWPIN KWPOUT KWPINOUT KWIN KWRANGE
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
 %type <expr> E T F ELTARG
 %type <op> OP
 %type <sval> CALL
+%type <iter> D
 
 %right '='
 %left '+' '-'
@@ -41,11 +44,10 @@
 
 %%
 PROG : 
-    KWPROG ID '{' LFONC KWDEF Main {
-      begin_function_declaration("Main");
-    } '{' LOC REC '}' {
-      end_function_declaration();
-    } '}' { end_program_declaration(); }
+    KWPROG ID '{' LFONC KWDEF Main { begin_function_declaration("Main"); } 
+    '{' LOC DOM { declare_function_iterations(); } 
+    REC '}' { end_function_declaration(); } 
+    '}' { end_program_declaration(); }
     ;
 
 LFONC : 
@@ -56,7 +58,8 @@ LFONC :
 FONC : 
     KWDEF ID { begin_function_declaration($2); } 
     '{' ARGS { declare_function_arguments(); }
-    LOC REC '}' { end_function_declaration(); }
+    LOC DOM { declare_function_iterations(); } 
+    REC '}' { end_function_declaration(); }
     ;
 
 ARGS : 
@@ -82,6 +85,21 @@ ARGLIST :
 
 ELTARG : 
     ID { $$ = get_new_string_expr($1); }
+    ;
+
+DOM: 
+      KWDOM DOMLIST { function_define_iterlist(&tmp_iterlist); }
+    | KWDOM 
+    | /* epsilon */
+    ;
+
+DOMLIST:
+      DOMLIST ',' D { add_to_iterlist(&tmp_iterlist, $3); }
+    | D { add_to_iterlist(&tmp_iterlist, $1); }
+    ;
+
+D: 
+    ID KWIN '[' E KWRANGE E ']' { $$ = get_new_iter($1, $4, $6); }
     ;
 
 LOC :

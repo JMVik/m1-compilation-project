@@ -8,7 +8,7 @@
 symtab* st = NULL;
 
 /**
- * Initialize the symbol table.
+ * Initialize the symbol table, if it fails, exit the program.
  */
 void symtab_init(void) {
     st = malloc(sizeof(symtab));
@@ -20,7 +20,7 @@ void symtab_init(void) {
 }
 
 /**
- * Free the symbol table.
+ * Free all the symbols and the symbol table itself.
  */
 void symtab_free(void) {
     if (st == NULL) return;
@@ -57,7 +57,7 @@ sym* symtab_add_sym(const char* sym, const var_type type) {
 }
 
 /**
- * Get a symbol from the symbol table, if it doesnt exist return NULL.
+ * Get a symbol from the symbol table, if it doesn't exist return NULL.
  * 
  * @param sym the symbol to get.
  * @return the symbol if it exists, NULL otherwise.
@@ -69,32 +69,4 @@ sym* symtab_get_sym(const char* sym) {
         }
     }
     return NULL;
-}
-
-/**
- * Add an expression to an argument list.
- * 
- * WARNING: this method frees expr and allocates memory for the string in the argument list.
- * @param arglist the argument list.
- * @param expr the expression to add.
- */
-void add_to_arglist(arglist *arglist, expr *expr) {
-    arglist->sym[arglist->nb] = strdup(expr->expr_info.value.sval);
-    arglist->types[arglist->nb++] = expr->type;
-    free(expr);
-}
-
-/**
- * Copy an argument list.
- * 
- * WARNING: this method allocates memory for the strings in the destination argument list.
- * @param src the source argument list.
- * @param dst the destination argument list.
- */
-void arglist_copy(const arglist *src, arglist *dst) {
-    dst->nb = src->nb;
-    for (int i = 0; i < src->nb; i++) {
-        dst->sym[i] = strdup(src->sym[i]);
-        dst->types[i] = src->types[i];
-    }
 }

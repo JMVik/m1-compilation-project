@@ -8,6 +8,10 @@
 #include "../types.h"
 #include "../error_logger.h"
 #include "declarations.h"
+#include "operations.h"
+
+#define LABEL_LOOP_FORMAT "loop_%s%d"
+#define END_LABEL_LOOP_FORMAT "end_%s%d"
 
 /**
  * Begin the declaration of a function i.e. add the function to the symbol table and 
@@ -24,20 +28,45 @@ void begin_function_declaration(const char* name) {
         return;
     }
 
+    declare_symbol(name, VT_FUNC, false);
     if (strcmp(name, "Main") != 0) {
-        declare_symbol(name, VT_FUNC, false);
         mips_add_function(name);
     }
     mips_set_current_function(name);
 }
 
 /**
- * End the declaration of a function i.e. reset the current function.
+ * End the declaration of a function i.e. reset the current function, add the "end" labels for 
+ * the iterations and add the return instruction if the function is not the main function.
+ * For the iterations it will generate the following steps :
+ *     1) Load the value of the symbol into a register regA
+ *     2) Add the value of 1 to the register regA
+ *     3) Save the value of regA to the symbol
+ *     4) Add a jump to the label of the loop
+ *     5) Add the end label of the loop
  */
 void end_function_declaration(void) {
 #if DEBUG
     fprintf(stderr, "End function declaration\n");
 #endif
+    const sym* sym_func = symtab_get_sym(current_function->name);
+    char label[64] = {0};
+    for (int i = sym_func->sym_info.sym_func.iterlist.nb - 1; i >= 0; i--) {
+        const iter iteration = sym_func->sym_info.sym_func.iterlist.iterations[i];
+        // 1)
+        mips_load_from_var_i("$a0", iteration.sym);
+        // 2)
+        mips_add_1_to_reg("$a0");
+        // 3)
+        mips_save_reg_to_var_i("$a0", iteration.sym);
+        // 4)
+        snprintf(label, sizeof(label), LABEL_LOOP_FORMAT, current_function->name, i);
+        mips_jump_to_label(label);
+        // 5)
+        snprintf(label, sizeof(label), END_LABEL_LOOP_FORMAT, current_function->name, i);
+        mips_declare_label(label);
+    }
+
     if (current_function && strcmp(current_function->name, "Main") != 0) {
         mips_add_return();
     }
@@ -50,6 +79,9 @@ void end_function_declaration(void) {
  * @param id The name of the function to call
  */
 void handle_func_call(const char* id) {
+#if DEBUG
+    fprintf(stderr, "  Handle calling function %s\n", id);
+#endif
     const sym* sym = symtab_get_sym(id);
     if (sym == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
@@ -59,14 +91,12 @@ void handle_func_call(const char* id) {
         error_logger_add(ERR_SYM_IS_NOT_A_FUNCTION, id);
         return;
     }
-#if DEBUG
-    fprintf(stderr, "  Handle calling function %s\n", id);
-#endif
     mips_call_function(id);
 }
 
 /**
- * Define the arguments of a function.
+ * Define the arguments of a function i.e. copy the arglist into the
+ * current function.
  * 
  * WARNING: this function reset the number of arguments in the arglist.
  * @param args The arguments to define
@@ -79,13 +109,13 @@ void function_define_arguments(arglist* args, const args_type type) {
     sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
     switch (type) {
         case ARGS_IN:
-            arglist_copy(args, &sym->sym_info.args.in);
+            arglist_copy(args, &sym->sym_info.sym_func.args.in);
             break;
         case ARGS_OUT:
-            arglist_copy(args, &sym->sym_info.args.out);
+            arglist_copy(args, &sym->sym_info.sym_func.args.out);
             break;
         case ARGS_INOUT:
-            arglist_copy(args, &sym->sym_info.args.inout);
+            arglist_copy(args, &sym->sym_info.sym_func.args.inout);
             break;
     }
     args->nb = 0; // Reset the number of args
@@ -96,20 +126,20 @@ void function_define_arguments(arglist* args, const args_type type) {
  */
 void declare_function_arguments(void) {
     const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
-    for (int i = 0; i < sym->sym_info.args.out.nb; i++) {
-        declare_symbol(sym->sym_info.args.out.sym[i], sym->sym_info.args.out.types[i], false);
+    for (int i = 0; i < sym->sym_info.sym_func.args.out.nb; i++) {
+        declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
     }
-    for (int i = 0; i < sym->sym_info.args.in.nb; i++) {
-        declare_symbol(sym->sym_info.args.in.sym[i], sym->sym_info.args.in.types[i], false);
+    for (int i = 0; i < sym->sym_info.sym_func.args.in.nb; i++) {
+        declare_symbol(sym->sym_info.sym_func.args.in.sym[i], sym->sym_info.sym_func.args.in.types[i], false);
     }
-    for (int i = 0; i < sym->sym_info.args.inout.nb; i++){
-        declare_symbol(sym->sym_info.args.inout.sym[i], sym->sym_info.args.inout.types[i], false);
+    for (int i = 0; i < sym->sym_info.sym_func.args.inout.nb; i++){
+        declare_symbol(sym->sym_info.sym_func.args.inout.sym[i], sym->sym_info.sym_func.args.inout.types[i], false);
     }
 }
 
 /***
  * End the declaration of the program i.e. add all the variables in the symbol table
- * to the data segment.
+ * to the data segment with their value.
  */
 void end_program_declaration(void) {
     char buffer[32] = {0};
@@ -122,5 +152,76 @@ void end_program_declaration(void) {
             }
             mips_add_data(st->tab[i].sym, var_type_to_mips_type(st->tab[i].type), buffer);
         }
+    }
+}
+
+/**
+ * Get a new iter object which represent an iteration.
+ *
+ * @param id the symbol associated with the iteration.
+ * @param start the expression that starts the iteration.
+ * @param stop the expression that stops the iteration.
+ * @return the new iteration object or NULL if it fails to allocate memory.
+ */
+iter* get_new_iter(const char* id, expr* start, expr* stop) {
+    iter* it = malloc(sizeof(iter));
+    if (it == NULL) {
+        error_logger_add(ERR_MALLOC_FAILED);
+        return NULL;
+    }
+    it->sym = strdup(id);
+    it->start = start;
+    it->stop = stop;
+    return it;
+}
+
+/**
+ * Define the iteration list for the current function.
+ *
+ * WARNING: this function reset the number of iteration in the iterlsit.
+ * @param iterlist 
+ */
+void function_define_iterlist(iterlist* iterlist) {
+    sym* sym_func = symtab_get_sym(current_function->name); // TODO: error handling ?
+    sym_func->sym_info.sym_func.iterlist.nb = iterlist->nb;
+    for (int i = 0; i < iterlist->nb; i++) {
+        sym_func->sym_info.sym_func.iterlist.iterations[i].sym = iterlist->iterations[i].sym;
+        sym_func->sym_info.sym_func.iterlist.iterations[i].start = iterlist->iterations[i].start;
+        sym_func->sym_info.sym_func.iterlist.iterations[i].stop = iterlist->iterations[i].stop;
+    }
+    iterlist->nb = 0;
+}
+
+/**
+ * Declare the function iterations i.e. declare all the symbols used by the iteration
+ * and generate the mips to evaluate the start expression of all the iterations before
+ * generating the "Rec" segment. Foreach iteration, it will generate the following steps :
+ *     1) Declare the symbol of the iteration
+ *     2) Evaluate the start expression and save it to the symbol
+ *     3) Generate the label of the loop
+ *     4) Load the value of the symbol into a register regA
+ *     5) Evaluate the stop expression in the register regB
+ *     6) Compare the value of regA and regB
+ */
+void declare_function_iterations(void) {
+    const sym* sym_func = symtab_get_sym(current_function->name);
+    char label[64] = {0};
+    for (int i = 0; i < sym_func->sym_info.sym_func.iterlist.nb; i++) {
+        const iter iteration = sym_func->sym_info.sym_func.iterlist.iterations[i];
+        // 1)
+        declare_symbol(iteration.sym, VT_INT, false);
+        // 2)
+        handle_assignment_into_reg_i("$a0", iteration.start);
+        mips_save_reg_to_var_i("$a0", iteration.sym); 
+        // 3)
+        snprintf(label, sizeof(label), LABEL_LOOP_FORMAT, current_function->name, i);
+        mips_declare_label(label);
+        // 4)
+        mips_load_from_var_i("$a0", iteration.sym);
+        // 5)
+        handle_assignment_into_reg_i("$a1", iteration.stop);
+        // 6)
+        snprintf(label, sizeof(label), END_LABEL_LOOP_FORMAT, current_function->name, i);
+        mips_gt_to_label("$a0", "$a1", label);
     }
 }

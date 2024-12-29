@@ -84,7 +84,7 @@ char* get_line_from_file(const char* filename) {
     FILE* file = fopen(filename, "r");
     if (file == NULL) return NULL;
 
-    const size_t buffer_size = 256;
+    const int buffer_size = 256;
     char* buffer = malloc(buffer_size);
     if (buffer == NULL) {
         fclose(file);
@@ -113,7 +113,7 @@ char* get_line_from_file(const char* filename) {
  */
 void trim_leading_spaces(char* line) {
     const char* start = line;
-    while (isspace((unsigned char)* start)) {
+    while (isspace(* start)) {
         start++;
     }
     if (start != line) {

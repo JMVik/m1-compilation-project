@@ -6,11 +6,18 @@
 #include "../error_logger.h"
 #include "../mips.h"
 
+static void handle_assignment_into_var_i(const sym* dest, expr* expr_value);
+static void handle_assignment_into_var_f(const sym* dest, expr* expr_value);
+static void handle_simple_assignment_i(const char* reg, const expr* expr_value);
+static void handle_simple_assignment_f(const char* reg, const expr* expr_value);
+static void handle_complex_assignment_i(const char* reg, const expr* expr_value, int depth, int reg_offset);
+static void handle_complex_assignment_f(const char* reg, const expr* expr_value, int depth, int reg_offset);
 static bool types_can_match(var_type type1, var_type type2);
 
 /**
  * Get a new expression with the value of a symbol.
  *
+ * WARNING: this method allocates memory for the expression.
  * @param id the name of the symbol.
  * @return a new expression with the value of the symbol.
  */
@@ -24,13 +31,14 @@ expr* get_symbol_expr(const char* id) {
     new_expr->computable = false;
     new_expr->has_sub_expr = false;
     new_expr->type = symbol->type;
-    new_expr->expr_info.value.sval = symbol->sym;
+    new_expr->expr_info.value.sval = strdup(symbol->sym);
     return new_expr;
 }
 
 /**
  * Get a new expression with an int value.
  *
+ * WARNING: this method allocates memory for the expression.
  * @param value the int value.
  * @return a new expression with the int value.
  */
@@ -46,6 +54,7 @@ expr *get_new_int_expr(const int value) {
 /**
  * Get a new expression with a float value.
  *
+ * WARNING: this method allocates memory for the expression.
  * @param value the float value.
  * @return a new expression with the float value.
  */
@@ -61,6 +70,7 @@ expr *get_new_float_expr(const float value) {
 /**
  * Get a new expression with a string value.
  *
+ * WARNING: this method allocates memory for the expression.
  * @param value the string value.
  * @return a new expression with the string value.
  */
@@ -74,9 +84,12 @@ expr *get_new_string_expr(const char *value) {
 }
 
 /**
- * Compute an operation i.e. calculates the result of expr1 op expr2.
+ * Compute an operation i.e. calculates the result of expr1 op expr2. If the 
+ * expression it precomputes the result and return a new expression with the result.
+ * If the expression is not computable, it will return a new expression with the sub expressions.
  * 
- * WARNING: this method frees expr1 & expr2 if the result is computable.
+ * WARNING: this method frees expr1 & expr2 if the result is computable 
+ * and allocates memory for the result.
  * @param expr1 the first expression to compute.
  * @param op the type of operator supported.
  * @param expr2 the second expression to compute.
@@ -112,7 +125,10 @@ expr* compute_operation(expr* expr1, const op_type op, expr* expr2) {
 }
 
 /**
- * Compute the unary minus of an expression.
+ * Compute the unary minus of an expression. Ex: -expr1.
+ * If the expression is computable, it will return a new expression with the result.
+ * If the expression is not computable, it will return a new expression with the sub expressions to 
+ * simulate the multiplication by -1.
  * 
  * WARNING: this method frees expr1.
  * @param expr1 the expression to compute the unary minus.
@@ -157,7 +173,8 @@ expr* compute_unary_minus(expr* expr1) {
 }
 
 /**
- * Compute a binary operation i.e. calculates the result of expr1 op expr2.
+ * Compute a binary operation i.e. calculates the result of expr1 op expr2. If we are here
+ * it means that the result is computable, so it will really compute the result.
  * 
  * WARNING: this method frees expr1 & expr2.
  * @param expr1 the first expression to compute.
@@ -241,18 +258,17 @@ void force_compute_operation(expr* expr1) {
             return;
         }
         expr1->computable = true;
+        const sym* symbol = symtab_get_sym(expr1->expr_info.value.sval);
         if (expr1->type == VT_INT) {
-            const sym* symbol = symtab_get_sym(expr1->expr_info.value.sval);
             expr1->expr_info.value.ival = symbol->sym_info.sym_var.value.ival;
         } else {
-            const sym* symbol = symtab_get_sym(expr1->expr_info.value.sval);
             expr1->expr_info.value.fval = symbol->sym_info.sym_var.value.fval;
         }
     }
 }
 
 /**
- * Handle an operation i.e. generates the MIPS code for the operation.
+ * Handle an operation i.e. generates the MIPS code for the operation "id = id op expr_value".
  *
  * WARNING: this method frees expr_value.
  * @param id the name of the symbol.
@@ -273,78 +289,121 @@ void handle_operation(const char* id, const op_type op, expr* expr_value) {
     free(expr_string);
 #endif
 
-    sym* sym_dest = symtab_get_sym(id);
+    const sym* sym_dest = symtab_get_sym(id);
     if (sym_dest == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
     if (op == OP_EQUAL) {
-        handle_assignment(sym_dest, expr_value);
+        handle_assignment_into_var(sym_dest, expr_value);
         return;
     }
 
     expr* dest = get_symbol_expr(id);
     expr* result = compute_operation(dest, op, expr_value);
-    handle_assignment(sym_dest, result);
+    handle_assignment_into_var(sym_dest, result);
 }
 
 /**
  * Handle an assignment i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "dest = eval expr_value".
+ * It will check the type of the destination symbol and will call the appropriate method.
  *
  * WARNING: this method frees expr_value.
  * @param dest the destination symbol.
  * @param expr_value the value to assign to the destination symbol.
  */
-void handle_assignment(sym* dest, expr* expr_value) {
+void handle_assignment_into_var(const sym* dest, expr* expr_value) {
+    if (dest->type == VT_INT) {
+        handle_assignment_into_var_i(dest, expr_value);
+    } else {
+        handle_assignment_into_var_f(dest, expr_value);
+    }
+}
+
+/**
+ * Handle an assignment for an INTEGER i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value".
+ *
+ * WARNING: this method frees expr_value.
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
+ */
+void handle_assignment_into_reg_i(const char* reg, expr* expr_value) {
 #if DEBUG
-    fprintf(stderr, "    Handle assignment for '%s'\n", dest->sym);
+    fprintf(stderr, "    Handle assignment into reg '%s'\n", reg);
 #endif
     if (expr_value->computable) {
-        handle_simple_assignment(dest, expr_value);
+        handle_simple_assignment_i(reg, expr_value);
     } else {
-        handle_complex_assignment(dest, expr_value, 0, 0);
+        handle_complex_assignment_i(reg, expr_value, 0, 0);
     }
     free_expr(expr_value);
 }
 
 /**
- * Handle a simple assignment i.e. generates the MIPS code for the simple assignment.
+ * Handle an assignment for a FLOAT i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value".
  *
- * @param dest the destination symbol.
- * @param expr_value the value to assign to the destination symbol.
+ * WARNING: this method frees expr_value.
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
  */
-void handle_simple_assignment(sym* dest, const expr* expr_value)
-{
-    switch (expr_value->type) {
-    case VT_FLOAT:
-        if (dest->type == VT_INT) {
-            mips_assign_var_i(dest, int_value_of_expr(expr_value));
-        } else {
-            mips_assign_var_f(dest, float_value_of_expr(expr_value));
-        }
-        break;
-    case VT_INT:
-        if (dest->type == VT_FLOAT) {
-            mips_assign_var_f(dest, float_value_of_expr(expr_value));
-        } else {
-            mips_assign_var_i(dest, int_value_of_expr(expr_value));
-        }
-        break;
-    default:
-        error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), dest->sym);
-        break;
+void handle_assignment_into_reg_f(const char* reg, expr* expr_value) {
+#if DEBUG
+    fprintf(stderr, "    Handle assignment into reg '%s'\n", reg);
+#endif
+    if (expr_value->computable) {
+        handle_simple_assignment_f(reg, expr_value);
+    } else {
+        handle_complex_assignment_f(reg, expr_value, 0, 0);
     }
+    free_expr(expr_value);
 }
 
 /**
- * Handle a complex assignment i.e. generates the MIPS code for the complex assignment.
+ * Handle a simple assignment for an INTEGER i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value". The expression 
+ * must be computable.
  *
- * @param dest the destination symbol.
- * @param expr_value the value to assign to the destination symbol.
- * @param depth the depth of the expression.
- * @param reg_offset the offset of the register.
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
  */
-void handle_complex_assignment(sym* dest, const expr* expr_value, const int depth, const int reg_offset) {
+void handle_simple_assignment_i(const char* reg, const expr* expr_value) {
+    if (expr_value->type != VT_FLOAT && expr_value->type != VT_INT) {
+        error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), reg);
+        return;
+    }
+    mips_assign_reg_i(reg, int_value_of_expr(expr_value));
+}
+
+/**
+ * Handle a simple assignment for a FLOAT i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value". The expression
+ * must be computable.
+ *
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
+ */
+void handle_simple_assignment_f(const char* reg, const expr* expr_value) {
+    if (expr_value->type != VT_FLOAT && expr_value->type != VT_INT) {
+        error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), reg);
+        return;
+    }
+    mips_assign_reg_f(reg, float_value_of_expr(expr_value));
+}
+
+/**
+ * Handle a complex assignment for an INTEGER i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value". The expression
+ * can be complex and will be evaluated recursively.
+ *
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
+ * @param depth the depth of the recursion.
+ * @param reg_offset the offset of the register to use.
+ */
+void handle_complex_assignment_i(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
     char current_reg[16] = {0};
     char left_result[16] = {0};
     char right_result[16] = {0};
@@ -353,11 +412,11 @@ void handle_complex_assignment(sym* dest, const expr* expr_value, const int dept
     snprintf(right_result, sizeof(right_result), "$t%d", (reg_offset + 2) % 8);
 
     if (expr_value->has_sub_expr) {
-        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr1, depth + 1, (reg_offset + 1) % 8);
-        handle_complex_assignment(dest, expr_value->expr_info.sub_expr.expr2, depth + 1, (reg_offset + 2) % 8);
-        mips_add_operation(current_reg, left_result, right_result, expr_value->expr_info.sub_expr.op);
+        handle_complex_assignment_i(reg, expr_value->expr_info.sub_expr.expr1, depth + 1, (reg_offset + 1) % 8);
+        handle_complex_assignment_i(reg, expr_value->expr_info.sub_expr.expr2, depth + 1, (reg_offset + 2) % 8);
+        mips_add_operation_i(current_reg, left_result, right_result, expr_value->expr_info.sub_expr.op);
         if (depth == 0) {
-            mips_assign_from_reg(dest, current_reg);
+            mips_move_i(reg, current_reg);
         }
         return;
     }
@@ -365,20 +424,64 @@ void handle_complex_assignment(sym* dest, const expr* expr_value, const int dept
     if (expr_value->computable) {
         switch (expr_value->type) {
         case VT_INT:
-            mips_load_int_into(current_reg, expr_value->expr_info.value.ival);
+            mips_assign_reg_i(current_reg, expr_value->expr_info.value.ival);
             break;
-        case VT_FLOAT:
-            mips_load_float_into(current_reg, expr_value->expr_info.value.fval);
+        case VT_FLOAT: //TODO: Si l'expression a un float, il faut le convertir en int
             break;
         }
     } else {
-        mips_load_from_var(current_reg, expr_value->expr_info.value.sval);
+        //TODO: Si l'expression est un float, il faut le convertir en int
+        mips_load_from_var_i(current_reg, expr_value->expr_info.value.sval);
         if (depth == 0) {
-            mips_assign_from_reg(dest, current_reg);
+            mips_move_i(reg, current_reg);
         }
     }
 }
 
+/**
+ * Handle a complex assignment for a FLOAT i.e. generates the MIPS code for the assignment.
+ * It will generate the MIPS code for the operation "reg = eval expr_value". The expression
+ * can be complex and will be evaluated recursively.
+ *
+ * @param reg the destination register.
+ * @param expr_value the value to assign to the destination register.
+ * @param depth the depth of the recursion.
+ * @param reg_offset the offset of the register to use.
+ */
+void handle_complex_assignment_f(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
+    char current_reg[16] = {0};
+    char left_result[16] = {0};
+    char right_result[16] = {0};
+    snprintf(current_reg, sizeof(current_reg), "$f%d", reg_offset % 8);
+    snprintf(left_result, sizeof(left_result), "$f%d", (reg_offset + 1) % 8);
+    snprintf(right_result, sizeof(right_result), "$f%d", (reg_offset + 2) % 8);
+
+    if (expr_value->has_sub_expr) {
+        handle_complex_assignment_f(reg, expr_value->expr_info.sub_expr.expr1, depth + 1, (reg_offset + 1) % 8);
+        handle_complex_assignment_f(reg, expr_value->expr_info.sub_expr.expr2, depth + 1, (reg_offset + 2) % 8);
+        mips_add_operation_f(current_reg, left_result, right_result, expr_value->expr_info.sub_expr.op);
+        if (depth == 0) {
+            mips_move_f(reg, current_reg);
+        }
+        return;
+    }
+
+    if (expr_value->computable) {
+        switch (expr_value->type) {
+        case VT_INT: //TODO: Si l'expression a un int, il faut le convertir en float
+            break;
+        case VT_FLOAT:
+            mips_assign_reg_f(current_reg, expr_value->expr_info.value.fval);
+            break;
+        }
+    } else {
+        //TODO: Si l'expression est un int, il faut le convertir en float
+        mips_load_from_var_f(current_reg, expr_value->expr_info.value.sval);
+        if (depth == 0) {
+            mips_move_f(reg, current_reg);
+        }
+    }
+}
 
 /**
  * Check if two types can match. They only match if they are the same or if one is an int and the other a float.
@@ -388,4 +491,44 @@ void handle_complex_assignment(sym* dest, const expr* expr_value, const int dept
  */
 static bool types_can_match(const var_type type1, const var_type type2) {
     return type1 == type2 || (type1 == VT_INT && type2 == VT_FLOAT) || (type1 == VT_FLOAT && type2 == VT_INT);
+}
+
+/**
+ * Handle an assignment for an INTEGER i.e.
+ * If the expression is computable, it will assign the value to the variable.
+ * If the expression is not computable, it will call the appropriate method.
+ * 
+ * WARNING: this method frees expr_value.
+ * @param dest the destination symbol.
+ * @param expr_value the value to assign to the destination symbol.
+ */
+static void handle_assignment_into_var_i(const sym* dest, expr* expr_value) {
+    if (expr_value->computable) {
+        mips_assign_var_i(dest, int_value_of_expr(expr_value));
+    } else {
+        const char* reg = "$a0";
+        handle_complex_assignment_i(reg, expr_value, 0, 0);
+        mips_save_reg_to_var_i(reg, dest->sym);
+    }
+    free_expr(expr_value);
+}
+
+/**
+ * Handle an assignment for a FLOAT i.e.
+ * If the expression is computable, it will assign the value to the variable.
+ * If the expression is not computable, it will call the appropriate method.
+ * 
+ * WARNING: this method frees expr_value.
+ * @param dest the destination symbol.
+ * @param expr_value the value to assign to the destination symbol.
+ */
+static void handle_assignment_into_var_f(const sym* dest, expr* expr_value) {
+    if (expr_value->computable) {
+        mips_assign_var_f(dest, float_value_of_expr(expr_value));
+    } else {
+        const char* reg = "$f0";
+        handle_complex_assignment_f(reg, expr_value, 0, 0);
+        mips_save_reg_to_var_f(reg, dest->sym);
+    }
+    free_expr(expr_value);
 }

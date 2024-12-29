@@ -10,7 +10,7 @@ int str_counter = 1;
 /**
  * Genererate a MIPS instruction to print a string and add the string to the data segment.
  * 
- * @param str The string to print
+ * @param str The string to print.
  */
 void printstr(const char* str) {
     char strval[32];
@@ -22,16 +22,16 @@ void printstr(const char* str) {
 /**
  * Generate a MIPS instruction to print the value of a variable.
  * 
- * @param id The variable to print
+ * @param id The variable to print.
  */
 void printid(char* id) {
-    sym* entry = symtab_get_sym(id);
+    const sym* entry = symtab_get_sym(id);
     if (entry == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     } 
     if (entry->type == VT_FUNC) {
-        error_logger_add(ERR_SYM_IS_NOT_A_VAR, "id");
+        error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
         return;
     }
     mips_print_var(entry);
@@ -40,14 +40,14 @@ void printid(char* id) {
 /**
  * Generate a MIPS instruction to print the result of a function.
  * 
- * @param func_name The function to print
+ * @param func_name The function to print.
  */
 void print_res_func(char *func_name) {
     const sym* sym_func = symtab_get_sym(func_name); // TODO : error handling ?
-    if (sym_func->sym_info.args.out.nb == 0) {
+    if (sym_func->sym_info.sym_func.args.out.nb == 0) {
         error_logger_add(ERR_FUNC_NO_OUT_VAR, func_name);
         return;
     }
-    sym* out_sym = symtab_get_sym(sym_func->sym_info.args.out.sym[0]);
+    const sym* out_sym = symtab_get_sym(sym_func->sym_info.sym_func.args.out.sym[0]);
     mips_print_var(out_sym);
 }

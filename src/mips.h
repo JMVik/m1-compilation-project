@@ -47,24 +47,33 @@ extern mips_func* current_function;
 
 void mips_create_output(void);
 void mips_free(void);
+void mips_write_to_file(char* filename);
 
 void mips_add_data(const char* sym, const char* type, const char* value);
 void mips_add_globl(const char* sym);
+void mips_assign_reg_i(const char* reg, int value);
+void mips_assign_reg_f(const char* reg, float value);
 void mips_assign_var_i(const sym* sym_entry, int value);
 void mips_assign_var_f(const sym* sym_entry, float value);
-void mips_assign_from_reg(const sym* sym_entry, const char* reg);
-
-void mips_add_operation(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
-void mips_load_int_into(const char* reg, int value);
-void mips_load_float_into(const char* reg, float value);
-void mips_load_from_var(const char* reg, const char* value);
+void mips_move_i(const char* reg_dest, const char* reg_src);
+void mips_move_f(const char* reg_dest, const char* reg_src);
+void mips_load_from_var_i(const char* reg, const char* sym);
+void mips_load_from_var_f(const char* reg, const char* sym);
+void mips_save_reg_to_var_i(const char* reg_src, const char* sym);
+void mips_save_reg_to_var_f(const char* reg_src, const char* sym);
+void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
+void mips_add_operation_f(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
+void mips_add_1_to_reg(const char* reg);
 
 void mips_add_function(const char* name);
 void mips_set_current_function(const char* name);
 void mips_call_function(const char* name);
 void mips_add_return(void);
 
-void mips_write_to_file(char* filename);
+void mips_declare_label(const char* label);
+void mips_gt_to_label(const char* reg1, const char* reg2, const char* label);
+void mips_jump_to_label(const char* label);
+
 void mips_print_str(char* sym);
 void mips_print_var(const sym* sym_entry);
 

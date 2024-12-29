@@ -2,6 +2,49 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+/**
+ * Add an expression to an argument list.
+ *
+ * WARNING: this method frees expr.
+ * @param arglist the argument list.
+ * @param expr the expression to add.
+ */
+void add_to_arglist(arglist* arglist, expr* expr) {
+    arglist->sym[arglist->nb] = expr->expr_info.value.sval;
+    arglist->types[arglist->nb++] = expr->type;
+    free(expr);
+}
+
+/**
+ * Copy an argument list from src to dst.
+ *
+ * WARNING: this method allocates memory for the strings in the destination argument list.
+ * @param src the source argument list.
+ * @param dst the destination argument list.
+ */
+void arglist_copy(const arglist* src, arglist* dst) {
+    dst->nb = src->nb;
+    for (int i = 0; i < src->nb; i++) {
+        dst->sym[i] = strdup(src->sym[i]);
+        dst->types[i] = src->types[i];
+    }
+}
+
+/**
+ * Add an iteration to an iteration list.
+ *
+ * WARNING: this method free iter.
+ * @param iterlist the iteration list.
+ * @param iter the iteration to add.
+ */
+void add_to_iterlist(iterlist* iterlist, iter* iter) {
+    iterlist->iterations[iterlist->nb].sym = iter->sym;
+    iterlist->iterations[iterlist->nb].start = iter->start;
+    iterlist->iterations[iterlist->nb++].stop = iter->stop;
+    free(iter);
+}
 
 /**
  * Give a string representation of the args_type.
@@ -52,7 +95,7 @@ char *op_type_to_string(const op_type type) {
 }
 
 /**
- * Get the float value of an expression, if the expression is an integer, it will be casted to a float.
+ * Get the float value of an expression, if the expression is an integer, it will be cast to a float.
  * 
  * @param expr The expression to get the value from
  * @return The float value of the expression
@@ -65,7 +108,7 @@ float float_value_of_expr(const expr *expr) {
 }
 
 /**
- * Get the integer value of an expression, if the expression is a float, it will be casted to an integer.
+ * Get the integer value of an expression, if the expression is a float, it will be cast to an integer.
  * 
  * @param expr The expression to get the value from
  * @return The integer value of the expression
@@ -78,7 +121,7 @@ int int_value_of_expr(const expr *expr) {
 }
 
 /**
- * Get the string value of an expression.
+ * Get the string representation of an expression.
  * 
  * @param expr The expression to get the value from
  * @return The string value of the expression
@@ -96,30 +139,14 @@ char* string_value_of_expr(const expr* expr) {
         }
         return buffer;
     }
-    char *tmp1, *tmp2;
-    switch (expr->type) {
-        case VT_INT:
-            if (expr->has_sub_expr) {
-                tmp1 = string_value_of_expr(expr->expr_info.sub_expr.expr1);
-                tmp2 = string_value_of_expr(expr->expr_info.sub_expr.expr2);
-                snprintf(buffer, 256, "(%s %s %s)", tmp1, op_type_to_string(expr->expr_info.sub_expr.op), tmp2);
-                free(tmp1);
-                free(tmp2);
-            }  else {
-                snprintf(buffer, 256, "(%s)", expr->expr_info.value.sval);
-            }
-            break;
-        case VT_FLOAT:
-            if (expr->has_sub_expr) {
-                tmp1 = string_value_of_expr(expr->expr_info.sub_expr.expr1);
-                tmp2 = string_value_of_expr(expr->expr_info.sub_expr.expr2);
-                snprintf(buffer, 256, "(%s %s %s)", tmp1, op_type_to_string(expr->expr_info.sub_expr.op), tmp2);
-                free(tmp1);
-                free(tmp2);
-            }  else {
-                snprintf(buffer, 256, "(%s)", expr->expr_info.value.sval);
-            }
-            break;
+    if (expr->has_sub_expr) {
+        char* tmp1 = string_value_of_expr(expr->expr_info.sub_expr.expr1);
+        char* tmp2 = string_value_of_expr(expr->expr_info.sub_expr.expr2);
+        snprintf(buffer, 256, "(%s %s %s)", tmp1, op_type_to_string(expr->expr_info.sub_expr.op), tmp2);
+        free(tmp1);
+        free(tmp2);
+    } else {
+        snprintf(buffer, 256, "(%s)", expr->expr_info.value.sval);
     }
     return buffer;
 }

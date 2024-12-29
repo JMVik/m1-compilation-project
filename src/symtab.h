@@ -6,19 +6,6 @@
 #include "types.h"
 
 #define MAX_SYM 256
-#define MAX_NB_ARGS 32
-
-typedef struct arglist {
-    char* sym[MAX_NB_ARGS];
-    var_type types[MAX_NB_ARGS];
-    int nb;
-} arglist;
-
-typedef struct args {
-    arglist in;
-    arglist out;
-    arglist inout;
-} args;
 
 typedef struct sym_var {
     bool has_already_been_declared;
@@ -28,9 +15,14 @@ typedef struct sym_var {
     } value;
 } sym_var;
 
+typedef struct sym_func {
+    args args;
+    iterlist iterlist;
+} sym_func;
+
 typedef union sym_info {
-    sym_var sym_var; // Only used if sym is a variable
-    args args;       // Only used if sym is a function
+    sym_var sym_var;   // Only used if sym is a variable
+    sym_func sym_func; // Only used if sym is a function
 } sym_info;
 
 typedef struct sym {
@@ -50,8 +42,5 @@ void symtab_init(void);
 void symtab_free(void);
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
-
-void add_to_arglist(arglist *arglist, expr *expr);
-void arglist_copy(const arglist* src, arglist* dst);
 
 #endif // SYMTAB_H

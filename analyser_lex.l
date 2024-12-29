@@ -21,12 +21,15 @@ FLOAT   [0-9]+(\.[0-9]+)?
 "prog" { return KWPROG; }
 "Loc:" { return KWLOC; }
 "Rec:" { return KWREC; }
+"Dom:" { return KWDOM; }
 "Main" { return Main; }
 "printstr" { return KWPRINTSTR; }
 "print" { return KWPRINT; }
 "in:" { return KWPIN; }
 "out:" { return KWPOUT; }
 "inout:" { return KWPINOUT; }
+"in" { return KWIN; }
+".." { return KWRANGE; }
 {ID} { yylval.sval = strdup(yytext); return ID; }
 {INT} { yylval.ival = atoi(yytext); return TINT; }
 {FLOAT} { yylval.fval = atof(yytext); return TFLOAT; }

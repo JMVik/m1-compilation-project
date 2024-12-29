@@ -3,6 +3,10 @@
 ## Instructions
 * `add regA, regB, regC` effectue l'addition regA = regB + regC
     - `add $v0, $a0, $a1` $v0 = $a0 + $a1
+* `ble regA, regB, label` effectue un jump vers le label si regA <= regB
+    - `ble $a0, $a1, loop` effectue un jump vers loop si $a0 <= $a1
+* `bgt regA, regB, label` effectue un jump vers le label si regA > regB
+    - `bgt $a0, $a1, loop` effectue un jump vers loop si regA > regB
 * `div regA, regB, regC` effectue la division regA = regB / regC
     - `div $a0, $a0, $t1` $a0 = $a0 / $t1
 * `jr reg` effectue un saut vers l'adresse contenu dans reg
@@ -21,10 +25,9 @@
 ## Exemples
 ### Assignation sur une variable
 ```mips
-la $t0, res    # Charge l'adresse de res dans $t0
-li $t1, 5      # Charge la valeur 5 dans $t1
-sw $t1, 0($t0) # Stocke le contenu de $t1 dans l'adresse pointé par $t0
-# Il est obligatoire d'utiliser 0($t0) pour bien préciser une adresse avec un offset de 0
+la $t0, res # Charge l'adresse de res dans $t0
+li $t1, 5   # Charge la valeur 5 dans $t1
+sw $t1, res # Stocke le contenu de $t1 dans res
 ```
 
 ### Appel de function
@@ -40,4 +43,58 @@ main:
 sum: # Déclaration d'un bout de fonction
     add $v0, $a0, $a1  # $v0 = $a0 + $a1
     jr $ra             # Permet de retourner à l'endroit juste après l'appel
+```
+
+### Itération
+Exemple pour une itération i in [E1..E2], E1 et E2 sont deux expresions.
+```mips
+.data
+i: .word 0                  # 1) déclarer i
+main:
+    $a0 = 'eval E1'         # 2) évaluer l'expression de départ de l'itération dans $a0
+    sw $a0, i               # 3) sauvegarder la valeur
+loop_main0:                 # 4) déclarer le début de la loop
+    lw $a0, i               # 5) charger i dans $a0
+    $a1 = 'eval E2'         # 6) évaluer l'expression de fin de l'itération dans $a1
+    bgt $a0, $a1, end_main0 # 7) si i > E2 alors c'est la fin de la boucle
+    ...                     # 8) exec la partie principale de la loop (Rec)
+    lw $a0, i               # 9) chargé i dans un registre
+    addi $a0, $a0, 1        # 10) i++
+    sw $a0, i               # 11) sauvegarder la valeur
+    j loop_main0            # 12) jump sur loop_main0
+end_main0:                  # 13) déclarer fin de boucle
+    ...                     # 14) fin de la méthode
+```
+
+### Multiple itérations
+Exemple pour deux itérations i in [E1...E2], k in [E3..E4]
+```mips
+.data
+i: .word 0
+k: .word 0
+main:
+    $a0 = 'eval E1'
+    sw $a0, i
+loop_main0:
+    lw $a0, i
+    $a1 = 'eval E2'
+    bgt $a0, $a1, end_main0
+    $a0 = 'eval E3'
+    sw $a0, k
+loop_main1:
+    lw $a0, k
+    $a1 = 'eval E4'
+    bgt $a0, $a1, end_main1
+    ... # Rec
+    lw $a0, k
+    addi $a0, $a0, 1
+    sw $a0, k
+    j loop_main1
+end_main1:
+    lw $a0, i
+    addi $a0, $a0, 1
+    sw $a0, i
+    j loop_main0
+end_main0:
+    ... # Fin de la méthode    
 ```
