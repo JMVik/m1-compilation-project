@@ -24,3 +24,4 @@ analyser_syn.output
 output.txt
 test.txt
 y.output
+tests/diff_*

@@ -62,7 +62,7 @@ run_tests_in_directory() {
 if [ -n "$1" ]; then
     run_tests_in_directory "$1"
 else
-    echo "- Tests de tous les fichiers"
+    echo "########## All Tests ##########"
     find corec -type f -name '*.corec' -print | while read -r test_file; do
         current_dir=$(dirname "$test_file")
         if [[ $current_dir != $prev_dir ]]; then
@@ -71,6 +71,7 @@ else
         fi
 
         test_name=$(basename "$test_file" .corec)
+        echo "Executing test $test_name..."
 
         if [[ $test_file != corec/err_*/* ]]; then
             ../cmat "$test_file"

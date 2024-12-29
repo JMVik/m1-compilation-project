@@ -19,6 +19,8 @@
     - `lw $a0, res` charge le contenu de res dans $a0
 * `mul regA, regB, regC` effectue la multiplication regA = regB * regC
     - `mul $a0, $a0, $t0` $a0 = $a0 * $t0
+* `move regA, regB` déplace le contenu de regB dans regA
+    - `move $a0, $a1` déplace le contenu de $a1 dans $a0
 * `sw reg, addr` stocke le contenu de reg à l'addr
     - `sw $v0, res` stocke le contenu de $v0 dans res
 
