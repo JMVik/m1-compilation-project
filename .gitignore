@@ -11,3 +11,17 @@ tests/lex/output
 tests_yacc/*.s
 tests_yacc/output.txt
 tests_yacc/diff_result.txt
+bin/
+output.s
+m1-projet-compilation.sln
+m1-projet-compilation/
+x64/
+~m4*
+analyser_lex.flex.c
+analyser_syn.tab.c
+analyser_syn.tab.h
+analyser_syn.output
+output.txt
+test.txt
+y.output
+tests/diff_*

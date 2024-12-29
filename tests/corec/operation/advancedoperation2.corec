@@ -1,0 +1,15 @@
+prog nomprog {
+    def Main {
+        Loc: N=2, X=10
+        Rec: {
+            printstr("N vaut : ");
+            print(N);
+            N=N*2/X*100+(N+4*(N-3));
+            printstr("\nN vaut : ");
+            print(N);
+            X=((X*10)/(N+8))+4/2;
+            printstr("\nX vaut : ");
+            print(X)
+        }
+    }
+}

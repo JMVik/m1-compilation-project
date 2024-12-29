@@ -1,0 +1,54 @@
+#ifndef ERR_LOGGER_H
+#define ERR_LOGGER_H
+
+#define RED "\033[0;31m"
+#define BLUE "\033[0;34m"
+#define NC "\033[0m" // No Color
+
+#define MAX_ERR_LOGS 100
+
+// Liste des strings d'erreurs
+// Symboles
+#define ERR_SYM_ALREADY_EXIST "Symbol '%s' already exists."
+#define ERR_SYM_NOT_EXIST "Symbol '%s' doesn't exist."
+#define ERR_SYM_TYPE_NOT_EXIST "Unhandled value type '%s' for '%s'."
+#define ERR_SYM_MEMORY_ALLOCATION_FAIL "Memory allocation failed while retrieving symbol '%s'."
+#define ERR_SYM_VALUE_NOT_EXIST "Symbol '%s' not found in data segment."
+#define ERR_SYM_IS_NOT_A_VAR "Symbol '%s' is not a variable"
+#define ERR_SYM_IS_NOT_A_FUNCTION "Symbol '%s' is not a callable."
+
+// Mips_output
+#define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
+#define ERR_SEGMENT_LIMIT_REACHED "%s segment limit exceeded (limit: %d)"
+
+// Calculs
+#define ERR_TYPE_MISMATCH "Type of '%s' (%d) mismatch."
+#define ERR_TYPE_COMPATIBILITY "Incompatible types '%s' and '%s'."
+#define ERR_DIV_BY_ZERO "Division by zero."
+#define ERR_MOD_ON_FLOAT "Modulo operation on float."
+#define ERR_INVALID_OPERATOR "Invalid operator '%s'."
+
+// Fonctions
+#define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
+
+// Autres
+#define ERR_MALLOC_FAILED "Memory allocation failed."
+#define ERR_NO_VALUE "No value provided for '%s'."
+
+typedef struct {
+    char* errors[MAX_ERR_LOGS];
+    int error_lines[MAX_ERR_LOGS];
+    char* error_contexts[MAX_ERR_LOGS];
+    int nb_errors;
+    int max_errors;
+    char* filename;
+} error_logger;
+
+extern error_logger* logger;
+
+void error_logger_init(const char* filename);
+void error_logger_free(void);
+void error_logger_add(const char* format, ...);
+void print_logged_errors(void);
+
+#endif

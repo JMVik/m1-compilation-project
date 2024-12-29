@@ -1,0 +1,11 @@
+prog nomprog {
+    def Main {
+        Loc: A=5
+        Dom: i in [7..10], j in [1..3]
+        Rec: {
+            printstr("A vaut : \n");
+            print(A);
+            A = A + 1
+        }
+    }
+}
