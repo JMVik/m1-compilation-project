@@ -106,7 +106,7 @@ void function_define_arguments(arglist* args, const args_type type) {
 #if DEBUG
     fprintf(stderr, "  Defining %d '%s' arguments\n", args->nb, args_type_to_string(type));
 #endif
-    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
+    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling -> sym type of VT_FUNC / type exist ?
     switch (type) {
         case ARGS_IN:
             arglist_copy(args, &sym->sym_info.sym_func.args.in);
@@ -125,7 +125,7 @@ void function_define_arguments(arglist* args, const args_type type) {
  * Declare the arguments of a function i.e. declare the symbols corresponding to the arguments.
  */
 void declare_function_arguments(void) {
-    const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling ?
+    const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling -> sym type of VT_FUNC / sym exist ?
     for (int i = 0; i < sym->sym_info.sym_func.args.out.nb; i++) {
         declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
     }
