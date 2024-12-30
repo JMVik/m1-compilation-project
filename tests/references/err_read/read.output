@@ -1,0 +1,7 @@
+Total number of errors in corec/err_read/read.corec : 2
+[0;31mError[0m in file [0;34mcorec/err_read/read.corec[0m at line 6: [0;31mSymbol 'a' doesn't exist.[0m
+    > read(a);
+
+[0;31mError[0m in file [0;34mcorec/err_read/read.corec[0m at line 8: [0;31mSymbol 'a' doesn't exist.[0m
+    > print(a)
+
