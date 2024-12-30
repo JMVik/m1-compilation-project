@@ -12,6 +12,7 @@ mips_func* current_function = NULL;
 
 static bool limit_reached(int nb, char* element, int max);
 static void add_instruction(const char* instr);
+static void mips_print_newline();
 static void write_data_segment(FILE* file);
 static void write_text_segment(FILE* file);
 static void write_globl_segment(FILE* file);
@@ -27,6 +28,8 @@ void mips_create_output(void) {
         fprintf(stderr, "Failed to create MIPS output.\n");
         exit(EXIT_FAILURE);
     }
+
+    mips_add_data("newline", ".asciiz", "\"\\n\"");
 }
 
 /**
@@ -384,6 +387,12 @@ void mips_jump_to_label(const char* label) {
     add_instruction(instr);
 }
 
+void mips_print_newline() {
+    add_instruction("li $v0, 4");
+    add_instruction("la $a0, newline");
+    add_instruction("syscall");
+}
+
 /**
  * Generate instructions to print a string.
  * 
@@ -395,6 +404,7 @@ void mips_print_str(char* sym) {
     add_instruction("li $v0, 4");
     add_instruction(instr);
     add_instruction("syscall");
+    mips_print_newline();
 }
 
 /**
@@ -415,6 +425,22 @@ void mips_print_var(const sym* sym_entry) {
         add_instruction("li $v0, 2");
         add_instruction("syscall");
     }
+    mips_print_newline();
+}
+
+void mips_read_var(sym* entry) {
+    char read_instr[128] = {0};
+    char store_instr[128] = {0};
+    if (entry->type == VT_FLOAT) {
+        snprintf(read_instr, sizeof(read_instr), "li $v0, 6");
+        snprintf(store_instr, sizeof(store_instr), "s.s $f0, %s", entry->sym);
+    } else if (entry->type == VT_INT) {
+        snprintf(read_instr, sizeof(read_instr), "li $v0, 5");
+        snprintf(store_instr, sizeof(store_instr), "sw $v0, %s", entry->sym);
+    }
+    add_instruction(read_instr);
+    add_instruction("syscall");
+    add_instruction(store_instr);
 }
 
 /**

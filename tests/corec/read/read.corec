@@ -1,0 +1,15 @@
+prog read_test {
+    def Main {
+        Loc: a=0, b=0.0
+        Rec: {
+            printstr("Enter an integer: ");
+            read(a);
+            printstr("You entered: ");
+            print(a);
+            printstr("Enter a float: ");
+            read(b);
+            printstr("You entered: ");
+            print(b)
+        }
+    }
+}

@@ -3,7 +3,7 @@ prog nomprog {
         Loc: N
         Rec: {
             N = 17;
-            printstr("La variable N vaut : \n");
+            printstr("La variable N vaut :");
             print(N)
         }
     }

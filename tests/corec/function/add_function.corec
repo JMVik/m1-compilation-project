@@ -8,7 +8,7 @@ prog nomprog {
     def Main {
         Loc: A=2, B=4
         Rec: {
-            printstr("A + B : ");
+            printstr("A + B :");
             print(Add())
         }
     }

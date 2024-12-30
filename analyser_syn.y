@@ -28,7 +28,7 @@
 }
 
 %token <sval> ID STRING
-%token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWPIN KWPOUT KWPINOUT KWIN KWRANGE
+%token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWREAD KWPIN KWPOUT KWPINOUT KWIN KWRANGE
 %token <ival> TINT
 %token <fval> TFLOAT
 %token Main 
@@ -136,6 +136,7 @@ I :
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
     | KWPRINT '(' CALL ')' { print_res_func($3); }
+    | KWREAD '(' ID ')' { handle_read($3); } 
     | CALL
     ;
 

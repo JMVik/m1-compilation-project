@@ -7,7 +7,7 @@ prog nomprog {
 
     def Main {
         Rec: {
-            printstr("Resultat : ");
+            printstr("Resultat :");
             print(Test())
         }
     }

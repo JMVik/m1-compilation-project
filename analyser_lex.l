@@ -25,6 +25,7 @@ FLOAT   [0-9]+(\.[0-9]+)?
 "Main" { return Main; }
 "printstr" { return KWPRINTSTR; }
 "print" { return KWPRINT; }
+"read" { return KWREAD; }
 "in:" { return KWPIN; }
 "out:" { return KWPOUT; }
 "inout:" { return KWPINOUT; }

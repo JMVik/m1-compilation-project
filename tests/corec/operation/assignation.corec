@@ -4,9 +4,9 @@ prog nomprog {
         Rec: {
             A=4;
             alpha=1.0;
-            printstr("A vaut : ");
+            printstr("A vaut :");
             print(A);
-            printstr("\nalpha vaut : ");
+            printstr("alpha vaut :");
             print(alpha)
         }
     }

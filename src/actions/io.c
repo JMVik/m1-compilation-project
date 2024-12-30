@@ -51,3 +51,16 @@ void print_res_func(char *func_name) {
     const sym* out_sym = symtab_get_sym(sym_func->sym_info.sym_func.args.out.sym[0]);
     mips_print_var(out_sym);
 }
+
+void handle_read(char *id) {
+    sym* entry = symtab_get_sym(id);
+    if (entry == NULL) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
+    }
+    if (entry->type == VT_FUNC) {
+        error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
+        return;
+    }
+    mips_read_var(entry);
+}

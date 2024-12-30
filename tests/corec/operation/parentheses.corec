@@ -3,7 +3,7 @@ prog nomprog {
         Loc: N=2
         Rec: {
             N=(4+6)*8/5;
-            printstr("N vaut : ");
+            printstr("N vaut :");
             print(N)
         }
     }

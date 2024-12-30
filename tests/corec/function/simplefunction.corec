@@ -3,9 +3,8 @@ prog nomprog {
         Loc: B=0
         Rec: {
             B=4;
-            printstr("B vaut : ");
-            print(B);
-            printstr("\n")
+            printstr("B vaut :");
+            print(B)
         }
     }
 
@@ -13,7 +12,7 @@ prog nomprog {
         Loc: C=0
         Rec: {
             C=8;
-            printstr("C vaut : ");
+            printstr("C vaut :");
             print(C)
         }
     }
@@ -22,9 +21,8 @@ prog nomprog {
         Loc: A=2
         Rec: {
             A=4+2;
-            printstr("A vaut : ");
+            printstr("A vaut :");
             print(A);
-            printstr("\n");
             One();
             Two()
         }

@@ -76,6 +76,7 @@ void mips_jump_to_label(const char* label);
 
 void mips_print_str(char* sym);
 void mips_print_var(const sym* sym_entry);
+void mips_read_var(sym* entry);
 
 char* var_type_to_mips_type(var_type type);
 

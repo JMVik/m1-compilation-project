@@ -3,7 +3,7 @@ prog nomprog {
         Loc: A=5, B=5
         Dom: i in [B..B+4], j in [B-2..B]
         Rec: {
-            printstr("A vaut : \n");
+            printstr("A vaut :");
             A = i + j;
             print(A)
         }

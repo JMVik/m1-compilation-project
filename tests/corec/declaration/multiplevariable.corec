@@ -2,17 +2,17 @@ prog nomprog {
     def Main {
         Loc: N, Y=24, X=Y, alpha=1.20
         Rec: {
-            printstr("X vaut : ");
+            printstr("X vaut :");
             print(X);
             N = 17;
-            printstr("\nN vaut : ");
+            printstr("N vaut :");
             print(N);
-            printstr("\nY vaut : ");
+            printstr("Y vaut :");
             print(Y);
             Y = N;
-            printstr("\nY vaut : ");
+            printstr("Y vaut :");
             print(Y);
-            printstr("\nalpha vaut : ");
+            printstr("alpha vaut :");
             print(alpha)
         }
     }

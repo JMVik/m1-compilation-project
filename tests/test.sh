@@ -35,9 +35,14 @@ run_test() {
 run_tests_in_directory() {
     local dir=$1
     local is_error_test=0
+    local is_read_test=0
 
     if [[ $dir == *"err_"* ]]; then
         is_error_test=1
+    fi
+
+    if [[ $dir == *"read"* ]]; then
+        is_read_test=1
     fi
 
     echo "########## Tests inside $dir ##########"
@@ -49,7 +54,11 @@ run_tests_in_directory() {
             ../cmat "$test_file" 2> output.txt
         else
             ../cmat "$test_file"
-            java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            if [ $is_read_test -eq 1 ]; then
+                echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
+            else
+                java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            fi
         fi
 
         if ! run_test "$test_file" "$test_name"; then
@@ -75,7 +84,11 @@ else
 
         if [[ $test_file != corec/err_*/* ]]; then
             ../cmat "$test_file"
-            java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            if [[ $test_file == corec/read* ]]; then
+                echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
+            else
+                java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
+            fi
         else
             ../cmat "$test_file" 2> output.txt
         fi
