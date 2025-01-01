@@ -325,11 +325,10 @@ void handle_assignment_into_var(const sym* dest, expr* expr_value) {
  * Handle an assignment for an INTEGER i.e. generates the MIPS code for the assignment.
  * It will generate the MIPS code for the operation "reg = eval expr_value".
  *
- * WARNING: this method frees expr_value.
  * @param reg the destination register.
  * @param expr_value the value to assign to the destination register.
  */
-void handle_assignment_into_reg_i(const char* reg, expr* expr_value) {
+void handle_assignment_into_reg_i(const char* reg, const expr* expr_value) {
 #if DEBUG
     fprintf(stderr, "    Handle assignment into reg '%s'\n", reg);
 #endif
@@ -338,7 +337,6 @@ void handle_assignment_into_reg_i(const char* reg, expr* expr_value) {
     } else {
         handle_complex_assignment_i(reg, expr_value, 0, 0);
     }
-    free_expr(expr_value);
 }
 
 /**
@@ -377,7 +375,7 @@ void handle_array_operation(const char* id, const op_type op, exprlist* exprlist
 #if DEBUG
     fprintf(stderr, "  Handle array operation : \"%s %s\" \n", id, op_type_to_string(op));
 #endif
-    sym* symbol = symtab_get_sym(id);
+    const sym* symbol = symtab_get_sym(id);
     if (symbol == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
@@ -426,6 +424,7 @@ void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const
             mips_add_operation_i(reg_tmp1, reg_tmp1, reg_tmp2, OP_MULT); // tmp1 *= 4
             mips_add_operation_i(reg_addr, reg_addr, reg_tmp1, OP_PLUS); // reg_addr += tmp1
         }
+        free_expr(expr);
     }
 }
 

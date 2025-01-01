@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Loc: (T, 5, 4, 5)
+        Rec: {
+            T[2,3,4,4] = 1.75;
+            printstr("T[2,3,4,4] vaut : ");
+            print(T[2,3,4,4])
+        }
+    }
+}

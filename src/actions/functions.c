@@ -237,5 +237,8 @@ void declare_function_iterations(void) {
         // 6)
         snprintf(label, sizeof(label), END_LABEL_LOOP_FORMAT, current_function->name, i);
         mips_gt_to_label("$a0", "$a1", label);
+
+        free_expr(iteration.start);
+        free_expr(iteration.stop);
     }
 }

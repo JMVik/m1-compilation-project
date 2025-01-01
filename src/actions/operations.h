@@ -15,7 +15,7 @@ void force_compute_operation(expr* expr1);
 
 void handle_operation(const char* id, op_type op, expr* expr_value);
 void handle_assignment_into_var(const sym* dest, expr* expr_value);
-void handle_assignment_into_reg_i(const char* reg, expr* expr_value);
+void handle_assignment_into_reg_i(const char* reg, const expr* expr_value);
 void handle_assignment_into_reg_f(const char* reg, expr* expr_value);
 
 void handle_array_operation(const char* id, op_type op, exprlist* exprlist, expr* expr_value);
