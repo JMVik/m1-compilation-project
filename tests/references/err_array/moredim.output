@@ -1,4 +1,4 @@
-Total number of errors in tests/corec/err_array/moredim.corec : 1
-[0;31mError[0m in file [0;34mtests/corec/err_array/moredim.corec[0m at line 7: [0;31mArray 'T' dimension mismatch 3 (4 given)[0m
+Total number of errors in corec/err_array/moredim.corec : 1
+[0;31mError[0m in file [0;34mcorec/err_array/moredim.corec[0m at line 7: [0;31mArray 'T' dimension mismatch 3 (4 given)[0m
     > print(T[2,3,4,4])
 
