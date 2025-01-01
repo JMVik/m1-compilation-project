@@ -12,6 +12,7 @@ typedef struct sym_var {
         int ival;
         float fval;
     } value;
+    bool declared_with_value;
 } sym_var;
 
 typedef struct sym_func {

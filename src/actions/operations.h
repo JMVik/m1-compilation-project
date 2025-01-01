@@ -21,4 +21,6 @@ void handle_assignment_into_reg_f(const char* reg, expr* expr_value);
 void handle_array_operation(const char* id, op_type op, exprlist* exprlist, expr* expr_value);
 void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const exprlist* exprlist);
 
+bool expr_has_only_var_which_are_declared_with_value(const expr* expr_value);
+
 #endif

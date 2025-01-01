@@ -14,7 +14,7 @@ mips_func* current_function = NULL;
 
 static bool limit_reached(int nb, char* element, int max);
 static void add_instruction(const char* instr);
-static void mips_print_newline();
+static void mips_print_newline(void);
 static void write_data_segment(FILE* file);
 static void write_text_segment(FILE* file);
 static void write_globl_segment(FILE* file);
@@ -452,7 +452,10 @@ void mips_jump_to_label(const char* label) {
     add_instruction(instr);
 }
 
-void mips_print_newline() {
+/**
+ * Generate instruction to print a newline.
+ */
+void mips_print_newline(void) {
     add_instruction("li $v0, 4");
     add_instruction("la $a0, newline");
     add_instruction("syscall");
@@ -517,6 +520,7 @@ void mips_print_value_from_reg_f(const char* reg) {
     mips_move_f("$f12", reg);
     add_instruction("li $v0, 2");
     add_instruction("syscall");
+    mips_print_newline();
 }
 
 /**

@@ -48,9 +48,11 @@ sym* symtab_add_sym(const char* sym, const var_type type) {
     switch (type) {
     case VT_INT:
         st->tab[st->nb_sym - 1].sym_info.sym_var.value.ival = 0;
+        st->tab[st->nb_sym - 1].sym_info.sym_var.declared_with_value = false;
         break;
     case VT_FLOAT:
         st->tab[st->nb_sym - 1].sym_info.sym_var.value.fval = 0.0f;
+        st->tab[st->nb_sym - 1].sym_info.sym_var.declared_with_value = false;
         break;
     }
     return &st->tab[st->nb_sym - 1];

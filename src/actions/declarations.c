@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static bool check_if_array_has_know_size(const dimlist* dimlist);
+
 /**
  * Declare a symbole named "id" of type "sym_type" i.e. add it to the symbol table.
  * If it is a variable declaration, the "from_loc" parameter indicates if the declaration comes from the "loc" segment.
@@ -58,6 +60,7 @@ void declare_symbol_with_value(const char *id, expr *expr_value) {
         } else {
             symbol->has_already_been_declared = true;
             symbol->sym_info.sym_var.value.ival = expr_value->expr_info.value.ival;
+            symbol->sym_info.sym_var.declared_with_value = true;
         }
         break;
     case VT_FLOAT:
@@ -66,6 +69,7 @@ void declare_symbol_with_value(const char *id, expr *expr_value) {
         } else {
             symbol->has_already_been_declared = true;
             symbol->sym_info.sym_var.value.fval = expr_value->expr_info.value.fval;
+            symbol->sym_info.sym_var.declared_with_value = true;
         }
         break;
     }
@@ -81,9 +85,6 @@ void declare_symbol_with_value(const char *id, expr *expr_value) {
  * @param from_loc indicates if the declaration come from "loc" segment.
  */
 void declare_array(const char* id, dimlist* dimlist, const bool from_loc) {
-#if DEBUG
-    fprintf(stderr, "  Declaring array '%s' with %d dim\n", id, dimlist->nb);
-#endif
     sym* symbol = symtab_get_sym(id);
     if (symbol == NULL) {
         symbol = symtab_add_sym(id, VT_ARRAY);
@@ -98,13 +99,31 @@ void declare_array(const char* id, dimlist* dimlist, const bool from_loc) {
         for (int i = 0; i < dimlist->nb; i++) {
             symbol->sym_info.sym_array.size_dim[i] = dimlist->dim[i];
         }
-        bool known_size = true;
-        for (int i = 0; i < dimlist->nb; i++) {
-            if (!dimlist->dim[i]->computable) {
-                known_size = false;
-            }
-        }
-        symbol->sym_info.sym_array.known_size = known_size;
+        symbol->sym_info.sym_array.known_size = check_if_array_has_know_size(dimlist);
     }
+#if DEBUG
+    fprintf(stderr, "  Declaring array '%s' with %d dim (size know at compile time : %s)\n", id, dimlist->nb, symbol->sym_info.sym_array.known_size ? "Yes" : "No");
+#endif
     dimlist->nb = 0;
+}
+
+/**
+ * Check if all the dimensions of an array are known at compile time.
+ * A dimension is known at compile time if the expression is computable or if the expression consist
+ * of only variables which are declared with a value.
+ *
+ * @param dimlist the list of dimensions of the array.
+ * @return true if all the dimensions are known at compile time, false otherwise.
+ */
+static bool check_if_array_has_know_size(const dimlist* dimlist) {
+    bool result = true;
+    for (int i = 0; i < dimlist->nb; i++) {
+        expr* expr_value = dimlist->dim[i];
+        if (expr_has_only_var_which_are_declared_with_value(expr_value)) {
+            force_compute_operation(expr_value);
+        } else {
+            result = false;
+        }
+    }
+    return result;
 }

@@ -428,6 +428,18 @@ void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const
     }
 }
 
+bool expr_has_only_var_which_are_declared_with_value(const expr* expr_value) {
+    if (expr_value->computable) {
+        return true;
+    }
+    if (expr_value->has_sub_expr) {
+        return expr_has_only_var_which_are_declared_with_value(expr_value->expr_info.sub_expr.expr1) &&
+            expr_has_only_var_which_are_declared_with_value(expr_value->expr_info.sub_expr.expr2);
+    }
+    const sym* symbol = symtab_get_sym(expr_value->expr_info.value.sval);
+    return symbol != NULL && symbol->type == VT_INT && symbol->sym_info.sym_var.declared_with_value;
+}
+
 /**
  * Handle a simple assignment for an INTEGER i.e. generates the MIPS code for the assignment.
  * It will generate the MIPS code for the operation "reg = eval expr_value". The expression 
