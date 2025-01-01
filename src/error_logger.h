@@ -16,6 +16,7 @@
 #define ERR_SYM_VALUE_NOT_EXIST "Symbol '%s' not found in data segment."
 #define ERR_SYM_IS_NOT_A_VAR "Symbol '%s' is not a variable"
 #define ERR_SYM_IS_NOT_A_FUNCTION "Symbol '%s' is not a callable."
+#define ERR_SYM_IS_NOT_AN_ARRAY "Symbol '%s' is not an array."
 
 // Mips_output
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
@@ -30,6 +31,9 @@
 
 // Fonctions
 #define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
+
+// Tableaux
+#define ERR_ARRAY_DIM_MISMATCH "Array '%s' dimension mismatch %d (%d given)"
 
 // Autres
 #define ERR_MALLOC_FAILED "Memory allocation failed."

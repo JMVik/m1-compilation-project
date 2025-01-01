@@ -25,10 +25,10 @@ void declare_symbol(const char* id, const var_type sym_type, const bool from_loc
     switch (symbol->type) {
     case VT_INT:
     case VT_FLOAT:
-        if (symbol->sym_info.sym_var.has_already_been_declared) {
+        if (symbol->has_already_been_declared) {
             error_logger_add(ERR_SYM_ALREADY_EXIST, id);
         } else {
-            symbol->sym_info.sym_var.has_already_been_declared = from_loc;
+            symbol->has_already_been_declared = from_loc;
         }
         break;
     }
@@ -53,20 +53,58 @@ void declare_symbol_with_value(const char *id, expr *expr_value) {
     }
     switch (symbol->type) {
     case VT_INT:
-        if (symbol->sym_info.sym_var.has_already_been_declared) {
+        if (symbol->has_already_been_declared) {
             error_logger_add(ERR_SYM_ALREADY_EXIST, id);
         } else {
-            symbol->sym_info.sym_var.has_already_been_declared = true;
+            symbol->has_already_been_declared = true;
             symbol->sym_info.sym_var.value.ival = expr_value->expr_info.value.ival;
         }
         break;
     case VT_FLOAT:
-        if (symbol->sym_info.sym_var.has_already_been_declared) {
+        if (symbol->has_already_been_declared) {
             error_logger_add(ERR_SYM_ALREADY_EXIST, id);
         } else {
-            symbol->sym_info.sym_var.has_already_been_declared = true;
+            symbol->has_already_been_declared = true;
             symbol->sym_info.sym_var.value.fval = expr_value->expr_info.value.fval;
         }
         break;
     }
+}
+
+/**
+ * Declare an array with a name "id" and a list of dimensions "dimlist".
+ * If the array is declared in the "loc" segment, the "from_loc" parameter must be set to true.
+ *
+ * WARNING: this method reset the number of dimensions in the dimlist.
+ * @param id the name of the array.
+ * @param dimlist the list of dimensions of the array.
+ * @param from_loc indicates if the declaration come from "loc" segment.
+ */
+void declare_array(const char* id, dimlist* dimlist, const bool from_loc) {
+#if DEBUG
+    fprintf(stderr, "  Declaring array '%s' with %d dim\n", id, dimlist->nb);
+#endif
+    sym* symbol = symtab_get_sym(id);
+    if (symbol == NULL) {
+        symbol = symtab_add_sym(id, VT_ARRAY);
+    }
+
+    if (symbol->has_already_been_declared) {
+        error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+    } else {
+        symbol->has_already_been_declared = from_loc;
+        symbol->sym_info.sym_array.nb_dim = dimlist->nb;
+        //TODO: error handling si il y a une expression qui n'est pas de type VT_INT
+        for (int i = 0; i < dimlist->nb; i++) {
+            symbol->sym_info.sym_array.size_dim[i] = dimlist->dim[i];
+        }
+        bool known_size = true;
+        for (int i = 0; i < dimlist->nb; i++) {
+            if (!dimlist->dim[i]->computable) {
+                known_size = false;
+            }
+        }
+        symbol->sym_info.sym_array.known_size = known_size;
+    }
+    dimlist->nb = 0;
 }

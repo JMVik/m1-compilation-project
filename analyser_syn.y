@@ -16,6 +16,8 @@
 
     arglist tmp_arglist = {0};
     iterlist tmp_iterlist = {0};
+    dimlist tmp_dimlist = {0};
+    exprlist tmp_exprlist = {0};
 %}
 
 %union {
@@ -34,7 +36,7 @@
 %token Main 
 %type <expr> E T F ELTARG
 %type <op> OP
-%type <sval> CALL
+%type <sval> CALL ARRAY ARRAYREF
 %type <iter> D
 
 %right '='
@@ -116,6 +118,16 @@ LDECL:
 DECL: 
       ID { declare_symbol($1, VT_INT, true); }
     | ID '=' E { declare_symbol_with_value($1, $3); }
+    | ARRAY { declare_array($1, &tmp_dimlist, true); }
+    ;
+
+ARRAY:
+    '(' ID ',' DLIST ')' { $$ = $2; }
+    ;
+
+DLIST:
+      DLIST ',' E { add_to_dimlist(&tmp_dimlist, $3); }
+    | E { add_to_dimlist(&tmp_dimlist, $1); }
     ;
 
 REC : 
@@ -132,10 +144,12 @@ LISTEI :
     ;
 
 I :
-      ID OP E { handle_operation($1, $2, $3); }
+      ID OP '=' E { handle_operation($1, $2, $4); }
+    | ARRAYREF OP '=' E {  handle_array_operation($1, $2, &tmp_exprlist, $4); }
     | KWPRINTSTR '(' STRING ')' { printstr($3); }
     | KWPRINT '(' ID ')' { printid($3); }
     | KWPRINT '(' CALL ')' { print_res_func($3); }
+    | KWPRINT '(' ARRAYREF ')' { print_array_value($3, &tmp_exprlist); }
     | KWREAD '(' ID ')' { handle_read($3); } 
     | CALL
     ;
@@ -156,12 +170,22 @@ PRECINST:
     '%' TINT
     ;
 
+ARRAYREF:
+    ID '[' ELIST ']' { $$ = $1; }
+    ;
+
+ELIST:
+      ELIST ',' E { add_to_exprlist(&tmp_exprlist, $3); }
+    | E {  add_to_exprlist(&tmp_exprlist, $1); }
+    ;
+
 OP :  
       '+' { $$ = OP_PLUS; }
     | '-' { $$ = OP_MINUS; }
     | '*' { $$ = OP_MULT; }
     | '/' { $$ = OP_DIV; }
-    | '=' { $$ = OP_EQUAL; }
+    | /* epsilon */ { $$ = OP_EQUAL; }
+    ;
 
 E : 
       E '+' T { $$ = compute_operation($1, OP_PLUS, $3); }

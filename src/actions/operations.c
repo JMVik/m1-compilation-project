@@ -362,6 +362,74 @@ void handle_assignment_into_reg_f(const char* reg, expr* expr_value) {
 }
 
 /**
+ * Handle an array operation i.e. generates the MIPS code for the operation.
+ * It will generate the MIPS code for the operation "array[exprlist] = array[exprlist] op expr_value".
+ * An exprlist represent all the expressions inside the brackets.
+ * For example : array[E1,E2,E3] = array[E1,E2,E3] op expr_value.
+ *
+ * Warning: this method will reset the number of expression in the exprlist.
+ * @param id the name of the symbol.
+ * @param op the type of operator supported.
+ * @param exprlist the list of expressions to access the array.
+ * @param expr_value the value of the operation.
+ */
+void handle_array_operation(const char* id, const op_type op, exprlist* exprlist, expr* expr_value) {
+#if DEBUG
+    fprintf(stderr, "  Handle array operation : \"%s %s\" \n", id, op_type_to_string(op));
+#endif
+    sym* symbol = symtab_get_sym(id);
+    if (symbol == NULL) {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
+    }
+    //TODO: check if exprlist contains only VT_INT expressions + other op_type + check if exprlist.nb <= symbol->sym_info.sym_array.nb_dim
+    // Here the expr_value must be a float
+    handle_assignment_into_reg_f("$f0", expr_value);
+    compute_addr_offset_into_reg("$t8", symbol, exprlist);
+    if (op == OP_EQUAL) {
+        mips_save_reg_to_addr_f("$t8", "$f0");
+    }
+    exprlist->nb = 0;
+}
+
+/**
+ * Compute the address for an array based on the expression list. The result will be the address of the array + the offset.
+ * For example a 3D array will be computed as : array + (E1 * DIM2 * DIM3) + (E2 * DIM3) + E3.
+ *
+ * WARNING: this method frees all expression inside exprlist.
+ * @param reg_addr the destination register.
+ * @param symbol the symbol to compute the address.
+ * @param exprlist the list of expressions to compute the offset.
+ */
+void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const exprlist* exprlist) {
+    char reg_tmp1[16] = {0};
+    char reg_tmp2[16] = {0};
+    mips_load_sym_addr_in_reg(reg_addr, symbol);
+    for (int i = 0; i < exprlist->nb; i++) {
+        expr* expr = exprlist->exprs[i];
+        snprintf(reg_tmp1, sizeof(reg_tmp1), "$s%d", i % 8);
+        handle_assignment_into_reg_i(reg_tmp1, expr);
+
+        // Here we compute the offset for the current expression (Ei) i.e. Ei * Dim(i+1) * Dim(i+2) ... 
+        snprintf(reg_tmp2, sizeof(reg_tmp2), "$s%d", (i + 1) % 8);
+        for (int j = 1; j < symbol->sym_info.sym_array.nb_dim - 1 - i; j++) {
+            handle_assignment_into_reg_i(reg_tmp2, symbol->sym_info.sym_array.size_dim[j]); // tmp2 = Dim(j)
+            mips_add_operation_i(reg_tmp1, reg_tmp1, reg_tmp2, OP_MULT); // tmp1 *= tmp2 
+            mips_assign_reg_i(reg_tmp2, 4); // 4 bytes for each element
+            mips_add_operation_i(reg_tmp1, reg_tmp1, reg_tmp2, OP_MULT); // tmp1 *= 4
+            mips_add_operation_i(reg_addr, reg_addr, reg_tmp1, OP_PLUS); // reg_addr += tmp1
+        }
+
+        // For the last expression there is no multiplication by the next dimension
+        if (i == exprlist->nb - 1) {
+            mips_assign_reg_i(reg_tmp2, 4); // 4 bytes for each element
+            mips_add_operation_i(reg_tmp1, reg_tmp1, reg_tmp2, OP_MULT); // tmp1 *= 4
+            mips_add_operation_i(reg_addr, reg_addr, reg_tmp1, OP_PLUS); // reg_addr += tmp1
+        }
+    }
+}
+
+/**
  * Handle a simple assignment for an INTEGER i.e. generates the MIPS code for the assignment.
  * It will generate the MIPS code for the operation "reg = eval expr_value". The expression 
  * must be computable.
@@ -369,7 +437,7 @@ void handle_assignment_into_reg_f(const char* reg, expr* expr_value) {
  * @param reg the destination register.
  * @param expr_value the value to assign to the destination register.
  */
-void handle_simple_assignment_i(const char* reg, const expr* expr_value) {
+static void handle_simple_assignment_i(const char* reg, const expr* expr_value) {
     if (expr_value->type != VT_FLOAT && expr_value->type != VT_INT) {
         error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), reg);
         return;
@@ -385,7 +453,7 @@ void handle_simple_assignment_i(const char* reg, const expr* expr_value) {
  * @param reg the destination register.
  * @param expr_value the value to assign to the destination register.
  */
-void handle_simple_assignment_f(const char* reg, const expr* expr_value) {
+static void handle_simple_assignment_f(const char* reg, const expr* expr_value) {
     if (expr_value->type != VT_FLOAT && expr_value->type != VT_INT) {
         error_logger_add(ERR_SYM_TYPE_NOT_EXIST, var_type_to_string(expr_value->type), reg);
         return;
@@ -403,7 +471,7 @@ void handle_simple_assignment_f(const char* reg, const expr* expr_value) {
  * @param depth the depth of the recursion.
  * @param reg_offset the offset of the register to use.
  */
-void handle_complex_assignment_i(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
+static void handle_complex_assignment_i(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
     char current_reg[16] = {0};
     char left_result[16] = {0};
     char right_result[16] = {0};
@@ -448,7 +516,7 @@ void handle_complex_assignment_i(const char* reg, const expr* expr_value, const 
  * @param depth the depth of the recursion.
  * @param reg_offset the offset of the register to use.
  */
-void handle_complex_assignment_f(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
+static void handle_complex_assignment_f(const char* reg, const expr* expr_value, const int depth, const int reg_offset) {
     char current_reg[16] = {0};
     char left_result[16] = {0};
     char right_result[16] = {0};

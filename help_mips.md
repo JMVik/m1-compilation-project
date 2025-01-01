@@ -1,5 +1,13 @@
 # Help mips
 
+## Sommaire
+- [Instructions](#instructions)
+- [Assignation sur une variable](#assignation-sur-une-variable)
+- [Appel de function](#appel-de-function)
+- [Itération](#itération)
+- [Multiple itérations](#multiple-itérations)
+- [Tableaux](#tableaux)
+
 ## Instructions
 * `add regA, regB, regC` effectue l'addition regA = regB + regC
     - `add $v0, $a0, $a1` $v0 = $a0 + $a1
@@ -24,15 +32,22 @@
 * `sw reg, addr` stocke le contenu de reg à l'addr
     - `sw $v0, res` stocke le contenu de $v0 dans res
 
-## Exemples
-### Assignation sur une variable
+## Assignation sur une variable
 ```mips
 la $t0, res # Charge l'adresse de res dans $t0
 li $t1, 5   # Charge la valeur 5 dans $t1
 sw $t1, res # Stocke le contenu de $t1 dans res
 ```
 
-### Appel de function
+## Syscall
+On peut faire appel à des méthodes système en mettant le code la fonction dans le registre **$v0** et les arguments dans les registres **$a0**-**$a4** ou **$f12**.
+```mips
+li $v0, 1 # 1 est le code d'appel pour print_int
+li $a0, 5 # On charge 5 dans $a0 pour le paser en paramètre
+syscall   # On demande un appel système
+```
+
+## Appel de function
 - Paramètres via registres : **$a0**, **$a1**, **$a2** et **$a3**.
 - Retour via registres : **$v0** et **$v1**.
 ```mips
@@ -47,7 +62,7 @@ sum: # Déclaration d'un bout de fonction
     jr $ra             # Permet de retourner à l'endroit juste après l'appel
 ```
 
-### Itération
+## Itération
 Exemple pour une itération i in [E1..E2], E1 et E2 sont deux expresions.
 ```mips
 .data
@@ -68,7 +83,7 @@ end_main0:                  # 13) déclarer fin de boucle
     ...                     # 14) fin de la méthode
 ```
 
-### Multiple itérations
+## Multiple itérations
 Exemple pour deux itérations i in [E1...E2], k in [E3..E4]
 ```mips
 .data
@@ -100,3 +115,42 @@ end_main1:
 end_main0:
     ... # Fin de la méthode    
 ```
+
+## Tableaux
+Les tableaux se déclarent dans le segment data de la manière suivante :
+```mips
+.data
+array: .space 40 # 40 octets donc pour 10 éléments de 4 octets par exemple
+```
+
+Si on ne connait pas la taille du tableau à l'avance il faut faire un "malloc" : 
+```mips
+.data
+array_ptr: .word 0    # On déclare un pointeur de tableau
+main:
+    li $v0, 9         # On met le code pour sbrk (= malloc) dans $v0
+    li $a0, 40        # On met dans $a0 le nombre d'octets que l'on veut allouer
+    syscall           # Appel système, l'adresse est dans $v0
+    sw $v0, array_ptr # On sauvegarder le résultat dans la variable array_ptr
+```
+
+Pour accéder aux éléments du tableau il faut utiliser le principe suivante :\
+`Adresse = adresse de base + index * taille d'un élément`.
+```mips
+lw $t0, array_ptr # Si déclaration d'un tableau avec une taille inconnue
+la $t0, array     # Si déclaration d'un tableau avec une taille connue
+
+li $t1, 3         # $t1 contient l'index = 3
+li $t2, 4         # $t2 contient la taille d'un élément
+mul $t3, $t1, $t2 # $t3 = index * taille
+add $t4, $t0, $t3 # $t4 = adresse de array[index]
+l.s $f0, 0($t5)   # $f0 = array[index]
+s.s $f0, 0($t5)   # array[index] = $f0
+```
+
+Pour les tableaux multi-dimensionnel on peut stocker les éléments d'une ligne consécutivement en mémoire et faire le calcul de l'index.\
+Pour un tableau 2D tab\[m\]\[n\] ou l'on veut accéder à la case tab\[i\]\[j\] :\
+`Adresse = adresse de base + ((i * n) + j) * taille d'un élément`.\
+Et pour un tableau 3D tab\[m\]\[n\]\[o\] ou l'on veut accéder à la case tab\[i\]\[j\]\[k\]:\
+`Adresse = adresse de base + ((i * n * o) + (j * o) + k) * taille d'un élément`\
+[La formule générale](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Address_calculation_in_general) est relativement simple.

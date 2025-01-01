@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdbool.h>
 
+#define INSTR_SIZE 128
+
 mips_output* output = NULL;
 
 mips_func* current_function = NULL;
@@ -73,6 +75,25 @@ void mips_add_data(const char* sym, const char* type, const char* value) {
     output->data.sym[output->data.nb] = strdup(sym);
     output->data.type[output->data.nb] = strdup(type);
     output->data.value[output->data.nb] = strdup(value);
+    output->data.special[output->data.nb] = NULL;
+    output->data.nb++;
+}
+
+/**
+ * Add data to the data segment. A data is composed of a symbol, a type and a value.
+ *
+ * WARNING: This function will strdup all of its parameters.
+ * @param sym The symbol of the data
+ * @param type The type of the data
+ * @param value The value of the data
+ * @param special The special value of the data for example ".align 2"
+ */
+void mips_add_data_special(const char* sym, const char* type, const char* value, const char* special) {
+    if (limit_reached(output->data.nb, "Data", MAX_DATA)) return;
+    output->data.sym[output->data.nb] = strdup(sym);
+    output->data.type[output->data.nb] = strdup(type);
+    output->data.value[output->data.nb] = strdup(value);
+    output->data.special[output->data.nb] = strdup(special);
     output->data.nb++;
 }
 
@@ -98,7 +119,7 @@ void mips_add_globl(const char* sym) {
  * @param value The INTEGER value to assign.
  */
 void mips_assign_reg_i(const char* reg, const int value) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "li %s, %d", reg, value);
     add_instruction(instr);
 }
@@ -110,7 +131,7 @@ void mips_assign_reg_i(const char* reg, const int value) {
  * @param value The FLOAT value to assign.
  */
 void mips_assign_reg_f(const char* reg, const float value) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
 
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
@@ -118,7 +139,7 @@ void mips_assign_reg_f(const char* reg, const float value) {
     add_instruction(instr);
     snprintf(instr, sizeof(instr), "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, sizeof(instr), "mct1 $t1, %s", reg);
+    snprintf(instr, sizeof(instr), "mtc1 $t1, %s", reg);
     add_instruction(instr);
 }
 
@@ -129,7 +150,7 @@ void mips_assign_reg_f(const char* reg, const float value) {
  * @param value The INTEGER value to assign.
  */
 void mips_assign_var_i(const sym* sym_entry, const int value) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "li $a0, %d", value);
     add_instruction(instr);
     snprintf(instr, sizeof(instr), "sw $a0, %s", sym_entry->sym);
@@ -143,7 +164,7 @@ void mips_assign_var_i(const sym* sym_entry, const int value) {
  * @param value The FLOAT value to assign.
  */
 void mips_assign_var_f(const sym* sym_entry, const float value) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "la $t0, %s", sym_entry->sym);
     add_instruction(instr);
 
@@ -164,7 +185,7 @@ void mips_assign_var_f(const sym* sym_entry, const float value) {
  * @param reg_src The source register.
  */
 void mips_move_i(const char* reg_dest, const char* reg_src) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "move %s %s", reg_dest, reg_src);
     add_instruction(instr);
 }
@@ -176,7 +197,7 @@ void mips_move_i(const char* reg_dest, const char* reg_src) {
  * @param reg_src The source register.
  */
 void mips_move_f(const char* reg_dest, const char* reg_src) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "mov.s %s %s", reg_dest, reg_src);
     add_instruction(instr);
 }
@@ -188,7 +209,7 @@ void mips_move_f(const char* reg_dest, const char* reg_src) {
  * @param sym The variable to load the value from.
  */
 void mips_load_from_var_i(const char* reg, const char* sym) {
-    char buffer[128] = {0};
+    char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "lw %s, %s", reg, sym);
     add_instruction(buffer);
 }
@@ -200,7 +221,7 @@ void mips_load_from_var_i(const char* reg, const char* sym) {
  * @param sym The variable to load the value from.
  */
 void mips_load_from_var_f(const char* reg, const char* sym) {
-    char buffer[128] = {0};
+    char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "l.s %s, %s", reg, sym);
     add_instruction(buffer);
 }
@@ -212,7 +233,7 @@ void mips_load_from_var_f(const char* reg, const char* sym) {
  * @param sym The variable to save the value to.
  */
 void mips_save_reg_to_var_i(const char* reg_src, const char* sym) {
-    char buffer[128] = {0};
+    char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "sw %s, %s", reg_src, sym);
     add_instruction(buffer);
 }
@@ -224,7 +245,7 @@ void mips_save_reg_to_var_i(const char* reg_src, const char* sym) {
  * @param sym The variable to save the value to.
  */
 void mips_save_reg_to_var_f(const char* reg_src, const char* sym) {
-    char buffer[128] = {0};
+    char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "s.s %s, %s", reg_src, sym);
     add_instruction(buffer);
 }
@@ -238,7 +259,7 @@ void mips_save_reg_to_var_f(const char* reg_src, const char* sym) {
  * @param op The operation to perform.
  */
 void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* reg2, const op_type op) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     switch (op) {
     case OP_MULT:
         snprintf(instr, sizeof(instr), "mul %s, %s, %s", reg_dest, reg1, reg2);
@@ -265,7 +286,7 @@ void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* re
  * @param op The operation to perform.
  */
 void mips_add_operation_f(const char* reg_dest, const char* reg1, const char* reg2, const op_type op) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     switch (op) {
     case OP_MULT:
         snprintf(instr, sizeof(instr), "mul.s %s, %s, %s", reg_dest, reg1, reg2);
@@ -289,15 +310,59 @@ void mips_add_operation_f(const char* reg_dest, const char* reg1, const char* re
  * @param reg The register to add 1 to.
  */
 void mips_add_1_to_reg(const char* reg) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "addi %s, %s, 1", reg, reg);
+    add_instruction(instr);
+}
+
+/**
+ * Load the address of a symbol in a register.
+ *
+ * @param reg The register to load the address to.
+ * @param sym_entry The symbol entry to load the address from.
+ */
+void mips_load_sym_addr_in_reg(const char* reg, const sym* sym_entry) {
+    char instr[INSTR_SIZE] = {0};
+    switch (sym_entry->type) {
+    case VT_ARRAY:
+        if (sym_entry->sym_info.sym_array.known_size) {
+            snprintf(instr, sizeof(instr), "la %s, %s", reg, sym_entry->sym);
+        } else {
+            snprintf(instr, sizeof(instr), "lw %s, %s", reg, sym_entry->sym);
+        }
+        break;
+    }
+    add_instruction(instr);
+}
+
+/**
+ * Save a FLOAT value of a register to an address.
+ *
+ * @param reg_addr The address to save the value to.
+ * @param reg_value The register to save the value from.
+ */
+void mips_save_reg_to_addr_f(const char* reg_addr, const char* reg_value) {
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "s.s %s, 0(%s)", reg_value, reg_addr);
+    add_instruction(instr);
+}
+
+/**
+ * Load a FLOAT value from an address to a register.
+ *
+ * @param reg_addr The address to load the value from.
+ * @param reg_value The register to load the value to.
+ */
+void mips_load_addr_in_reg_f(const char* reg_addr, const char* reg_value) {
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "l.s %s, 0(%s)", reg_value, reg_addr);
     add_instruction(instr);
 }
 
 /**
  * Add a function to the output. 
  *
- * WARNING: this function will strdup its paramater.
+ * WARNING: this function will strdup its parameter.
  * @param name The name of the function.
  */
 void mips_add_function(const char* name) {
@@ -340,7 +405,7 @@ void mips_set_current_function(const char* name) {
  * @param name The name of the function to call.
  */
 void mips_call_function(const char* name) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "jal %s", name);
     add_instruction(instr);
 }
@@ -358,7 +423,7 @@ void mips_add_return(void) {
  * @param label The label to add.
  */
 void mips_declare_label(const char* label) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "%s:", label);
     add_instruction(instr);
 }
@@ -371,7 +436,7 @@ void mips_declare_label(const char* label) {
  * @param label The label to jump to if the reg1 > reg2.
  */
 void mips_gt_to_label(const char* reg1, const char* reg2, const char* label) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "bgt %s, %s, %s", reg1, reg2, label);
     add_instruction(instr);
 }
@@ -382,7 +447,7 @@ void mips_gt_to_label(const char* reg1, const char* reg2, const char* label) {
  * @param label The label to jump to.
  */
 void mips_jump_to_label(const char* label) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "j %s", label);
     add_instruction(instr);
 }
@@ -399,7 +464,7 @@ void mips_print_newline() {
  * @param sym The symbol of the string to print.
  */
 void mips_print_str(char* sym) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "la $a0, %s", sym);
     add_instruction("li $v0, 4");
     add_instruction(instr);
@@ -413,7 +478,7 @@ void mips_print_str(char* sym) {
  * @param sym_entry The symbol entry of the variable to print.
  */
 void mips_print_var(const sym* sym_entry) {
-    char instr[128] = {0};
+    char instr[INSTR_SIZE] = {0};
     if (sym_entry->type == VT_INT) {
         snprintf(instr, sizeof(instr), "lw $a0, %s", sym_entry->sym);
         add_instruction(instr);
@@ -428,9 +493,9 @@ void mips_print_var(const sym* sym_entry) {
     mips_print_newline();
 }
 
-void mips_read_var(sym* entry) {
-    char read_instr[128] = {0};
-    char store_instr[128] = {0};
+void mips_read_var(const sym* entry) {
+    char read_instr[INSTR_SIZE] = {0};
+    char store_instr[INSTR_SIZE] = {0};
     if (entry->type == VT_FLOAT) {
         snprintf(read_instr, sizeof(read_instr), "li $v0, 6");
         snprintf(store_instr, sizeof(store_instr), "s.s $f0, %s", entry->sym);
@@ -441,6 +506,17 @@ void mips_read_var(sym* entry) {
     add_instruction(read_instr);
     add_instruction("syscall");
     add_instruction(store_instr);
+}
+
+/**
+ * Print a FLOAT value of a register.
+ *
+ * @param reg The register containing the value to print.
+ */
+void mips_print_value_from_reg_f(const char* reg) {
+    mips_move_f("$f12", reg);
+    add_instruction("li $v0, 2");
+    add_instruction("syscall");
 }
 
 /**
@@ -490,6 +566,9 @@ void add_instruction(const char* instr) {
 void write_data_segment(FILE* file) {
     fprintf(file, ".data\n");
     for (int i = 0; i < output->data.nb; i++) {
+        if (output->data.special[i] != NULL) {
+            fprintf(file, "%s\n", output->data.special[i]);
+        }
         fprintf(file, "%s: %s %s\n", output->data.sym[i], output->data.type[i], output->data.value[i]);
     }
 }

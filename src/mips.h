@@ -22,6 +22,7 @@ typedef struct mips_data {
     char* sym[MAX_DATA];
     char* type[MAX_DATA];
     char* value[MAX_DATA];
+    char* special[MAX_DATA];
 } mips_data;
 
 typedef struct mips_text {
@@ -50,6 +51,7 @@ void mips_free(void);
 void mips_write_to_file(char* filename);
 
 void mips_add_data(const char* sym, const char* type, const char* value);
+void mips_add_data_special(const char* sym, const char* type, const char* value, const char* special);
 void mips_add_globl(const char* sym);
 void mips_assign_reg_i(const char* reg, int value);
 void mips_assign_reg_f(const char* reg, float value);
@@ -64,6 +66,10 @@ void mips_save_reg_to_var_f(const char* reg_src, const char* sym);
 void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
 void mips_add_operation_f(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
 void mips_add_1_to_reg(const char* reg);
+void mips_load_sym_addr_in_reg(const char* reg, const sym* sym_entry);
+
+void mips_save_reg_to_addr_f(const char* reg_addr, const char* reg_value);
+void mips_load_addr_in_reg_f(const char* reg_addr, const char* reg_value);
 
 void mips_add_function(const char* name);
 void mips_set_current_function(const char* name);
@@ -76,7 +82,8 @@ void mips_jump_to_label(const char* label);
 
 void mips_print_str(char* sym);
 void mips_print_var(const sym* sym_entry);
-void mips_read_var(sym* entry);
+void mips_read_var(const sym* entry);
+void mips_print_value_from_reg_f(const char* reg);
 
 char* var_type_to_mips_type(var_type type);
 

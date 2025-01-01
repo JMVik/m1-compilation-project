@@ -83,6 +83,7 @@ void handle_func_call(const char* id) {
     fprintf(stderr, "  Handle calling function %s\n", id);
 #endif
     const sym* sym = symtab_get_sym(id);
+    // TODO: dans le code on peut appeler une fonction avant qu'elle soit déclarée (voir ex Fact)
     if (sym == NULL) {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
@@ -144,13 +145,26 @@ void declare_function_arguments(void) {
 void end_program_declaration(void) {
     char buffer[32] = {0};
     for (int i = 0; i < st->nb_sym; i++) {
-        if (st->tab[i].type != VT_FUNC) {
-            if (st->tab[i].type == VT_FLOAT) {
-                snprintf(buffer, sizeof(buffer), "%f", st->tab[i].sym_info.sym_var.value.fval);
-            } else {
-                snprintf(buffer, sizeof(buffer), "%d", st->tab[i].sym_info.sym_var.value.ival);
-            }
+        if (st->tab[i].type == VT_FLOAT) {
+            snprintf(buffer, sizeof(buffer), "%f", st->tab[i].sym_info.sym_var.value.fval);
             mips_add_data(st->tab[i].sym, var_type_to_mips_type(st->tab[i].type), buffer);
+        }
+        else if (st->tab[i].type == VT_INT) {
+            snprintf(buffer, sizeof(buffer), "%d", st->tab[i].sym_info.sym_var.value.ival);
+            mips_add_data(st->tab[i].sym, var_type_to_mips_type(st->tab[i].type), buffer);
+        }
+        else if (st->tab[i].type == VT_ARRAY) {
+            if (st->tab[i].sym_info.sym_array.known_size) {
+                int size = 1;
+                for (int j = 0; j < st->tab[i].sym_info.sym_array.nb_dim; j++) {
+                    size *= st->tab[i].sym_info.sym_array.size_dim[j]->expr_info.value.ival;
+                }
+                size *= 4; // Because we need the size in bytes
+                snprintf(buffer, sizeof(buffer), "%d", size);
+                mips_add_data_special(st->tab[i].sym, ".space", buffer, ".align 2");
+            } else {
+                mips_add_data_special(st->tab[i].sym, ".word", "0", ".align 2");
+            }
         }
     }
 }

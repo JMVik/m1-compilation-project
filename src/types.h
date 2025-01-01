@@ -5,11 +5,13 @@
 
 #define MAX_ITER 10
 #define MAX_NB_ARGS 16
+#define MAX_DIM 16
 
 typedef enum var_type { 
     VT_INT,
     VT_FLOAT,
-    VT_FUNC
+    VT_FUNC,
+    VT_ARRAY
 } var_type;
 
 typedef enum op_type {
@@ -70,9 +72,21 @@ typedef struct iterlist {
     int nb;
 } iterlist;
 
+typedef struct dimlist {
+    expr* dim[MAX_DIM];
+    int nb;
+} dimlist;
+
+typedef struct exprlist {
+    expr* exprs[MAX_DIM];
+    int nb;
+} exprlist;
+
 void add_to_arglist(arglist* arglist, expr* expr);
 void arglist_copy(const arglist* src, arglist* dst);
 void add_to_iterlist(iterlist* iterlist, iter* iter);
+void add_to_dimlist(dimlist* dimlist, expr* expr);
+void add_to_exprlist(exprlist* exprlist, expr* expr);
 
 char* args_type_to_string(args_type type);
 char* var_type_to_string(var_type type);

@@ -47,6 +47,26 @@ void add_to_iterlist(iterlist* iterlist, iter* iter) {
 }
 
 /**
+ * Add a dimension to a dimension list.
+ *
+ * @param dimlist the dimension list.
+ * @param expr the expression to add.
+ */
+void add_to_dimlist(dimlist* dimlist, expr* expr) {
+    dimlist->dim[dimlist->nb++] = expr;
+}
+
+/**
+ * Add an expression to an expression list.
+ *
+ * @param exprlist the expression list.
+ * @param expr the expression to add.
+ */
+void add_to_exprlist(exprlist* exprlist, expr* expr) {
+    exprlist->exprs[exprlist->nb++] = expr;
+}
+
+/**
  * Give a string representation of the args_type.
  * 
  * @param type The args_type to convert
@@ -72,6 +92,7 @@ char* var_type_to_string(const var_type type) {
         case VT_INT: return "int";
         case VT_FLOAT: return "float";
         case VT_FUNC: return "func";
+        case VT_ARRAY: return "array";
         default : return "Unknown var_type";
     }
 }

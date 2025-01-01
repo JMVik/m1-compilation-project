@@ -8,7 +8,6 @@
 #define MAX_SYM 256
 
 typedef struct sym_var {
-    bool has_already_been_declared;
     union {
         int ival;
         float fval;
@@ -20,15 +19,23 @@ typedef struct sym_func {
     iterlist iterlist;
 } sym_func;
 
+typedef struct sym_array {
+    bool known_size;
+    expr* size_dim[MAX_DIM];
+    int nb_dim;
+} sym_array;
+
 typedef union sym_info {
-    sym_var sym_var;   // Only used if sym is a variable
-    sym_func sym_func; // Only used if sym is a function
+    sym_var sym_var;     // Only used if sym is a variable
+    sym_func sym_func;   // Only used if sym is a function
+    sym_array sym_array; // Only used if sym is an array
 } sym_info;
 
 typedef struct sym {
     char* sym;
     var_type type;
     sym_info sym_info;
+    bool has_already_been_declared;
 } sym;
 
 typedef struct symtab {
