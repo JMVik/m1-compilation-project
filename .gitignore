@@ -2,6 +2,7 @@
 *.o
 compiler
 cmat
+corec
 y.tab.h
 y.tab.c
 lex.yy.c

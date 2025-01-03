@@ -25,17 +25,20 @@
     int ival;
     float fval;
     op_type op;
+    cmp_type cmp;
     expr* expr;
     iter* iter;
 }
 
-%token <sval> ID STRING
 %token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWREAD KWPIN KWPOUT KWPINOUT KWIN KWRANGE
+%token Main 
+%token <sval> ID STRING
 %token <ival> TINT
 %token <fval> TFLOAT
-%token Main 
+%token <op> TOP_ASSIGN
+%token <cmp> TCMP
 %type <expr> E T F ELTARG
-%type <op> OP
+%type <op> OP_ASSIGN
 %type <sval> CALL ARRAY ARRAYREF
 %type <iter> D
 
@@ -47,21 +50,21 @@
 %%
 PROG : 
     KWPROG ID '{' LFONC KWDEF Main { begin_function_declaration("Main"); } 
-    '{' LOC DOM { declare_function_iterations(); } 
-    REC '}' { end_function_declaration(); } 
-    '}' { end_program_declaration(); }
+    '{' LOC DOM                    { declare_function_iterations();      } 
+    REC '}'                        { end_function_declaration();         } 
+    '}'                            { end_program_declaration();          }
     ;
 
 LFONC : 
       LFONC FONC 
-    | /* epsilon */ {  }
+    | /* ε */
     ;
 
 FONC : 
     KWDEF ID { begin_function_declaration($2); } 
-    '{' ARGS { declare_function_arguments(); }
-    LOC DOM { declare_function_iterations(); } 
-    REC '}' { end_function_declaration(); }
+    '{' ARGS { declare_function_arguments();   }
+    LOC DOM  { declare_function_iterations();  } 
+    REC '}'  { end_function_declaration();     }
     ;
 
 ARGS : 
@@ -70,19 +73,19 @@ ARGS :
     ;
 
 SECTIONARGS : 
-      KWPIN ARGLIST { function_define_arguments(&tmp_arglist, ARGS_IN); }
-    | KWPOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_OUT); }
+      KWPIN ARGLIST    { function_define_arguments(&tmp_arglist, ARGS_IN);    }
+    | KWPOUT ARGLIST   { function_define_arguments(&tmp_arglist, ARGS_OUT);   }
     | KWPINOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_INOUT); }
     ;
 
 LARGS : 
       LARGS ';' SECTIONARGS 
-    | /* epsilon */
+    | /* ε */
     ;
 
 ARGLIST :
       ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, $3); }
-    | ELTARG { add_to_arglist(&tmp_arglist, $1); }
+    | ELTARG             { add_to_arglist(&tmp_arglist, $1); }
     ;
 
 ELTARG : 
@@ -92,12 +95,12 @@ ELTARG :
 DOM: 
       KWDOM DOMLIST { function_define_iterlist(&tmp_iterlist); }
     | KWDOM 
-    | /* epsilon */
+    | /* ε */
     ;
 
 DOMLIST:
       DOMLIST ',' D { add_to_iterlist(&tmp_iterlist, $3); }
-    | D { add_to_iterlist(&tmp_iterlist, $1); }
+    | D             { add_to_iterlist(&tmp_iterlist, $1); }
     ;
 
 D: 
@@ -107,7 +110,7 @@ D:
 LOC :
       KWLOC LDECL 
     | KWLOC 
-    | /* epsilon */
+    | /* ε */
     ;
 
 LDECL: 
@@ -116,9 +119,9 @@ LDECL:
     ;
 
 DECL: 
-      ID { declare_symbol($1, VT_INT, true); }
-    | ID '=' E { declare_symbol_with_value($1, $3); }
-    | ARRAY { declare_array($1, &tmp_dimlist, true); }
+      ID       { declare_symbol($1, VT_INT, true);      }
+    | ID '=' E { declare_symbol_with_value($1, $3);     }
+    | ARRAY    { declare_array($1, &tmp_dimlist, true); }
     ;
 
 ARRAY:
@@ -127,36 +130,37 @@ ARRAY:
 
 DLIST:
       DLIST ',' E { add_to_dimlist(&tmp_dimlist, $3); }
-    | E { add_to_dimlist(&tmp_dimlist, $1); }
+    | E           { add_to_dimlist(&tmp_dimlist, $1); }
     ;
 
 REC : 
     KWREC BLOCKINST
     ;
 
-BLOCKINST : 
+BLOCKINST: 
       '{' LISTEI '}' 
     | I
     ;
 
-LISTEI : 
+LISTEI: 
       LISTEI ';' I | I
     ;
 
-I :
-      ID OP '=' E { handle_operation($1, $2, $4); }
-    | ARRAYREF OP '=' E {  handle_array_operation($1, $2, &tmp_exprlist, $4); }
-    | KWPRINTSTR '(' STRING ')' { printstr($3); }
-    | KWPRINT '(' ID ')' { printid($3); }
-    | KWPRINT '(' CALL ')' { print_res_func($3); }
-    | KWPRINT '(' ARRAYREF ')' { print_array_value($3, &tmp_exprlist); }
-    | KWREAD '(' ID ')' { handle_read($3); } 
+I:
+      COND
+    | ID OP_ASSIGN E            { handle_operation($1, $2, $3);                      }
+    | ARRAYREF OP_ASSIGN E      { handle_array_operation($1, $2, &tmp_exprlist, $3); }
+    | KWPRINTSTR '(' STRING ')' { printstr($3);                                      }
+    | KWPRINT '(' ID ')'        { printid($3);                                       }
+    | KWPRINT '(' CALL ')'      { print_res_func($3);                                }
+    | KWPRINT '(' ARRAYREF ')'  { print_array_value($3, &tmp_exprlist);              }
+    | KWREAD '(' ID ')'         { handle_read($3);                                   } 
     | CALL
     ;
 
 CALL: 
       ID '(' LCALL ')'
-    | ID '(' ')'{ $$ = $1; handle_func_call($1); }
+    | ID '(' ')' { $$ = $1; handle_func_call($1); }
     ;
 
 LCALL:
@@ -176,36 +180,42 @@ ARRAYREF:
 
 ELIST:
       ELIST ',' E { add_to_exprlist(&tmp_exprlist, $3); }
-    | E {  add_to_exprlist(&tmp_exprlist, $1); }
+    | E           { add_to_exprlist(&tmp_exprlist, $1); }
     ;
 
-OP :  
-      '+' { $$ = OP_PLUS; }
-    | '-' { $$ = OP_MINUS; }
-    | '*' { $$ = OP_MULT; }
-    | '/' { $$ = OP_DIV; }
-    | /* epsilon */ { $$ = OP_EQUAL; }
+OP_ASSIGN:
+      '='        { $$ = OP_EQUAL;  }
+    | TOP_ASSIGN { $$ = $1;        }
     ;
 
-E : 
-      E '+' T { $$ = compute_operation($1, OP_PLUS, $3); }
-    | E '-' T { $$ = compute_operation($1, OP_MINUS, $3); }
-    | '-' E %prec UMINUS { $$ = compute_unary_minus($2); }
-    | T { $$ = $1; }
+E: 
+      E '+' T            { $$ = compute_operation($1, OP_PLUS, $3);  }
+    | E '-' T            { $$ = compute_operation($1, OP_MINUS, $3); }
+    | '-' E %prec UMINUS { $$ = compute_unary_minus($2);             }
+    | T                  { $$ = $1;                                  }
     ;
 
-T : 
+T: 
       T '*' F { $$ = compute_operation($1, OP_MULT, $3); }
-    | T '/' F { $$ = compute_operation($1, OP_DIV, $3); }
-    | T '%' F { $$ = compute_operation($1, OP_MOD, $3); }
-    | F { $$ = $1; }
+    | T '/' F { $$ = compute_operation($1, OP_DIV, $3);  }
+    | T '%' F { $$ = compute_operation($1, OP_MOD, $3);  }
+    | F       { $$ = $1;                                 }
     ;
 
 F: 
-      '(' E ')' { $$ = $2; }
-    |  ID { $$ = get_symbol_expr($1); }
-    | TINT { $$ = get_new_int_expr($1); }
-    | TFLOAT { $$ = get_new_float_expr($1); }
+      '(' E ')' { $$ = $2;                     }
+    |  ID       { $$ = get_symbol_expr($1);    }
+    | TINT      { $$ = get_new_int_expr($1);   }
+    | TFLOAT    { $$ = get_new_float_expr($1); }
+    ;
+
+COND: 
+    E TCMP E '?' B ':' B
+    ;
+
+B: 
+      BLOCKINST 
+    | /* ε */
     ;
 %%
 

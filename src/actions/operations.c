@@ -387,7 +387,7 @@ void handle_array_operation(const char* id, const op_type op, exprlist* exprlist
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
-    //TODO: check if exprlist contains only VT_INT expressions + other op_type + check if exprlist.nb <= symbol->sym_info.sym_array.nb_dim
+    // TODO: check if exprlist contains only VT_INT expressions + other op_type
     // Here the expr_value must be a float
     handle_assignment_into_reg_f("$f0", expr_value);
     compute_addr_offset_into_reg("$t8", symbol, exprlist);

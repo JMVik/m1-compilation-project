@@ -1,6 +1,6 @@
 lex=analyser_lex.l
 yacc=analyser_syn.y
-output=cmat
+output=corec
 src_dir=src
 bin_dir=bin
 

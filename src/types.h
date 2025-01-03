@@ -23,6 +23,15 @@ typedef enum op_type {
     OP_EQUAL
 } op_type;
 
+typedef enum cmp_type {
+    CMP_EQUAL,
+    CMP_NOT_EQUAL,
+    CMP_LESS,
+    CMP_LESS_EQUAL,
+    CMP_GREATER,
+    CMP_GREATER_EQUAL
+} cmp_type;
+
 typedef enum args_type { 
     ARGS_IN, 
     ARGS_OUT, 

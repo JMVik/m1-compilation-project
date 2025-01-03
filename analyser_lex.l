@@ -16,7 +16,17 @@ FLOAT   [0-9]+(\.[0-9]+)?
 
 %%
 {STRING} { yylval.sval = strdup(yytext); return STRING; }
-"{"|"}"|"("|")"|";"|"="|","|"+"|"-"|"*"|"/"|"%"|"["|"]" { return yytext[0]; }
+"==" { yylval.cmp = CMP_EQUAL; return TCMP; }
+"!=" { yylval.cmp = CMP_NOT_EQUAL; return TCMP; }
+"<"  { yylval.cmp = CMP_LESS; return TCMP; }
+"<=" { yylval.cmp = CMP_LESS_EQUAL; return TCMP; }
+">"  { yylval.cmp = CMP_GREATER; return TCMP; }
+">=" { yylval.cmp = CMP_GREATER_EQUAL; return TCMP; }
+"+=" { yylval.op = OP_PLUS; return TOP_ASSIGN; }
+"-=" { yylval.op = OP_MINUS; return TOP_ASSIGN; }
+"*=" { yylval.op = OP_MULT; return TOP_ASSIGN; }
+"/=" { yylval.op = OP_DIV; return TOP_ASSIGN; }
+"%=" { yylval.op = OP_MOD; return TOP_ASSIGN; }
 "def" { return KWDEF; }
 "prog" { return KWPROG; }
 "Loc:" { return KWLOC; }
@@ -31,6 +41,7 @@ FLOAT   [0-9]+(\.[0-9]+)?
 "inout:" { return KWPINOUT; }
 "in" { return KWIN; }
 ".." { return KWRANGE; }
+"{"|"}"|"("|")"|";"|"="|","|"+"|"-"|"*"|"/"|"%"|"["|"]"|"?"|":" { return yytext[0]; }
 {ID} { yylval.sval = strdup(yytext); return ID; }
 {INT} { yylval.ival = atoi(yytext); return TINT; }
 {FLOAT} { yylval.fval = atof(yytext); return TFLOAT; }
