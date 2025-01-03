@@ -51,9 +51,9 @@ run_tests_in_directory() {
         echo "Executing test $test_name..."
 
         if [ $is_error_test -eq 1 ]; then
-            ../cmat "$test_file" 2> output.txt
+            ../corec "$test_file" 2> output.txt
         else
-            ../cmat "$test_file"
+            ../corec "$test_file"
             if [ $is_read_test -eq 1 ]; then
                 echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
             else
@@ -83,14 +83,14 @@ else
         echo "Executing test $test_name..."
 
         if [[ $test_file != corec/err_*/* ]]; then
-            ../cmat "$test_file"
+            ../corec "$test_file"
             if [[ $test_file == corec/read* ]]; then
                 echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
             else
                 java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
             fi
         else
-            ../cmat "$test_file" 2> output.txt
+            ../corec "$test_file" 2> output.txt
         fi
 
         if ! run_test "$test_file" "$test_name"; then
