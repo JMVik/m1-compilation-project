@@ -621,8 +621,8 @@ static void handle_assignment_into_var_i(const sym* dest, expr* expr_value) {
                 mips_assign_reg_i("$a0", 4); // Will contains the size of the array
                 for (int j = 0; j < symbol->sym_info.sym_array.nb_dim; j++) {
                     const expr* expr_dim = symbol->sym_info.sym_array.size_dim[j];
-                    handle_assignment_into_reg_i("$t8", expr_dim); // $t0 contains the evaluation of the expression
-                    mips_add_operation_i("$a0", "$a0", "$t8", OP_MULT); // $a0 *= $t0
+                    handle_assignment_into_reg_i("$t8", expr_dim); // $t8 contains the evaluation of the expression
+                    mips_add_operation_i("$a0", "$a0", "$t8", OP_MULT); // $a0 *= $t8
                 }
                 mips_alloc_array(symbol->sym, "$a0");
             }

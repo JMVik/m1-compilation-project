@@ -2,7 +2,7 @@
 *.o
 compiler
 cmat
-corec
+/corec
 y.tab.h
 y.tab.c
 lex.yy.c
