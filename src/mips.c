@@ -14,6 +14,7 @@ mips_func* current_function = NULL;
 
 static bool limit_reached(int nb, char* element, int max);
 static void add_instruction(const char* instr);
+static void add_syscall(void);
 static void mips_print_newline(void);
 static void write_data_segment(FILE* file);
 static void write_text_segment(FILE* file);
@@ -185,6 +186,7 @@ void mips_assign_var_f(const sym* sym_entry, const float value) {
  * @param reg_src The source register.
  */
 void mips_move_i(const char* reg_dest, const char* reg_src) {
+    if (strcmp(reg_dest, reg_src) == 0) return;
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "move %s %s", reg_dest, reg_src);
     add_instruction(instr);
@@ -197,6 +199,7 @@ void mips_move_i(const char* reg_dest, const char* reg_src) {
  * @param reg_src The source register.
  */
 void mips_move_f(const char* reg_dest, const char* reg_src) {
+    if (strcmp(reg_dest, reg_src) == 0) return;
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "mov.s %s %s", reg_dest, reg_src);
     add_instruction(instr);
@@ -458,7 +461,7 @@ void mips_jump_to_label(const char* label) {
 void mips_print_newline(void) {
     add_instruction("li $v0, 4");
     add_instruction("la $a0, newline");
-    add_instruction("syscall");
+    add_syscall();
 }
 
 /**
@@ -471,7 +474,7 @@ void mips_print_str(char* sym) {
     snprintf(instr, sizeof(instr), "la $a0, %s", sym);
     add_instruction("li $v0, 4");
     add_instruction(instr);
-    add_instruction("syscall");
+    add_syscall();
     mips_print_newline();
 }
 
@@ -486,12 +489,12 @@ void mips_print_var(const sym* sym_entry) {
         snprintf(instr, sizeof(instr), "lw $a0, %s", sym_entry->sym);
         add_instruction(instr);
         add_instruction("li $v0, 1");
-        add_instruction("syscall");
+        add_syscall();
     } else if (sym_entry->type == VT_FLOAT) {
         snprintf(instr, sizeof(instr), "l.s $f12, %s", sym_entry->sym);
         add_instruction(instr);
         add_instruction("li $v0, 2");
-        add_instruction("syscall");
+        add_syscall();
     }
     mips_print_newline();
 }
@@ -507,7 +510,7 @@ void mips_read_var(const sym* entry) {
         snprintf(store_instr, sizeof(store_instr), "sw $v0, %s", entry->sym);
     }
     add_instruction(read_instr);
-    add_instruction("syscall");
+    add_syscall();
     add_instruction(store_instr);
 }
 
@@ -519,8 +522,27 @@ void mips_read_var(const sym* entry) {
 void mips_print_value_from_reg_f(const char* reg) {
     mips_move_f("$f12", reg);
     add_instruction("li $v0, 2");
-    add_instruction("syscall");
+    add_syscall();
     mips_print_newline();
+}
+
+/**
+ * Generate the mips code to allocate an array. It will load the size of the array in $a0, call the syscall 9
+ * and store the address of the array in the symbol.
+ *
+ * @param symbol The symbol of the array.
+ * @param reg_with_size The register containing the size of the array.
+ */
+void mips_alloc_array(const char* symbol, const char* reg_with_size) {
+    if (strcmp(reg_with_size, "$a0") != 0) {
+        mips_move_i("$a0", reg_with_size);
+    }
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "li $v0, 9");
+    add_instruction(instr);
+    add_syscall();
+    snprintf(instr, sizeof(instr), "sw $v0, %s", symbol);
+    add_instruction(instr);
 }
 
 /**
@@ -565,6 +587,10 @@ bool limit_reached(const int nb, char* element, const int max) {
 void add_instruction(const char* instr) {
     if (limit_reached(current_function->nb, "Intruction", MAX_INSTR)) return;
     current_function->instr[current_function->nb++] = strdup(instr);
+}
+
+void add_syscall(void) {
+    add_instruction("syscall");
 }
 
 void write_data_segment(FILE* file) {

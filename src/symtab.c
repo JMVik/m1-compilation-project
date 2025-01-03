@@ -72,3 +72,22 @@ sym* symtab_get_sym(const char* sym) {
     }
     return NULL;
 }
+
+/**
+ * Check if a symbol is used in the size of an array dimension, only if the size of the array is not known.
+ *
+ * @param symbol the symbol to check.
+ * @return true if the symbol is used in the size of an array dimension, false otherwise.
+ */
+//bool sym_used_in_array_size_dim(const sym* symbol) {
+//    for (int i = 0; i < st->nb_sym; i++) {
+//        if (st->tab[i].type == VT_ARRAY && !st->tab[i].sym_info.sym_array.known_size) {
+//            for (int j = 0; j < st->tab[i].sym_info.sym_array.nb_dim; j++) {
+//                if (expr_has_sym(st->tab[i].sym_info.sym_array.size_dim[j], symbol)) {
+//                    return true;
+//                }
+//            }
+//        }
+//    }
+//    return false;
+//}

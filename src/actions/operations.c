@@ -29,6 +29,7 @@ expr* get_symbol_expr(const char* id) {
     }
     expr* new_expr = malloc(sizeof(expr));
     new_expr->computable = false;
+    new_expr->value_updated = false;
     new_expr->has_sub_expr = false;
     new_expr->type = symbol->type;
     new_expr->expr_info.value.sval = strdup(symbol->sym);
@@ -48,6 +49,7 @@ expr *get_new_int_expr(const int value) {
     new_expr->has_sub_expr = false;
     new_expr->expr_info.value.ival = value;
     new_expr->computable = true;
+    new_expr->value_updated = false;
     return new_expr;
 }
 
@@ -64,6 +66,7 @@ expr *get_new_float_expr(const float value) {
     new_expr->expr_info.value.fval = value;
     new_expr->has_sub_expr = false;
     new_expr->computable = true;
+    new_expr->value_updated = false;
     return new_expr;
 }
 
@@ -79,6 +82,7 @@ expr *get_new_string_expr(const char *value) {
     new_expr->type = VT_INT;
     new_expr->expr_info.value.sval = strdup(value);
     new_expr->computable = false;
+    new_expr->value_updated = false;
     new_expr->has_sub_expr = false;
     return new_expr;
 }
@@ -108,6 +112,7 @@ expr* compute_operation(expr* expr1, const op_type op, expr* expr2) {
     }
     
     result->computable = expr1->computable && expr2->computable;
+    result->value_updated = false;
     result->type = expr1->type == VT_FLOAT || expr2->type == VT_FLOAT ? VT_FLOAT : VT_INT;
     result->has_sub_expr = false;
     if (result->computable) {
@@ -142,6 +147,7 @@ expr* compute_unary_minus(expr* expr1) {
     }
     result->type = expr1->type;
     result->computable = expr1->computable;
+    result->value_updated = false;
 
     if (result->computable) {
         switch (expr1->type) {
@@ -160,6 +166,7 @@ expr* compute_unary_minus(expr* expr1) {
     expr* expr2 = malloc(sizeof(expr));
     expr2->type = expr1->type;
     expr2->computable = true;
+    expr2->value_updated = false;
     if (expr2->type == VT_FLOAT) {
         expr2->expr_info.value.fval = -1.0f;
     } else {
@@ -428,6 +435,12 @@ void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const
     }
 }
 
+/**
+ * Check if the expression has only variables which are declared with a value.
+ *
+ * @param expr_value the expression to check.
+ * @return true if the expression has only variables which are declared with a value, false otherwise.
+ */
 bool expr_has_only_var_which_are_declared_with_value(const expr* expr_value) {
     if (expr_value->computable) {
         return true;
@@ -588,6 +601,32 @@ static void handle_assignment_into_var_i(const sym* dest, expr* expr_value) {
         const char* reg = "$a0";
         handle_complex_assignment_i(reg, expr_value, 0, 0);
         mips_save_reg_to_var_i(reg, dest->sym);
+    }
+
+    // If the variable is used for the declaration of the dimension of an array, we need to update the size of the array
+    for (int i = 0; i < MAX_SYM; i++) {
+        const sym* symbol = &st->tab[i];
+        if (symbol->type == VT_ARRAY && !symbol->sym_info.sym_array.known_size) {
+            bool all_expr_dim_value_updated = true;
+            for (int j = 0; j < symbol->sym_info.sym_array.nb_dim; j++) {
+                expr* expr_dim = symbol->sym_info.sym_array.size_dim[j];
+                if (!expr_dim->has_sub_expr && !expr_dim->computable && expr_dim->type == VT_INT && strcmp(expr_dim->expr_info.value.sval, dest->sym) == 0) {
+                    expr_dim->value_updated = true;
+                }
+                all_expr_dim_value_updated &= expr_dim->value_updated;
+            }
+
+            // All the expressions have been updated, we can generate the mips to alloc the array
+            if (all_expr_dim_value_updated) {
+                mips_assign_reg_i("$a0", 4); // Will contains the size of the array
+                for (int j = 0; j < symbol->sym_info.sym_array.nb_dim; j++) {
+                    const expr* expr_dim = symbol->sym_info.sym_array.size_dim[j];
+                    handle_assignment_into_reg_i("$t8", expr_dim); // $t0 contains the evaluation of the expression
+                    mips_add_operation_i("$a0", "$a0", "$t8", OP_MULT); // $a0 *= $t0
+                }
+                mips_alloc_array(symbol->sym, "$a0");
+            }
+        }
     }
     free_expr(expr_value);
 }

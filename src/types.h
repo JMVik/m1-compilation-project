@@ -45,6 +45,7 @@ typedef struct expr {
             op_type op;
         } sub_expr;
     } expr_info;
+    bool value_updated;
     bool computable;
     bool has_sub_expr;
 } expr;

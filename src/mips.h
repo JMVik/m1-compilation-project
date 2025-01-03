@@ -85,6 +85,8 @@ void mips_print_var(const sym* sym_entry);
 void mips_read_var(const sym* entry);
 void mips_print_value_from_reg_f(const char* reg);
 
+void mips_alloc_array(const char* symbol, const char* reg_with_size);
+
 char* var_type_to_mips_type(var_type type);
 
 #endif // MIPS_H

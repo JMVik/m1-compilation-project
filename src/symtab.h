@@ -51,4 +51,6 @@ void symtab_free(void);
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
 
+//bool sym_used_in_array_size_dim(const sym* symbol);
+
 #endif // SYMTAB_H
