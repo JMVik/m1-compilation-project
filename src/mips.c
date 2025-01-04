@@ -442,6 +442,14 @@ void mips_call_function(const char* name) {
 }
 
 /**
+ * Add instructions to the current function to save the return address.
+ */
+void mips_restore_ra(void) {
+    add_instruction("lw $ra, 0($sp)");
+    add_instruction("addi $sp, $sp, 4");
+}
+
+/**
  * Add a return instruction to the current function.
  */
 void mips_add_return(void) {
@@ -722,6 +730,12 @@ void write_functions(FILE* file) {
     for (int i = 0; i < output->functions.nb; i++) {
         const mips_func* func = &output->functions.functions[i];
         fprintf(file, "%s:\n", func->name);
+
+        if (func->has_calls) {
+            fprintf(file, "    addi $sp, $sp, -4\n");
+            fprintf(file, "    sw $ra, 0($sp)\n");
+        }
+
         for (int j = 0; j < func->nb; j++) {
             if (strchr(func->instr[j], ':') != NULL) {
                 fprintf(file, "%s\n", func->instr[j]);

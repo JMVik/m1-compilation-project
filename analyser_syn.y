@@ -236,8 +236,11 @@ int main(int argc, char** argv) {
     symtab_init();
     mips_create_output();
     error_logger_init(argv[1]);
+    pending_calls_init();
 
     yyparse();
+    
+    check_pending_calls();
 
     if (logger->nb_errors != 0) {
         print_logged_errors();
@@ -252,6 +255,7 @@ int main(int argc, char** argv) {
     symtab_free();
     mips_free();
     error_logger_free();
+    pending_calls_free();
 }
 
 int yyerror(char* s) {

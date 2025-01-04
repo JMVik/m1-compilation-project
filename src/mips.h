@@ -1,6 +1,7 @@
 #ifndef MIPS_H
 #define MIPS_H
 
+#include <stdbool.h>
 #include "symtab.h"
 
 #define MAX_DATA 100
@@ -10,6 +11,7 @@ typedef struct mips_func {
     int nb;
     char* name;
     char* instr[MAX_INSTR];
+    bool has_calls;
 } mips_func;
 
 typedef struct mips_functions {
@@ -76,6 +78,7 @@ void mips_load_addr_in_reg_f(const char* reg_addr, const char* reg_value);
 void mips_add_function(const char* name);
 void mips_set_current_function(const char* name);
 void mips_call_function(const char* name);
+void mips_restore_ra(void);
 void mips_add_return(void);
 
 void mips_declare_label(const char* label);

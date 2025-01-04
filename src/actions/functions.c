@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../lexer.h"
 #include "functions.h"
 #include "../mips.h"
 #include "../symtab.h"
@@ -12,6 +13,8 @@
 
 #define LABEL_LOOP_FORMAT "loop_%s%d"
 #define END_LABEL_LOOP_FORMAT "end_%s%d"
+
+pending_calls* pc = NULL;
 
 /**
  * Begin the declaration of a function i.e. add the function to the symbol table and 
@@ -68,9 +71,63 @@ void end_function_declaration(void) {
     }
 
     if (current_function && strcmp(current_function->name, "Main") != 0) {
+        if (current_function->has_calls) {
+            mips_restore_ra();
+        }
         mips_add_return();
     }
     current_function = NULL;
+}
+
+/**
+ * Initialize the pending calls structure.
+ */
+void pending_calls_init(void) {
+    pc = malloc(sizeof(pending_calls));
+    if (pc == NULL) {
+        fprintf(stderr, "Failed to allocate memory for pending calls.\n");
+        exit(EXIT_FAILURE);
+    }
+    pc->nb = 0;
+}
+
+/**
+ * Free the pending calls structure.
+ */
+void pending_calls_free(void) {
+    if (pc == NULL) return;
+    for (int i = 0; i < pc->nb; i++) {
+        free(pc->calls[i].name);
+    }
+    free(pc);
+}
+
+/**
+ * Add a pending call to the pending calls structure.
+ * 
+ * @param func_name The name of the function to call
+ * @param line_number The line number of the call
+ */
+static void add_pending_call(const char* func_name, int line_number) {
+    if (pc->nb < MAX_PENDING_CALLS) {
+        pc->calls[pc->nb].name = strdup(func_name);
+        pc->calls[pc->nb].line = line_number;
+        pc->nb++;
+    }
+}
+
+/**
+ * Check the pending calls to see if the functions called are declared.
+ */
+void check_pending_calls(void) {
+    for (int i = 0; i < pc->nb; i++) {
+        const sym* sym = symtab_get_sym(pc->calls[i].name);
+        if (sym == NULL) {
+            error_logger_add_with_line(ERR_FUNC_NEVER_DECLARED, pc->calls[i].line, pc->calls[i].name);
+        } else if (sym->type != VT_FUNC) {
+            error_logger_add_with_line(ERR_SYM_NOT_A_FUNCTION, pc->calls[i].line, pc->calls[i].name);
+        }
+    }
 }
 
 /**
@@ -82,11 +139,19 @@ void handle_func_call(const char* id) {
 #if DEBUG
     fprintf(stderr, "  Handle calling function %s\n", id);
 #endif
+    if (current_function && strcmp(current_function->name, "Main") != 0) {
+        current_function->has_calls = true;
+    }
+
     const sym* sym = symtab_get_sym(id);
-    // TODO: dans le code on peut appeler une fonction avant qu'elle soit d�clar�e (voir ex Fact)
-    if (verify_sym_not_null(sym, id)) return;
-    if (!verify_sym_of_type_function(sym)) return;
     mips_call_function(id);
+
+    if (sym == NULL) {
+        add_pending_call(id, yylineno);
+        return;
+    }
+
+    if (!verify_sym_of_type_function(sym)) return;
 }
 
 /**

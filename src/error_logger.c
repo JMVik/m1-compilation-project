@@ -9,7 +9,7 @@
 
 error_logger* logger = NULL;
 
-char* get_line_from_file(const char* filename);
+char* get_line_from_file(const char* filename, int line_number);
 void trim_leading_spaces(char *line);
 
 /**
@@ -60,7 +60,34 @@ void error_logger_add(const char* format, ...) {
         vsnprintf(error_msg, sizeof(error_msg), format, args);
         va_end(args);
 
-        char* context = get_line_from_file(logger->filename);
+        char* context = get_line_from_file(logger->filename, 0);
+
+        logger->errors[logger->nb_errors] = strdup(error_msg);
+        logger->error_lines[logger->nb_errors] = yylineno;
+        logger->error_contexts[logger->nb_errors] = strdup(context);
+        logger->nb_errors++;
+        free(context);
+    } else {
+        fprintf(stderr, "Error log full: unable to log another message (limit : %d)\n", MAX_ERR_LOGS);
+    }
+}
+
+/**
+ * Add an error message to the error logger with the line number and the context of the error.
+ * 
+ * @param format The format of the error message
+ * @param line_number The line number of the error
+ * @param ... The arguments to format the error message
+ */
+void error_logger_add_with_line(const char* format, int line_number, ...) {
+    if (logger->nb_errors < logger->max_errors) {
+        va_list args;
+        va_start(args, line_number);
+        char error_msg[512];
+        vsnprintf(error_msg, sizeof(error_msg), format, args);
+        va_end(args);
+
+        char* context = get_line_from_file(logger->filename, line_number);
 
         logger->errors[logger->nb_errors] = strdup(error_msg);
         logger->error_lines[logger->nb_errors] = yylineno;
@@ -78,8 +105,9 @@ void error_logger_add(const char* format, ...) {
  * @param filename The name of the file to get the line from
  * @return The line at the current line number
  */
-char* get_line_from_file(const char* filename) {
-    if (yylineno <= 0) return NULL;
+char* get_line_from_file(const char* filename, int line_number) {
+    const int line_to_get = (line_number > 0) ? line_number : yylineno;
+    if (line_to_get <= 0) return NULL;
 
     FILE* file = fopen(filename, "r");
     if (file == NULL) return NULL;
@@ -93,7 +121,7 @@ char* get_line_from_file(const char* filename) {
 
     int current_line = 1;
     while (fgets(buffer, buffer_size, file)) {
-        if (current_line == yylineno) {
+        if (current_line == line_to_get) {
             fclose(file);
             trim_leading_spaces(buffer);
             return buffer;

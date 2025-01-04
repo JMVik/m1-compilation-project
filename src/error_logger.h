@@ -38,6 +38,7 @@
 
 // Fonctions
 #define ERR_NO_NAME_PROVIDED "No name provided for function."
+#define ERR_FUNC_NEVER_DECLARED "Function '%s' called but never defined."
 #define ERR_SYM_NOT_A_FUNCTION "Symbol '%s' is not a function."
 #define ERR_UNKNOWN_ARG_TYPE "Unknown argument type '%s'."
 #define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
@@ -66,6 +67,7 @@ extern error_logger* logger;
 void error_logger_init(const char* filename);
 void error_logger_free(void);
 void error_logger_add(const char* format, ...);
+void error_logger_add_with_line(const char* format, int line_number, ...);
 void print_logged_errors(void);
 
 #endif
