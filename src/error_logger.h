@@ -21,6 +21,7 @@
 // Mips_output
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
 #define ERR_SEGMENT_LIMIT_REACHED "%s segment limit exceeded (limit: %d)"
+#define ERR_NO_CURRENT_FUNCTION "No current function set."
 
 // Calculs
 #define ERR_TYPE_MISMATCH "Type of '%s' (%d) mismatch."
@@ -30,6 +31,9 @@
 #define ERR_INVALID_OPERATOR "Invalid operator '%s'."
 
 // Fonctions
+#define ERR_NO_NAME_PROVIDED "No name provided for function."
+#define ERR_SYM_NOT_A_FUNCTION "Symbol '%s' is not a function."
+#define ERR_UNKNOWN_ARG_TYPE "Unknown argument type '%s'."
 #define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
 
 // Tableaux

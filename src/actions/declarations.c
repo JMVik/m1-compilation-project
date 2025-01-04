@@ -117,7 +117,7 @@ void declare_array(const char* id, dimlist* dimlist, const bool from_loc) {
  */
 static bool check_if_array_has_know_size(const dimlist* dimlist) {
     bool result = true;
-    for (int i = 0; i < dimlist->nb; i++) {
+    for (int i = 0; i < dimlist->nb; i++) { // ERREUR ICI -> dimlist->dim[i] est NULL
         expr* expr_value = dimlist->dim[i];
         if (expr_has_only_var_which_are_declared_with_value(expr_value)) {
             force_compute_operation(expr_value);
