@@ -86,7 +86,7 @@ sym* symtab_get_sym(const char* sym) {
  * @return true if the symbol exists, false otherwise.
  */
 bool verify_sym_not_null(const sym* sym, const char* sym_name) {
-    return sym == NULL ? (error_logger_add(ERR_SYM_NOT_EXIST, sym_name), false) : true;
+    return sym == NULL ? (error_logger_add(ERR_SYM_NOT_EXIST, sym_name), true) : false;
 }
 
 bool verify_sym_of_type_function(const sym* sym) {
