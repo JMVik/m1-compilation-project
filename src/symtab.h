@@ -54,5 +54,7 @@ void symtab_init(void);
 void symtab_free(void);
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
+bool verify_sym_not_null(const sym* sym, const char* sym_name);
+bool verify_sym_of_type_function(const sym* sym);
 
 #endif // SYMTAB_H

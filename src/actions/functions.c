@@ -24,7 +24,7 @@ void begin_function_declaration(const char* name) {
     fprintf(stderr, "Begin function declaration : %s\n", name);
 #endif
     if (name == NULL) {
-        fprintf(stderr, "No function name provided\n"); // TODO: Error handling
+        error_logger_add(ERR_NO_NAME_PROVIDED);
         return;
     }
 
@@ -83,15 +83,9 @@ void handle_func_call(const char* id) {
     fprintf(stderr, "  Handle calling function %s\n", id);
 #endif
     const sym* sym = symtab_get_sym(id);
-    // TODO: dans le code on peut appeler une fonction avant qu'elle soit déclarée (voir ex Fact)
-    if (sym == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
-    if (sym->type != VT_FUNC) {
-        error_logger_add(ERR_SYM_IS_NOT_A_FUNCTION, id);
-        return;
-    }
+    // TODO: dans le code on peut appeler une fonction avant qu'elle soit dï¿½clarï¿½e (voir ex Fact)
+    if (verify_sym_not_null(sym, id)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     mips_call_function(id);
 }
 
@@ -107,7 +101,9 @@ void function_define_arguments(arglist* args, const args_type type) {
 #if DEBUG
     fprintf(stderr, "  Defining %d '%s' arguments\n", args->nb, args_type_to_string(type));
 #endif
-    sym* sym = symtab_get_sym(current_function->name); // TODO: error handling -> sym type of VT_FUNC / type exist ?
+    sym* sym = symtab_get_sym(current_function->name);
+    if (verify_sym_not_null(sym, current_function->name)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     switch (type) {
         case ARGS_IN:
             arglist_copy(args, &sym->sym_info.sym_func.args.in);
@@ -118,6 +114,11 @@ void function_define_arguments(arglist* args, const args_type type) {
         case ARGS_INOUT:
             arglist_copy(args, &sym->sym_info.sym_func.args.inout);
             break;
+        default:
+            char buffer[32] = {0};
+            snprintf(buffer, sizeof(buffer), "%d", type);
+            error_logger_add(ERR_UNKNOWN_ARG_TYPE, buffer);
+            break;
     }
     args->nb = 0; // Reset the number of args
 }
@@ -126,7 +127,9 @@ void function_define_arguments(arglist* args, const args_type type) {
  * Declare the arguments of a function i.e. declare the symbols corresponding to the arguments.
  */
 void declare_function_arguments(void) {
-    const sym* sym = symtab_get_sym(current_function->name); // TODO: error handling -> sym type of VT_FUNC / sym exist ?
+    const sym* sym = symtab_get_sym(current_function->name);
+    if (verify_sym_not_null(sym, current_function->name)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     for (int i = 0; i < sym->sym_info.sym_func.args.out.nb; i++) {
         declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
     }
@@ -196,7 +199,8 @@ iter* get_new_iter(const char* id, expr* start, expr* stop) {
  * @param iterlist 
  */
 void function_define_iterlist(iterlist* iterlist) {
-    sym* sym_func = symtab_get_sym(current_function->name); // TODO: error handling ?
+    sym* sym_func = symtab_get_sym(current_function->name);
+    if (verify_sym_not_null(sym_func, current_function->name)) return;
     sym_func->sym_info.sym_func.iterlist.nb = iterlist->nb;
     for (int i = 0; i < iterlist->nb; i++) {
         sym_func->sym_info.sym_func.iterlist.iterations[i].sym = iterlist->iterations[i].sym;

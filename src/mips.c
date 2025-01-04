@@ -52,7 +52,7 @@ void mips_free(void) {
 void mips_write_to_file(char* filename) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
-        fprintf(stderr, "Error opening file %s\n", filename); // TODO: Error handling
+        fprintf(stderr, "Error opening file %s\n", filename);
         exit(1);
     }
     write_data_segment(file);
@@ -106,7 +106,7 @@ void mips_add_data_special(const char* sym, const char* type, const char* value,
  */
 void mips_add_globl(const char* sym) {
     if (current_function == NULL) {
-        fprintf(stderr, "No current function set\n"); // TODO: Error handling
+        error_logger_add(ERR_NO_CURRENT_FUNCTION);
         return;
     }
     if (limit_reached(output->globl.nb, "Global", MAX_DATA)) return;

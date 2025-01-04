@@ -23,10 +23,7 @@ static bool types_can_match(var_type type1, var_type type2);
  */
 expr* get_symbol_expr(const char* id) {
     const sym* symbol = symtab_get_sym(id);
-    if (symbol == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return NULL;
-    }
+    if (verify_sym_not_null(symbol, id)) return NULL;
     expr* new_expr = malloc(sizeof(expr));
     new_expr->computable = false;
     new_expr->value_updated = false;
@@ -297,10 +294,7 @@ void handle_operation(const char* id, const op_type op, expr* expr_value) {
 #endif
 
     const sym* sym_dest = symtab_get_sym(id);
-    if (sym_dest == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
+    if (verify_sym_not_null(sym_dest, id)) return;
     if (op == OP_EQUAL) {
         handle_assignment_into_var(sym_dest, expr_value);
         return;
@@ -383,10 +377,7 @@ void handle_array_operation(const char* id, const op_type op, exprlist* exprlist
     fprintf(stderr, "  Handle array operation : \"%s %s\" \n", id, op_type_to_string(op));
 #endif
     const sym* symbol = symtab_get_sym(id);
-    if (symbol == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
+    if (verify_sym_not_null(symbol, id)) return;
     // TODO: check if exprlist contains only VT_INT expressions + other op_type
     // Here the expr_value must be a float
     handle_assignment_into_reg_f("$f0", expr_value);
@@ -442,7 +433,7 @@ void compute_addr_offset_into_reg(const char* reg_addr, const sym* symbol, const
  * @return true if the expression has only variables which are declared with a value, false otherwise.
  */
 bool expr_has_only_var_which_are_declared_with_value(const expr* expr_value) {
-    if (expr_value->computable) {
+    if (expr_value->computable) { // ERREUR ICI -> expr_value est NULL
         return true;
     }
     if (expr_value->has_sub_expr) {

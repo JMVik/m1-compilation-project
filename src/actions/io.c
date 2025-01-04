@@ -27,10 +27,7 @@ void printstr(const char* str) {
  */
 void printid(char* id) {
     const sym* entry = symtab_get_sym(id);
-    if (entry == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    } 
+    if (verify_sym_not_null(entry, id)) return;
     if (entry->type == VT_FUNC) {
         error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
         return;
@@ -44,21 +41,20 @@ void printid(char* id) {
  * @param func_name The function to print.
  */
 void print_res_func(char *func_name) {
-    const sym* sym_func = symtab_get_sym(func_name); // TODO : error handling ?
+    const sym* sym_func = symtab_get_sym(func_name);
+    if (verify_sym_not_null(sym_func, func_name)) return;
     if (sym_func->sym_info.sym_func.args.out.nb == 0) {
         error_logger_add(ERR_FUNC_NO_OUT_VAR, func_name);
         return;
     }
     const sym* out_sym = symtab_get_sym(sym_func->sym_info.sym_func.args.out.sym[0]);
+    if (verify_sym_not_null(out_sym, sym_func->sym_info.sym_func.args.out.sym[0])) return;
     mips_print_var(out_sym);
 }
 
 void handle_read(char *id) {
     const sym* entry = symtab_get_sym(id);
-    if (entry == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
+    if (verify_sym_not_null(entry, id)) return;
     if (entry->type == VT_FUNC) {
         error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
         return;
@@ -75,10 +71,7 @@ void handle_read(char *id) {
  */
 void print_array_value(char* id, exprlist* exprlist) {
     const sym* entry = symtab_get_sym(id);
-    if (entry == NULL) {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return;
-    }
+    if (verify_sym_not_null(entry, id)) return;
     if (entry->type != VT_ARRAY) {
         error_logger_add(ERR_SYM_IS_NOT_AN_ARRAY, id);
         return;

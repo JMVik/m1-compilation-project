@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include "error_logger.h"
 
 symtab* st = NULL;
 
@@ -76,4 +77,18 @@ sym* symtab_get_sym(const char* sym) {
         }
     }
     return NULL;
+}
+
+/**
+ * Verify if a symbol exists, if it doesn't exist, log an error.
+ * 
+ * @param sym the symbol to verify.
+ * @return true if the symbol exists, false otherwise.
+ */
+bool verify_sym_not_null(const sym* sym, const char* sym_name) {
+    return sym == NULL ? (error_logger_add(ERR_SYM_NOT_EXIST, sym_name), true) : false;
+}
+
+bool verify_sym_of_type_function(const sym* sym) {
+    return sym->type == VT_FUNC ? true : (error_logger_add(ERR_SYM_NOT_A_FUNCTION, sym->sym), false);
 }
