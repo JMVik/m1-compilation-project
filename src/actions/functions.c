@@ -85,7 +85,7 @@ void handle_func_call(const char* id) {
     const sym* sym = symtab_get_sym(id);
     // TODO: dans le code on peut appeler une fonction avant qu'elle soit d�clar�e (voir ex Fact)
     if (verify_sym_not_null(sym, id)) return;
-    if (verify_sym_of_type_function(sym)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     mips_call_function(id);
 }
 
@@ -103,7 +103,7 @@ void function_define_arguments(arglist* args, const args_type type) {
 #endif
     sym* sym = symtab_get_sym(current_function->name);
     if (verify_sym_not_null(sym, current_function->name)) return;
-    if (verify_sym_of_type_function(sym)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     switch (type) {
         case ARGS_IN:
             arglist_copy(args, &sym->sym_info.sym_func.args.in);
@@ -129,7 +129,7 @@ void function_define_arguments(arglist* args, const args_type type) {
 void declare_function_arguments(void) {
     const sym* sym = symtab_get_sym(current_function->name);
     if (verify_sym_not_null(sym, current_function->name)) return;
-    if (verify_sym_of_type_function(sym)) return;
+    if (!verify_sym_of_type_function(sym)) return;
     for (int i = 0; i < sym->sym_info.sym_func.args.out.nb; i++) {
         declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
     }
