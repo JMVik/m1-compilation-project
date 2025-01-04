@@ -6,6 +6,7 @@
 #include "operations.h"
 #include "../symtab.h"
 #include "../mips.h"
+#include "../error_logger.h"
 
 #define COND_FORMAT "%s_cond%d"
 #define END_COND_FORMAT "%s_end_cond%d"
@@ -32,11 +33,18 @@ void handle_start_condition(expr* left_expr, const cmp_type cmp, expr* right_exp
     const int condition_number = symbol_func->sym_info.sym_func.condition_stack[symbol_func->sym_info.sym_func.condition_index - 1];
     snprintf(buffer_label, sizeof(buffer_label), COND_FORMAT, symbol_func->sym, condition_number);
 
-    //TODO: Check for other types for left and right expressions
     if (left_expr->type == VT_INT && right_expr->type == VT_INT) {
         handle_assignment_into_reg_i("$a0", left_expr);
         handle_assignment_into_reg_i("$a1", right_expr);
         mips_add_comparison_i("$a0", "$a1", inverse_cmp_type(cmp), buffer_label);
+    } else if ((left_expr->type == VT_FLOAT && right_expr->type == VT_FLOAT) ||
+               (left_expr->type == VT_INT && right_expr->type == VT_FLOAT) ||
+               (left_expr->type == VT_FLOAT && right_expr->type == VT_INT)) {
+        handle_assignment_into_reg_f("$f0", left_expr);
+        handle_assignment_into_reg_f("$f1", right_expr);
+        mips_add_comparison_f("$f0", "$f1", inverse_cmp_type(cmp), buffer_label);
+    } else {
+        error_logger_add(ERR_COND_TYPE_COMPATIBILITY, var_type_to_string(left_expr->type), var_type_to_string(right_expr->type));
     }
 
     free_expr(left_expr);

@@ -339,6 +339,34 @@ void mips_load_sym_addr_in_reg(const char* reg, const sym* sym_entry) {
 }
 
 /**
+ * Convert an INTEGER to a FLOAT.
+ * 
+ * @param int_reg The register containing the INTEGER value.
+ * @param float_reg The register to store the FLOAT value.
+ */
+void mips_convert_int_to_float(const char* int_reg, const char* float_reg) {
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "mtc1 %s, %s", int_reg, float_reg);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "cvt.s.w %s, %s", float_reg, float_reg);
+    add_instruction(instr);
+}
+
+/**
+ * Convert a FLOAT to an INTEGER.
+ * 
+ * @param float_reg The register containing the FLOAT value.
+ * @param int_reg The register to store the INTEGER value.
+ */
+void mips_convert_float_to_int(const char* float_reg, const char* int_reg) {
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "trunc.w.s %s, %s", float_reg, float_reg);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "mfc1 %s, %s", int_reg, float_reg);
+    add_instruction(instr);
+}
+
+/**
  * Save a FLOAT value of a register to an address.
  *
  * @param reg_addr The address to save the value to.
@@ -577,6 +605,45 @@ void mips_add_comparison_i(const char* reg1, const char* reg2, const cmp_type cm
         break;
     }
     add_instruction(instr);
+}
+
+/**
+ * Generate the mips code to add a comparison instruction for FLOAT.
+ *
+ * @param reg1 The first register to compare.
+ * @param reg2 The second register to compare.
+ * @param cmp The comparison type.
+ * @param label The label to jump to if the comparison is true.
+ */
+void mips_add_comparison_f(const char* reg1, const char* reg2, const cmp_type cmp, const char* label)
+{
+    char instr[INSTR_SIZE] = {0};
+    switch (cmp) {
+    case CMP_EQUAL:
+        snprintf(instr, sizeof(instr), "c.eq.s %s, %s", reg1, reg2);
+        break;
+    case CMP_NOT_EQUAL:
+        snprintf(instr, sizeof(instr), "c.eq.s %s, %s", reg1, reg2);
+        break;
+    case CMP_LESS:
+        snprintf(instr, sizeof(instr), "c.lt.s %s, %s", reg1, reg2);
+        break;
+    case CMP_LESS_EQUAL:
+        snprintf(instr, sizeof(instr), "c.le.s %s, %s", reg1, reg2);
+        break;
+    case CMP_GREATER:
+        snprintf(instr, sizeof(instr), "c.lt.s %s, %s", reg2, reg1);
+        break;
+    case CMP_GREATER_EQUAL:
+        snprintf(instr, sizeof(instr), "c.le.s %s, %s", reg2, reg1);
+        break;
+    }
+    add_instruction(instr);
+    if (cmp == CMP_NOT_EQUAL) {
+        snprintf(instr, sizeof(instr), "bc1f %s", label);
+    } else {
+        snprintf(instr, sizeof(instr), "bc1t %s", label);
+    }
 }
 
 /**

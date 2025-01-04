@@ -67,6 +67,8 @@ void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* re
 void mips_add_operation_f(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
 void mips_add_1_to_reg(const char* reg);
 void mips_load_sym_addr_in_reg(const char* reg, const sym* sym_entry);
+void mips_convert_int_to_float(const char* int_reg, const char* float_reg);
+void mips_convert_float_to_int(const char* float_reg, const char* int_reg);
 
 void mips_save_reg_to_addr_f(const char* reg_addr, const char* reg_value);
 void mips_load_addr_in_reg_f(const char* reg_addr, const char* reg_value);
@@ -88,6 +90,7 @@ void mips_print_value_from_reg_f(const char* reg);
 void mips_alloc_array(const char* symbol, const char* reg_with_size);
 
 void mips_add_comparison_i(const char* reg1, const char* reg2, cmp_type cmp, const char* label);
+void mips_add_comparison_f(const char* reg1, const char* reg2, cmp_type cmp, const char* label);
 
 char* var_type_to_mips_type(var_type type);
 
