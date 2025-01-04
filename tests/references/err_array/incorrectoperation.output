@@ -1,0 +1,4 @@
+Total number of errors in corec/err_array/incorrectoperation.corec : 1
+[0;31mError[0m in file [0;34mcorec/err_array/incorrectoperation.corec[0m at line 8: [0;31mModulo operation on float.[0m
+    > T[2] %= 2.0;
+

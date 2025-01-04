@@ -95,8 +95,11 @@ void declare_array(const char* id, dimlist* dimlist, const bool from_loc) {
     } else {
         symbol->has_already_been_declared = from_loc;
         symbol->sym_info.sym_array.nb_dim = dimlist->nb;
-        //TODO: error handling si il y a une expression qui n'est pas de type VT_INT
         for (int i = 0; i < dimlist->nb; i++) {
+            if (dimlist->dim[i]->type != VT_INT) {
+                error_logger_add(ERR_ARRAY_DIM_TYPE_NOT_ALLOWED, id, var_type_to_string(dimlist->dim[i]->type));
+                return;
+            }
             symbol->sym_info.sym_array.size_dim[i] = dimlist->dim[i];
         }
         symbol->sym_info.sym_array.known_size = check_if_array_has_know_size(dimlist);

@@ -56,7 +56,7 @@ void handle_start_condition(expr* left_expr, const cmp_type cmp, expr* right_exp
  * is true. It will generate the jump to the end of the condition block and declare the label for the "else" block.
  */
 void handle_finish_condition_true(void) {
-    //TODO: que passo if the blockinst is empty ?
+    //MAYBE-TODO: que passo if the blockinst is empty ?
     const sym* symbol_func = symtab_get_sym(current_function->name);
 
     const int condition_number = symbol_func->sym_info.sym_func.condition_stack[symbol_func->sym_info.sym_func.condition_index - 1];
@@ -72,7 +72,7 @@ void handle_finish_condition_true(void) {
  * is false. It will generate the label for the end of the condition block.
  */
 void handle_finish_condition_false(void) {
-    //TODO: que passo if the blockinst is empty ?
+    //MAYBE-TODO: que passo if the blockinst is empty ?
     sym* symbol_func = symtab_get_sym(current_function->name);
 
     // Unstack the number of the condition

@@ -1,0 +1,4 @@
+Total number of errors in corec/err_array/baddimtype.corec : 1
+[0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 3: [0;31mArray 'T' dimension of type 'float' not allowed.[0m
+    > Loc: (T, 2, 2.5)
+

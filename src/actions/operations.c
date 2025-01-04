@@ -377,13 +377,46 @@ void handle_array_operation(const char* id, const op_type op, exprlist* exprlist
 #endif
     const sym* symbol = symtab_get_sym(id);
     if (verify_sym_not_null(symbol, id)) return;
-    // TODO: check if exprlist contains only VT_INT expressions + other op_type
-    // Here the expr_value must be a float
-    handle_assignment_into_reg_f("$f0", expr_value);
-    compute_addr_offset_into_reg("$t8", symbol, exprlist);
-    if (op == OP_EQUAL) {
-        mips_save_reg_to_addr_f("$t8", "$f0");
+    for (int i=0; i<exprlist->nb; i++) {
+        if (exprlist->exprs[i]->type != VT_INT) {
+            error_logger_add(ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED, id, var_type_to_string(exprlist->exprs[i]->type));
+            exprlist->nb = 0;
+            return;
+        }
     }
+    if (expr_value->type != VT_FLOAT) {
+        error_logger_add(ERR_ARRAY_VALUE_TYPE_NOT_ALLOWED, id, var_type_to_string(expr_value->type));
+        exprlist->nb = 0;
+        return;
+    }
+    compute_addr_offset_into_reg("$t8", symbol, exprlist);
+    mips_load_addr_in_reg_f("$t8", "$f1");
+    handle_assignment_into_reg_f("$f0", expr_value);
+    switch(op) {
+        case OP_EQUAL:
+            break;
+        case OP_PLUS:
+            mips_add_operation_f("$f0", "$f1", "$f0", OP_PLUS);
+            break;
+        case OP_MINUS:
+            mips_add_operation_f("$f0", "$f1", "$f0", OP_MINUS);
+            break;
+        case OP_MULT:
+            mips_add_operation_f("$f0", "$f1", "$f0", OP_MULT);
+            break;
+        case OP_DIV:
+            mips_add_operation_f("$f0", "$f1", "$f0", OP_DIV);
+            break;
+        case OP_MOD:
+            error_logger_add(ERR_MOD_ON_FLOAT);
+            exprlist->nb = 0;
+            return;
+        default:
+            error_logger_add(ERR_INVALID_OPERATOR, op_type_to_string(op));
+            exprlist->nb = 0;
+            return;
+    }
+    mips_save_reg_to_addr_f("$t8", "$f0");
     exprlist->nb = 0;
 }
 

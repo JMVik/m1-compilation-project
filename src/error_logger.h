@@ -44,6 +44,9 @@
 
 // Tableaux
 #define ERR_ARRAY_DIM_MISMATCH "Array '%s' dimension mismatch %d (%d given)"
+#define ERR_ARRAY_DIM_TYPE_NOT_ALLOWED "Array '%s' dimension of type '%s' not allowed."
+#define ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED "Array '%s' index of type '%s' not allowed."
+#define ERR_ARRAY_VALUE_TYPE_NOT_ALLOWED "Array '%s' value of type '%s' not allowed."
 
 // Autres
 #define ERR_MALLOC_FAILED "Memory allocation failed."
