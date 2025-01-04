@@ -18,7 +18,6 @@
     iterlist tmp_iterlist = {0};
     dimlist tmp_dimlist = {0};
     exprlist tmp_exprlist = {0};
-    int depth_cond = 0;
 %}
 
 %union {
