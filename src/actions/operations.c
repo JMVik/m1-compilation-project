@@ -357,7 +357,6 @@ void handle_assignment_into_reg_f(const char* reg, expr* expr_value) {
     } else {
         handle_complex_assignment_f(reg, expr_value, 0, 0);
     }
-    free_expr(expr_value);
 }
 
 /**
@@ -509,12 +508,24 @@ static void handle_complex_assignment_i(const char* reg, const expr* expr_value,
         case VT_INT:
             mips_assign_reg_i(current_reg, expr_value->expr_info.value.ival);
             break;
-        case VT_FLOAT: //TODO: Si l'expression a un float, il faut le convertir en int
+        case VT_FLOAT:
+            mips_assign_reg_i(current_reg, int_value_of_expr(expr_value));
+            break;
+        default:
+            error_logger_add(ERR_EXPR_TYPE_NOT_MANAGED, var_type_to_string(expr_value->type));
             break;
         }
     } else {
-        //TODO: Si l'expression est un float, il faut le convertir en int
-        mips_load_from_var_i(current_reg, expr_value->expr_info.value.sval);
+        if (expr_value->type == VT_FLOAT) {
+            char float_reg[16] = {0};
+            snprintf(float_reg, sizeof(float_reg), "$f%d", reg_offset % 8);
+            mips_load_from_var_f(float_reg, expr_value->expr_info.value.sval);
+            mips_convert_float_to_int(float_reg, "$t8");
+            mips_move_i(current_reg, "$t8");
+        } else {
+            mips_load_from_var_i(current_reg, expr_value->expr_info.value.sval);
+        }
+
         if (depth == 0) {
             mips_move_i(reg, current_reg);
         }
@@ -551,15 +562,26 @@ static void handle_complex_assignment_f(const char* reg, const expr* expr_value,
 
     if (expr_value->computable) {
         switch (expr_value->type) {
-        case VT_INT: //TODO: Si l'expression a un int, il faut le convertir en float
+        case VT_INT:
+            mips_assign_reg_f(current_reg, float_value_of_expr(expr_value));
             break;
         case VT_FLOAT:
             mips_assign_reg_f(current_reg, expr_value->expr_info.value.fval);
             break;
+        default:
+            error_logger_add(ERR_EXPR_TYPE_NOT_MANAGED, var_type_to_string(expr_value->type));
+            break;
         }
     } else {
-        //TODO: Si l'expression est un int, il faut le convertir en float
-        mips_load_from_var_f(current_reg, expr_value->expr_info.value.sval);
+        if (expr_value->type == VT_FLOAT) {
+            mips_load_from_var_f(current_reg, expr_value->expr_info.value.sval);
+        } else {
+            char int_reg[16] = {0};
+            snprintf(int_reg, sizeof(int_reg), "$t%d", reg_offset % 8);
+            mips_load_from_var_i(int_reg, expr_value->expr_info.value.sval);
+            mips_convert_int_to_float(int_reg, "$f8");
+            mips_move_f(current_reg, "$f8");
+        }
         if (depth == 0) {
             mips_move_f(reg, current_reg);
         }

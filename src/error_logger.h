@@ -18,6 +18,9 @@
 #define ERR_SYM_IS_NOT_A_FUNCTION "Symbol '%s' is not a callable."
 #define ERR_SYM_IS_NOT_AN_ARRAY "Symbol '%s' is not an array."
 
+// Expressions
+#define ERR_EXPR_TYPE_NOT_MANAGED "Expression of type '%s' should not be used here."
+
 // Mips_output
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
 #define ERR_SEGMENT_LIMIT_REACHED "%s segment limit exceeded (limit: %d)"
@@ -29,6 +32,9 @@
 #define ERR_DIV_BY_ZERO "Division by zero."
 #define ERR_MOD_ON_FLOAT "Modulo operation on float."
 #define ERR_INVALID_OPERATOR "Invalid operator '%s'."
+
+// Conditions
+#define ERR_COND_TYPE_COMPATIBILITY "Incompatible types '%s' and '%s'."
 
 // Fonctions
 #define ERR_NO_NAME_PROVIDED "No name provided for function."
