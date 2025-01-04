@@ -377,7 +377,6 @@ void handle_array_operation(const char* id, const op_type op, exprlist* exprlist
     fprintf(stderr, "  Handle array operation : \"%s %s\" \n", id, op_type_to_string(op));
 #endif
     const sym* symbol = symtab_get_sym(id);
-    fprintf(stderr, "AHAH\n");
     if (verify_sym_not_null(symbol, id)) return;
     // TODO: check if exprlist contains only VT_INT expressions + other op_type
     // Here the expr_value must be a float
