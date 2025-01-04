@@ -259,6 +259,30 @@ int main(int argc, char** argv) {
 }
 
 int yyerror(char* s) {
-    error_logger_add("Parser error : %s", s);
+    extern char* yytext;
+    char buffer[256];
+    
+    if (strcmp(s, "syntax error") == 0) {
+        if (yytext[0] == '\0') {
+            snprintf(buffer, sizeof(buffer), 
+                "Erreur de syntaxe : fin de fichier inattendue");
+        } else if (yytext[0] == '"') {
+            snprintf(buffer, sizeof(buffer), 
+                "Erreur de syntaxe : chaîne de caractères non terminée");
+        } else if (strchr("{}[](),;=+-*/%", yytext[0])) {
+            snprintf(buffer, sizeof(buffer), 
+                "Erreur de syntaxe : symbole inattendu '%s'", yytext);
+        } else {
+            snprintf(buffer, sizeof(buffer), 
+                "Erreur de syntaxe près de '%s'", yytext);
+        }
+    } else if (strstr(s, "syntax error, expecting") == s) {
+        snprintf(buffer, sizeof(buffer),
+            "Erreur de syntaxe : '%s' attendu mais trouvé '%s'", s + 23, yytext);
+    } else {
+        snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : %s", s);
+    }
+    
+    error_logger_add("%s", buffer);
     return 0;
 }
