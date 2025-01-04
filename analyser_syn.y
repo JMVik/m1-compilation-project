@@ -89,7 +89,8 @@ ARGLIST:
     ;
 
 ELTARG:
-    ID { $$ = get_new_string_expr($1); }
+      ID { $$ = get_new_string_expr($1); }
+    | ARRAY { $$ = get_new_string_expr($1); tmp_arglist.dims[tmp_arglist.nb] = tmp_dimlist; }
     ;
 
 DOM:

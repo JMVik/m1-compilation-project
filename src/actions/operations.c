@@ -22,14 +22,27 @@ static bool types_can_match(var_type type1, var_type type2);
  * @return a new expression with the value of the symbol.
  */
 expr* get_symbol_expr(const char* id) {
+    // TODO : On arrive ici avec Fact.corec quand il essaye d'évaluer la fonction Output() dans la fonction Fact()
+    //        Il faudrait traiter différement si l'expression est une fonction
     const sym* symbol = symtab_get_sym(id);
-    if (verify_sym_not_null(symbol, id)) return NULL;
     expr* new_expr = malloc(sizeof(expr));
     new_expr->computable = false;
     new_expr->value_updated = false;
     new_expr->has_sub_expr = false;
-    new_expr->type = symbol->type;
-    new_expr->expr_info.value.sval = strdup(symbol->sym);
+    if (symbol != NULL && symbol->type == VT_FUNC) {
+        if (symbol->sym_info.sym_func.args.out.nb == 0) {
+            new_expr->type = VT_FLOAT;
+            new_expr->expr_info.value.sval = strdup(id);
+        } else {
+            if (verify_sym_not_null(symbol, id)) return NULL;
+            new_expr->type = symbol->sym_info.sym_func.args.out.types[0];
+            new_expr->expr_info.value.sval = strdup(symbol->sym_info.sym_func.args.out.sym[0]);
+        }
+    } else {
+        if (verify_sym_not_null(symbol, id)) return NULL;
+        new_expr->type = symbol->type;
+        new_expr->expr_info.value.sval = strdup(symbol->sym);
+    }
     return new_expr;
 }
 

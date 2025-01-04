@@ -196,13 +196,28 @@ void declare_function_arguments(void) {
     if (verify_sym_not_null(sym, current_function->name)) return;
     if (!verify_sym_of_type_function(sym)) return;
     for (int i = 0; i < sym->sym_info.sym_func.args.out.nb; i++) {
-        declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
+        if (sym->sym_info.sym_func.args.out.types[i] == VT_ARRAY) {
+            dimlist local_dims = sym->sym_info.sym_func.args.out.dims[i];
+            declare_array(sym->sym_info.sym_func.args.out.sym[i], &local_dims, false);
+        } else {
+            declare_symbol(sym->sym_info.sym_func.args.out.sym[i], sym->sym_info.sym_func.args.out.types[i], false);
+        }
     }
     for (int i = 0; i < sym->sym_info.sym_func.args.in.nb; i++) {
-        declare_symbol(sym->sym_info.sym_func.args.in.sym[i], sym->sym_info.sym_func.args.in.types[i], false);
+        if (sym->sym_info.sym_func.args.in.types[i] == VT_ARRAY) {
+            dimlist local_dims = sym->sym_info.sym_func.args.in.dims[i];
+            declare_array(sym->sym_info.sym_func.args.in.sym[i], &local_dims, false);
+        } else {
+            declare_symbol(sym->sym_info.sym_func.args.in.sym[i], sym->sym_info.sym_func.args.in.types[i], false);
+        }
     }
     for (int i = 0; i < sym->sym_info.sym_func.args.inout.nb; i++){
-        declare_symbol(sym->sym_info.sym_func.args.inout.sym[i], sym->sym_info.sym_func.args.inout.types[i], false);
+        if (sym->sym_info.sym_func.args.inout.types[i] == VT_ARRAY) {
+            dimlist local_dims = sym->sym_info.sym_func.args.inout.dims[i];
+            declare_array(sym->sym_info.sym_func.args.inout.sym[i], &local_dims, false);
+        } else {
+            declare_symbol(sym->sym_info.sym_func.args.inout.sym[i], sym->sym_info.sym_func.args.inout.types[i], false);
+        }
     }
 }
 

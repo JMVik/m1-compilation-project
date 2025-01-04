@@ -59,9 +59,15 @@ typedef struct expr {
     bool has_sub_expr;
 } expr;
 
+typedef struct dimlist {
+    expr* dim[MAX_DIM];
+    int nb;
+} dimlist;
+
 typedef struct arglist {
     char* sym[MAX_NB_ARGS];
     var_type types[MAX_NB_ARGS];
+    dimlist dims[MAX_NB_ARGS];
     int nb;
 } arglist;
 
@@ -81,11 +87,6 @@ typedef struct iterlist {
     iter iterations[MAX_ITER];
     int nb;
 } iterlist;
-
-typedef struct dimlist {
-    expr* dim[MAX_DIM];
-    int nb;
-} dimlist;
 
 typedef struct exprlist {
     expr* exprs[MAX_DIM];
