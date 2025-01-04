@@ -7,6 +7,7 @@
 - [Itération](#itération)
 - [Multiple itérations](#multiple-itérations)
 - [Tableaux](#tableaux)
+- [Conditions](#conditions)
 
 ## Instructions
 * `add regA, regB, regC` effectue l'addition regA = regB + regC
@@ -14,7 +15,7 @@
 * `ble regA, regB, label` effectue un jump vers le label si regA <= regB
     - `ble $a0, $a1, loop` effectue un jump vers loop si $a0 <= $a1
 * `bgt regA, regB, label` effectue un jump vers le label si regA > regB
-    - `bgt $a0, $a1, loop` effectue un jump vers loop si regA > regB
+    - `bgt $a0, $a1, loop` effectue un jump vers loop si $a0 > $a1
 * `div regA, regB, regC` effectue la division regA = regB / regC
     - `div $a0, $a0, $t1` $a0 = $a0 / $t1
 * `jr reg` effectue un saut vers l'adresse contenu dans reg
@@ -154,3 +155,59 @@ Pour un tableau 2D tab\[m\]\[n\] ou l'on veut accéder à la case tab\[i\]\[j\] 
 Et pour un tableau 3D tab\[m\]\[n\]\[o\] ou l'on veut accéder à la case tab\[i\]\[j\]\[k\]:\
 `Adresse = adresse de base + ((i * n * o) + (j * o) + k) * taille d'un élément`\
 [La formule générale](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Address_calculation_in_general) est relativement simple.
+
+## Conditions
+Exemple de condition : `N == 5 ? A : B` avec A et B qui sont des blocs d'instructions.
+```mips
+func:
+    lw $a0, N                # On charge N dans $a0
+    li $a1, 5                # On charge 5 dans $a1
+    bne $a0, $a1, func_cond0 # On inverse la comparaison
+    ...                      # A
+    j func_end_cond0         # On saute la condition B
+func_cond0:                  # Label pour le "else"
+    ...                      # B 
+func_end_cond0:              # Label pour la fin de la condition
+    ...                      # Suite
+```
+
+Exemple de condition à deux étages : `N == 5 ? {N > 6 ? A : B} : {N == 6 ? C : D}` avec A, B, C et D qui sont des blocs d'instructions.
+```mips
+func:
+    lw $a0, N
+    li $a1, 5
+    bne $a0, $a1, func_cond0
+
+        # Si N == 5
+        lw $a0, N
+        li $a1, 6
+        ble $a0, $a1, func_cond1 
+            # Si N > 6
+            ...                      # A
+            j func_end_cond1
+        func_cond1:
+            # Sinon
+            ...                      # B
+            j func_end_cond1
+        func_end_cond1:
+            j func_end_cond0
+
+        # Sinon
+        func_cond0:
+            lw $a0, N
+            li $a1, 6
+            bne $a0, $a1, func_cond2
+            # Si N == 6
+            ...                      # C
+            j func_end_cond2
+        func_cond2:
+            # Sinon
+            ...                      # D
+            j func_end_cond2
+        func_end_cond2:
+            j func_end_cond0
+
+    func_end_cond0:
+    ...                      # Suite    
+
+```

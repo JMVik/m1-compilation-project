@@ -6,6 +6,7 @@
 #include "types.h"
 
 #define MAX_SYM 256
+#define MAX_COND 64
 
 typedef struct sym_var {
     union {
@@ -18,6 +19,9 @@ typedef struct sym_var {
 typedef struct sym_func {
     args args;
     iterlist iterlist;
+    int condition_counter;
+    int condition_stack[MAX_COND];
+    int condition_index;
 } sym_func;
 
 typedef struct sym_array {
@@ -50,7 +54,5 @@ void symtab_init(void);
 void symtab_free(void);
 sym* symtab_add_sym(const char* sym, var_type type);
 sym* symtab_get_sym(const char* sym);
-
-//bool sym_used_in_array_size_dim(const sym* symbol);
 
 #endif // SYMTAB_H

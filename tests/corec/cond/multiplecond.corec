@@ -1,0 +1,20 @@
+prog nomprog {
+    def Main {
+        Loc: N=5
+        Rec: {
+            N > 5 ? {
+                N == 7 ? { 
+                    printstr("N > 5 && N == 7 !") 
+                } : {
+                    printstr("N > 5 && N != 7 !")
+                }
+            } : {
+                N < 5 ? {
+                    printstr("N <= 5 && N < 5 !")
+                } : {
+                    printstr("N <= 5 && N >= 5 !")
+                }
+            }
+        }
+    }
+}

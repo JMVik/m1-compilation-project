@@ -102,9 +102,12 @@ char* args_type_to_string(args_type type);
 char* var_type_to_string(var_type type);
 char* op_type_to_string(op_type type);
 char* string_value_of_expr(const expr* expr);
+char* cmp_type_to_string(cmp_type cmp);
 
 float float_value_of_expr(const expr* expr);
 int int_value_of_expr(const expr* expr);
 void free_expr(expr* expr);
+
+cmp_type inverse_cmp_type(const cmp_type cmp);
 
 #endif // TYPES_H

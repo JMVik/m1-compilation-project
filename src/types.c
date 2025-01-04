@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "error_logger.h"
+
 /**
  * Add an expression to an argument list.
  *
@@ -172,6 +174,18 @@ char* string_value_of_expr(const expr* expr) {
     return buffer;
 }
 
+char* cmp_type_to_string(const cmp_type cmp) {
+    switch (cmp) {
+        case CMP_EQUAL: return "==";
+        case CMP_NOT_EQUAL: return "!=";
+        case CMP_LESS: return "<";
+        case CMP_LESS_EQUAL: return "<=";
+        case CMP_GREATER: return ">";
+        case CMP_GREATER_EQUAL: return ">=";
+        default: return "Unknown cmp_type";
+    }
+}
+
 /**
  * Free an expression, if the expression has sub expressions, they will be freed too.
  * 
@@ -186,4 +200,22 @@ void free_expr(expr* expr) {
         free_expr(expr->expr_info.sub_expr.expr2);
     }
     free(expr);
+}
+
+cmp_type inverse_cmp_type(const cmp_type cmp) {
+    switch (cmp) {
+    case CMP_EQUAL:
+        return CMP_NOT_EQUAL;
+    case CMP_NOT_EQUAL:
+        return CMP_EQUAL;
+    case CMP_LESS:
+        return CMP_GREATER_EQUAL;
+    case CMP_LESS_EQUAL:
+        return CMP_GREATER;
+    case CMP_GREATER:
+        return CMP_LESS_EQUAL;
+    case CMP_GREATER_EQUAL:
+        return CMP_LESS;
+    }
+    return CMP_EQUAL;
 }

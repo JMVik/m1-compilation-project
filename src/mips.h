@@ -87,6 +87,8 @@ void mips_print_value_from_reg_f(const char* reg);
 
 void mips_alloc_array(const char* symbol, const char* reg_with_size);
 
+void mips_add_comparison_i(const char* reg1, const char* reg2, cmp_type cmp, const char* label);
+
 char* var_type_to_mips_type(var_type type);
 
 #endif // MIPS_H

@@ -18,6 +18,7 @@
     iterlist tmp_iterlist = {0};
     dimlist tmp_dimlist = {0};
     exprlist tmp_exprlist = {0};
+    int depth_cond = 0;
 %}
 
 %union {
@@ -48,51 +49,51 @@
 %right UMINUS
 
 %%
-PROG : 
+PROG:
     KWPROG ID '{' LFONC KWDEF Main { begin_function_declaration("Main"); } 
     '{' LOC DOM                    { declare_function_iterations();      } 
     REC '}'                        { end_function_declaration();         } 
     '}'                            { end_program_declaration();          }
     ;
 
-LFONC : 
+LFONC:
       LFONC FONC 
     | /* ε */
     ;
 
-FONC : 
+FONC:
     KWDEF ID { begin_function_declaration($2); } 
     '{' ARGS { declare_function_arguments();   }
     LOC DOM  { declare_function_iterations();  } 
     REC '}'  { end_function_declaration();     }
     ;
 
-ARGS : 
+ARGS:
       '[' SECTIONARGS LARGS ']' 
     | '[' ']'
     ;
 
-SECTIONARGS : 
+SECTIONARGS:
       KWPIN ARGLIST    { function_define_arguments(&tmp_arglist, ARGS_IN);    }
     | KWPOUT ARGLIST   { function_define_arguments(&tmp_arglist, ARGS_OUT);   }
     | KWPINOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_INOUT); }
     ;
 
-LARGS : 
+LARGS:
       LARGS ';' SECTIONARGS 
     | /* ε */
     ;
 
-ARGLIST :
+ARGLIST:
       ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, $3); }
     | ELTARG             { add_to_arglist(&tmp_arglist, $1); }
     ;
 
-ELTARG : 
+ELTARG:
     ID { $$ = get_new_string_expr($1); }
     ;
 
-DOM: 
+DOM:
       KWDOM DOMLIST { function_define_iterlist(&tmp_iterlist); }
     | KWDOM 
     | /* ε */
@@ -103,22 +104,22 @@ DOMLIST:
     | D             { add_to_iterlist(&tmp_iterlist, $1); }
     ;
 
-D: 
+D:
     ID KWIN '[' E KWRANGE E ']' { $$ = get_new_iter($1, $4, $6); }
     ;
 
-LOC :
+LOC:
       KWLOC LDECL 
     | KWLOC 
     | /* ε */
     ;
 
-LDECL: 
+LDECL:
       LDECL ',' DECL 
     | DECL
     ;
 
-DECL: 
+DECL:
       ID       { declare_symbol($1, VT_INT, true);      }
     | ID '=' E { declare_symbol_with_value($1, $3);     }
     | ARRAY    { declare_array($1, &tmp_dimlist, true); }
@@ -133,16 +134,16 @@ DLIST:
     | E           { add_to_dimlist(&tmp_dimlist, $1); }
     ;
 
-REC : 
+REC:
     KWREC BLOCKINST
     ;
 
-BLOCKINST: 
+BLOCKINST:
       '{' LISTEI '}' 
     | I
     ;
 
-LISTEI: 
+LISTEI:
       LISTEI ';' I | I
     ;
 
@@ -158,7 +159,7 @@ I:
     | CALL
     ;
 
-CALL: 
+CALL:
       ID '(' LCALL ')'
     | ID '(' ')' { $$ = $1; handle_func_call($1); }
     ;
@@ -170,7 +171,7 @@ LCALL:
     | PRECINST 
     ;
 
-PRECINST: 
+PRECINST:
     '%' TINT
     ;
 
@@ -188,29 +189,31 @@ OP_ASSIGN:
     | TOP_ASSIGN { $$ = $1;        }
     ;
 
-E: 
+E:
       E '+' T            { $$ = compute_operation($1, OP_PLUS, $3);  }
     | E '-' T            { $$ = compute_operation($1, OP_MINUS, $3); }
     | '-' E %prec UMINUS { $$ = compute_unary_minus($2);             }
     | T                  { $$ = $1;                                  }
     ;
 
-T: 
+T:
       T '*' F { $$ = compute_operation($1, OP_MULT, $3); }
     | T '/' F { $$ = compute_operation($1, OP_DIV, $3);  }
     | T '%' F { $$ = compute_operation($1, OP_MOD, $3);  }
     | F       { $$ = $1;                                 }
     ;
 
-F: 
+F:
       '(' E ')' { $$ = $2;                     }
     |  ID       { $$ = get_symbol_expr($1);    }
     | TINT      { $$ = get_new_int_expr($1);   }
     | TFLOAT    { $$ = get_new_float_expr($1); }
     ;
 
-COND: 
-    E TCMP E '?' B ':' B
+COND:
+    E TCMP E { handle_start_condition($1, $2, $3); } 
+    '?' B    { handle_finish_condition_true();     }
+    ':' B    { handle_finish_condition_false();    }
     ;
 
 B: 

@@ -44,17 +44,22 @@ sym* symtab_add_sym(const char* sym, const var_type type) {
 #endif
     st->tab[st->nb_sym].sym = strdup(sym);
     st->tab[st->nb_sym].has_already_been_declared = false;
-    st->tab[st->nb_sym++].type = type;
+    st->tab[st->nb_sym].type = type;
     switch (type) {
     case VT_INT:
-        st->tab[st->nb_sym - 1].sym_info.sym_var.value.ival = 0;
-        st->tab[st->nb_sym - 1].sym_info.sym_var.declared_with_value = false;
+        st->tab[st->nb_sym].sym_info.sym_var.value.ival = 0;
+        st->tab[st->nb_sym].sym_info.sym_var.declared_with_value = false;
         break;
     case VT_FLOAT:
-        st->tab[st->nb_sym - 1].sym_info.sym_var.value.fval = 0.0f;
-        st->tab[st->nb_sym - 1].sym_info.sym_var.declared_with_value = false;
+        st->tab[st->nb_sym].sym_info.sym_var.value.fval = 0.0f;
+        st->tab[st->nb_sym].sym_info.sym_var.declared_with_value = false;
+        break;
+    case VT_FUNC:
+        st->tab[st->nb_sym].sym_info.sym_func.condition_counter = 0;
+        st->tab[st->nb_sym].sym_info.sym_func.condition_index = 0;
         break;
     }
+    st->nb_sym++;
     return &st->tab[st->nb_sym - 1];
 }
 
@@ -72,22 +77,3 @@ sym* symtab_get_sym(const char* sym) {
     }
     return NULL;
 }
-
-/**
- * Check if a symbol is used in the size of an array dimension, only if the size of the array is not known.
- *
- * @param symbol the symbol to check.
- * @return true if the symbol is used in the size of an array dimension, false otherwise.
- */
-//bool sym_used_in_array_size_dim(const sym* symbol) {
-//    for (int i = 0; i < st->nb_sym; i++) {
-//        if (st->tab[i].type == VT_ARRAY && !st->tab[i].sym_info.sym_array.known_size) {
-//            for (int j = 0; j < st->tab[i].sym_info.sym_array.nb_dim; j++) {
-//                if (expr_has_sym(st->tab[i].sym_info.sym_array.size_dim[j], symbol)) {
-//                    return true;
-//                }
-//            }
-//        }
-//    }
-//    return false;
-//}

@@ -546,6 +546,40 @@ void mips_alloc_array(const char* symbol, const char* reg_with_size) {
 }
 
 /**
+ * Generate the mips code to add a comparison instruction for INTEGER.
+ *
+ * @param reg1 The first register to compare.
+ * @param reg2 The second register to compare.
+ * @param cmp The comparison type.
+ * @param label The label to jump to if the comparison is true.
+ */
+void mips_add_comparison_i(const char* reg1, const char* reg2, const cmp_type cmp, const char* label)
+{
+    char instr[INSTR_SIZE] = {0};
+    switch (cmp) {
+    case CMP_EQUAL:
+        snprintf(instr, sizeof(instr), "beq %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_NOT_EQUAL:
+        snprintf(instr, sizeof(instr), "bne %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_LESS:
+        snprintf(instr, sizeof(instr), "blt %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_LESS_EQUAL:
+        snprintf(instr, sizeof(instr), "ble %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_GREATER:
+        snprintf(instr, sizeof(instr), "bgt %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_GREATER_EQUAL:
+        snprintf(instr, sizeof(instr), "bge %s, %s, %s", reg1, reg2, label);
+        break;
+    }
+    add_instruction(instr);
+}
+
+/**
  * Give the MIPS string representation of a var_type.
  * 
  * @param type The var_type to convert.

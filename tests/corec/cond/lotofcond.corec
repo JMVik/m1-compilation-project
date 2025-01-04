@@ -1,0 +1,44 @@
+prog nomprog {
+    def Main {
+        Loc: N=8
+        Rec: {
+            N > 6 ? {
+                N > 7 ? {
+                    N > 8 ? {
+                        N > 9 ? {
+                            N > 10 ? {
+                                printstr("N > 10 !")
+                            } : {
+                                printstr("N <= 10 !")
+                            }
+                        } : {
+                            printstr("N <= 9 !")
+                        }
+                    } : {
+                        printstr("N <= 8 !")
+                    }
+                } : {
+                    printstr("N <= 7 !")
+                }
+            } : {
+                N < 5 ? {
+                    N < 4 ? {
+                        N < 3 ? {
+                            N < 2 ? {
+                                printstr("N < 2 !")
+                            } : {
+                                printstr("N >= 2 !")
+                            }
+                        } : {
+                            printstr("N >= 3 !")
+                        }
+                    } : {
+                        printstr("N >= 4 !")
+                    }
+                } : {
+                    printstr("N >= 5 !")
+                }
+            }
+        }
+    }
+}

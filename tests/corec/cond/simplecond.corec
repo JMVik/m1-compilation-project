@@ -1,0 +1,8 @@
+prog nomprog {
+    def Main {
+        Loc: N=5
+        Rec: {
+            N == 5 ? printstr("N == 5 !") : printstr("N != 5 !")
+        }
+    }
+}
