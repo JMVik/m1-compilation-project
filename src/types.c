@@ -21,6 +21,27 @@ quad_kind op_type_to_quad_kind(const op_type type)
     }
 }
 
+op_type quad_kind_to_op_type(const quad_kind kind)
+{
+    switch (kind)
+    {
+    case QK_PLUS:
+        return OP_PLUS;
+    case QK_MINUS:
+        return OP_MINUS;
+    case QK_UMINUS:
+        return OP_UMINUS;
+    case QK_MULT:
+        return OP_MULT;
+    case QK_DIV:
+        return OP_DIV;
+    case QK_MOD:
+        return OP_MOD;
+    default:
+        return OP_EQUAL;
+    }
+}
+
 char *var_type_to_string(const var_type type)
 {
     switch (type)
@@ -39,8 +60,10 @@ char *var_type_to_string(const var_type type)
         return "const_float";
     case VT_STRING:
         return "string";
-    case VT_TEMP:
-        return "temp";
+    case VT_TEMP_INT:
+        return "temp_int";
+    case VT_TEMP_FLOAT:
+        return "temp_float";
     default:
         return "Unknown var_type";
     }

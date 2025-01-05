@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../symtab.h"
+#include "../error_logger.h"
 
 #define BUFFER_STR_SIZE 32
 #define STR_FORMAT "__str%d"
@@ -29,8 +30,8 @@ void printid(const char *id)
     symbol *sym = symtab_get_symbol(id);
     if (sym == NULL)
     {
-        fprintf(stderr, "Error: undeclared identifier %s\n", id);
-        exit(1);
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
     }
     gencode(current_code, QK_CALLPRINT, sym, NULL, NULL);
 }

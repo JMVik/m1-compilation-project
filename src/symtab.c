@@ -94,6 +94,22 @@ symbol *symtab_get_symbol_str_by_value(const char *value)
     return NULL;
 }
 
+symbol* symtab_get_symbol_const_int_by_value(const int value)
+{
+    for (int i = 0; i < st->size; i++)
+        if (st->symbols[i].type == VT_CONSTANT_INT && st->symbols[i].info.var.value.ival == value)
+            return &st->symbols[i];
+    return NULL;
+}
+
+symbol* symtab_get_symbol_const_float_by_value(const float value)
+{
+    for (int i = 0; i < st->size; i++)
+        if (st->symbols[i].type == VT_FLOAT && st->symbols[i].info.var.value.fval == value)
+            return &st->symbols[i];
+    return NULL;
+}
+
 symbol *symtab_get_func_symbols(int *size)
 {
     int count = 0;
@@ -116,11 +132,11 @@ symbol *symtab_get_func_symbols(int *size)
     return symbols;
 }
 
-symbol *symtab_get_temp(void)
+symbol *symtab_get_temp(const var_type type)
 {
     char buffer_name[BUFFER_STR_SIZE] = {0};
     snprintf(buffer_name, sizeof(buffer_name), TEMP_FORMAT, temp_counter++);
-    return symtab_add_symbol(buffer_name, VT_TEMP);
+    return symtab_add_symbol(buffer_name, type);
 }
 
 void symtab_print(void)
@@ -128,7 +144,27 @@ void symtab_print(void)
     printf("Symbol table:\n");
     for (int i = 0; i < st->size; i++)
     {
-        printf("  [%d] %s: %s\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
+        switch (st->symbols[i].type)
+        {
+        case VT_INT:
+            printf("  [%3d] %12s: %12s = %d\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.var.value.ival);
+            break;
+        case VT_FLOAT:
+            printf("  [%3d] %12s: %12s = %f\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.var.value.fval);
+            break;
+        case VT_STRING:
+            printf("  [%3d] %12s: %12s = %s\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.var.value.sval);
+            break;
+        case VT_CONSTANT_FLOAT:
+            printf("  [%3d] %12s: %12s = %f\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.var.value.fval);
+            break;
+        case VT_CONSTANT_INT:
+            printf("  [%3d] %12s: %12s = %d\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.var.value.ival);
+            break;
+        default:
+            printf("  [%3d] %12s: %12s\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
+            break;
+        }
     }
 }
 
@@ -166,6 +202,14 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->quads[c->nextquad].s2 = s2;
     c->quads[c->nextquad].s3 = s3;
     c->nextquad++;
+}
+
+quad* code_get_quad_arg1(const code* c, const symbol* s)
+{
+    for (int i = 0; i < c->nextquad; i++)
+        if (c->quads[i].s1 == s)
+            return &c->quads[i];
+    return NULL;
 }
 
 void code_print(const code *c)

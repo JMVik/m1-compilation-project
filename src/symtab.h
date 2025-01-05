@@ -64,14 +64,18 @@ void symtab_free(void);
 symbol *symtab_add_symbol(const char *name, var_type type);
 symbol *symtab_get_symbol(const char *name);
 symbol *symtab_get_symbol_str_by_value(const char *value);
+symbol* symtab_get_symbol_const_int_by_value(int value);
+symbol* symtab_get_symbol_const_float_by_value(float value);
 symbol *symtab_get_func_symbols(int *size);
-symbol *symtab_get_temp(void);
+symbol *symtab_get_temp(var_type type);
 
 void symtab_print(void);
 
 code *code_new(void);
 void code_free(code *c);
 void gencode(code *c, quad_kind kind, symbol *s1, symbol *s2, symbol *s3);
+quad* code_get_quad_arg1(const code* c, const symbol* s);
+
 void code_print(const code *c);
 
 #endif // SYMTAB_H

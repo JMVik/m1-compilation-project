@@ -110,8 +110,8 @@ LDECL:
     ;
 
 DECL:
-      ID        { declare_variable($1); }
-    | ID '=' E 
+      ID        { declare_variable($1);            }
+    | ID '=' E  { declare_variable_assign($1, $3); }
     ;
 
 REC:

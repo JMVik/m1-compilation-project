@@ -10,7 +10,8 @@ typedef enum var_type
     VT_CONSTANT_INT,
     VT_CONSTANT_FLOAT,
     VT_STRING,
-    VT_TEMP
+    VT_TEMP_INT,
+    VT_TEMP_FLOAT
 } var_type;
 
 typedef enum cmp_type
@@ -49,6 +50,7 @@ typedef enum quad_kind
 } quad_kind;
 
 quad_kind op_type_to_quad_kind(op_type type);
+op_type quad_kind_to_op_type(quad_kind kind);
 
 char *var_type_to_string(var_type type);
 char *quad_kind_to_string(quad_kind kind);
