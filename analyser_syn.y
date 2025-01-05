@@ -5,6 +5,8 @@
     #include "src/symtab.h"
     #include "src/actions.h"
     #include "src/intermediate.h"
+    #include "src/lexer.h"
+    #include "src/error_logger.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
@@ -12,22 +14,26 @@
     extern int yyerror();
 %}
 
-%union {
+%union 
+{
     char* sval;
     int ival;
     float fval;
     cmp_type cmp;
     op_type op;
+    struct symbol* sym_ptr;
 }
 
 %token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWREAD KWPIN KWPOUT KWPINOUT KWIN KWRANGE
 %token Main 
-%token TOP_ASSIGN
 %token TCMP
 %token <sval> ID STRING
 %token <ival> TINT
 %token <fval> TFLOAT
+%token <op> TOP_ASSIGN
+%type <op> OP_ASSIGN
 %type <sval> CALL ARRAYREF
+%type <sym_ptr> E F T
 
 %right '='
 %left '+' '-'
@@ -104,8 +110,8 @@ LDECL:
     ;
 
 DECL:
-      ID        { handle_decl($1); }
-    | ID '=' E
+      ID        { declare_variable($1); }
+    | ID '=' E 
     ;
 
 REC:
@@ -123,10 +129,10 @@ LISTEI:
 
 I:
       COND
-    | ID OP_ASSIGN E
+    | ID OP_ASSIGN E            { handle_assign($1, $2, $3); }
     | ARRAYREF OP_ASSIGN E
-    | KWPRINTSTR '(' STRING ')' { printstr($3); }
-    | KWPRINT '(' ID ')'        { printid($3); }
+    | KWPRINTSTR '(' STRING ')' { printstr($3);              }
+    | KWPRINT '(' ID ')'        { printid($3);               }
     | KWPRINT '(' CALL ')'
     | KWPRINT '(' ARRAYREF ')'
     | KWREAD '(' ID ')'
@@ -159,29 +165,29 @@ ELIST:
     ;
 
 OP_ASSIGN:
-      '='
+      '='        { $$ = OP_EQUAL; }
     | TOP_ASSIGN
     ;
 
 E:
-      E '+' T
-    | E '-' T
-    | '-' E %prec UMINUS
-    | T
+      E '+' T             { $$ = expr_op_new($1, OP_PLUS, $3);     }
+    | E '-' T             { $$ = expr_op_new($1, OP_MINUS, $3);    }
+    | '-' E %prec UMINUS  { $$ = expr_op_new($2, OP_UMINUS, NULL); }
+    | T                   { $$ = $1;                               }
     ;
 
 T:
-      T '*' F
-    | T '/' F
-    | T '%' F
-    | F
+      T '*' F { $$ = expr_op_new($1, OP_MULT, $3); }
+    | T '/' F { $$ = expr_op_new($1, OP_DIV, $3);  }
+    | T '%' F { $$ = expr_op_new($1, OP_MOD, $3);  }
+    | F       { $$ = $1; }
     ;
 
 F:
-      '(' E ')'
-    |  ID
-    | TINT
-    | TFLOAT
+      '(' E ')' { $$ = $2;                 }
+    |  ID       { $$ = expr_var_new($1);   }
+    | TINT      { $$ = expr_int_new($1);   }
+    | TFLOAT    { $$ = expr_float_new($1); }
     ;
 
 COND:
@@ -196,12 +202,14 @@ B:
     ;
 %%
 
-int main(int argc, char** argv) {
-    #if YYDEBUG
-        yydebug = 0;
-    #endif
+int main(int argc, char **argv) 
+{
+#if YYDEBUG
+    yydebug = 0;
+#endif
 
-    if (argc > 2) {
+    if (argc > 2) 
+    {
         fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
         exit(EXIT_FAILURE);
     }
@@ -209,45 +217,45 @@ int main(int argc, char** argv) {
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
     symtab_init();
+    error_logger_init(argv[1]);
 
     yyparse();
 
-    generate_mips("output.s");
+    if (logger->nb_errors != 0)
+        print_logged_errors();
+    else
+        generate_mips("output.s");
 
     code_print(current_code);
     symtab_print();
     symtab_free();
+    error_logger_free();
     
-    if (argc > 1) {
+    if (argc > 1) 
         fclose(yyin);
-    }
 }
 
-int yyerror(char* s) {
+int yyerror(char* s) 
+{
     extern char* yytext;
     char buffer[256];
     
-    if (strcmp(s, "syntax error") == 0) {
-        if (yytext[0] == '\0') {
-            snprintf(buffer, sizeof(buffer), 
-                "Erreur de syntaxe : fin de fichier inattendue");
-        } else if (yytext[0] == '"') {
-            snprintf(buffer, sizeof(buffer), 
-                "Erreur de syntaxe : chaîne de caractères non terminée");
-        } else if (strchr("{}[](),;=+-*/%", yytext[0])) {
-            snprintf(buffer, sizeof(buffer), 
-                "Erreur de syntaxe : symbole inattendu '%s'", yytext);
-        } else {
-            snprintf(buffer, sizeof(buffer), 
-                "Erreur de syntaxe près de '%s'", yytext);
-        }
-    } else if (strstr(s, "syntax error, expecting") == s) {
-        snprintf(buffer, sizeof(buffer),
-            "Erreur de syntaxe : '%s' attendu mais trouvé '%s'", s + 23, yytext);
-    } else {
+    if (strcmp(s, "syntax error") == 0) 
+    {
+        if (yytext[0] == '\0') 
+            snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : fin de fichier inattendue");
+        else if (yytext[0] == '"') 
+            snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : chaîne de caractères non terminée");
+        else if (strchr("{}[](),;=+-*/%", yytext[0]))
+            snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : symbole inattendu '%s'", yytext);
+        else 
+            snprintf(buffer, sizeof(buffer), "Erreur de syntaxe près de '%s'", yytext);
+    } 
+    else if (strstr(s, "syntax error, expecting") == s) 
+        snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : '%s' attendu mais trouvé '%s'", s + 23, yytext);
+    else
         snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : %s", s);
-    }
     
-    fprintf(stderr, "%s\n", buffer);
+    error_logger_add("%s", buffer);
     return 0;
 }

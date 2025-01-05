@@ -7,8 +7,10 @@ typedef enum var_type
     VT_FLOAT,
     VT_FUNCTION,
     VT_ARRAY,
-    VT_CONSTANT,
-    VT_STRING
+    VT_CONSTANT_INT,
+    VT_CONSTANT_FLOAT,
+    VT_STRING,
+    VT_TEMP
 } var_type;
 
 typedef enum cmp_type
@@ -28,9 +30,27 @@ typedef enum op_type
     OP_DIV,
     OP_MULT,
     OP_MOD,
-    OP_EQUAL
+    OP_EQUAL,
+    OP_UMINUS
 } op_type;
 
+typedef enum quad_kind
+{
+    QK_PLUS,
+    QK_MINUS,
+    QK_UMINUS,
+    QK_MULT,
+    QK_DIV,
+    QK_MOD,
+    QK_COPY,
+    QK_CALL,
+    QK_CALLPRINT,
+    QK_CALLPRINTSTR,
+} quad_kind;
+
+quad_kind op_type_to_quad_kind(op_type type);
+
 char *var_type_to_string(var_type type);
+char *quad_kind_to_string(quad_kind kind);
 
 #endif // TYPES_H

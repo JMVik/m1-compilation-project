@@ -118,6 +118,7 @@ void mips_free(void)
         for (int j = 0; j < output->functions.functions[i].size; j++)
             free(output->functions.functions[i].instr[j]);
         free(output->functions.functions[i].instr);
+        free(output->functions.functions[i].name);
     }
     free(output->functions.functions);
 
@@ -150,8 +151,34 @@ void mips_add_data(const char *symbol, const char *type, const char *value)
     output->data.size++;
 }
 
+void mips_assign_reg_i(const char *reg, const int value)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "li %s, %d", reg, value);
+    add_instruction(instr);
+}
+
+void mips_load_from_var_i(const char *reg, const char *symbol)
+{
+    char buffer[INSTR_SIZE] = {0};
+    snprintf(buffer, sizeof(buffer), "lw %s, %s", reg, symbol);
+    add_instruction(buffer);
+}
+
+void mips_save_reg_to_var_i(const char *reg, const char *symbol)
+{
+    char buffer[INSTR_SIZE] = {0};
+    snprintf(buffer, sizeof(buffer), "sw %s, %s", reg, symbol);
+    add_instruction(buffer);
+}
+
 void mips_add_function(const char *name)
 {
+    if (strcmp(name, "Main") == 0)
+    {
+        return;
+    }
+
     mips_func *func = &output->functions.functions[output->functions.size];
     func->name = strdup(name);
     func->size = 0;
@@ -201,6 +228,26 @@ void mips_print_newline(void)
     add_instruction("li $v0, 4");
     add_instruction("la $a0, " NEW_LINE_SYMBOL);
     add_syscall();
+}
+
+void mips_print_id(const symbol *sym)
+{
+    char instr[INSTR_SIZE] = {0};
+    if (sym->type == VT_INT)
+    {
+        snprintf(instr, sizeof(instr), "lw $a0, %s", sym->name);
+        add_instruction(instr);
+        add_instruction("li $v0, 1");
+        add_syscall();
+    }
+    else if (sym->type == VT_FLOAT)
+    {
+        snprintf(instr, sizeof(instr), "l.s $f12, %s", sym->name);
+        add_instruction(instr);
+        add_instruction("li $v0, 2");
+        add_syscall();
+    }
+    mips_print_newline();
 }
 
 void add_instruction(const char *instr)

@@ -1,6 +1,8 @@
 #ifndef MIPS_H
 #define MIPS_H
 
+#include "symtab.h"
+
 typedef struct mips_func
 {
     int size;
@@ -57,10 +59,15 @@ void mips_write_to_file(const char *filename);
 
 void mips_add_data(const char *symbol, const char *type, const char *value);
 
+void mips_assign_reg_i(const char* reg, int value);
+void mips_load_from_var_i(const char *reg, const char *symbol);
+void mips_save_reg_to_var_i(const char *reg, const char *symbol);
+
 void mips_add_function(const char *name);
 void mips_set_current_function(const char *name);
 
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);
+void mips_print_id(const symbol *sym);
 
 #endif // MIPS_H

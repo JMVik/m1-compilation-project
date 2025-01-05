@@ -9,7 +9,7 @@
 #define BUFFER_STR_SIZE 32
 #define STR_FORMAT "__str%d"
 
-int strcounter = 1;
+int str_counter = 1;
 
 void printstr(const char *str)
 {
@@ -17,7 +17,7 @@ void printstr(const char *str)
     if (sym == NULL)
     {
         char buffer_name[BUFFER_STR_SIZE] = {0};
-        snprintf(buffer_name, sizeof(buffer_name), STR_FORMAT, strcounter++);
+        snprintf(buffer_name, sizeof(buffer_name), STR_FORMAT, str_counter++);
         sym = symtab_add_symbol(buffer_name, VT_STRING);
         sym->info.var.value.sval = strdup(str);
     }

@@ -5,20 +5,6 @@
 
 typedef struct symbol symbol;
 
-typedef enum quad_kind
-{
-    QK_PLUS,
-    QK_MINUS,
-    QK_UMINUS,
-    QK_MULT,
-    QK_DIV,
-    QK_MOD,
-    QK_COPY,
-    QK_CALL,
-    QK_CALLPRINT,
-    QK_CALLPRINTSTR,
-} quad_kind;
-
 typedef struct quad
 {
     quad_kind kind;
@@ -79,6 +65,7 @@ symbol *symtab_add_symbol(const char *name, var_type type);
 symbol *symtab_get_symbol(const char *name);
 symbol *symtab_get_symbol_str_by_value(const char *value);
 symbol *symtab_get_func_symbols(int *size);
+symbol *symtab_get_temp(void);
 
 void symtab_print(void);
 

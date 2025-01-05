@@ -8,8 +8,13 @@ symtab *st = NULL;
 symbol *current_function = NULL;
 code *current_code = NULL;
 
+#define BUFFER_STR_SIZE 32
+#define TEMP_FORMAT "__tmp%d"
+
 #define SYMTAB_INIT_CAPACITY 1024
 #define CODE_INIT_CAPACITY 1024
+
+int temp_counter = 1;
 
 void symtab_init(void)
 {
@@ -48,6 +53,7 @@ void symtab_free(void)
             break;
         }
     }
+    free(st->symbols);
     free(st);
 }
 
@@ -60,6 +66,12 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
     case VT_FUNCTION:
         st->symbols[st->size].info.func.code = code_new();
         current_code = st->symbols[st->size].info.func.code;
+        break;
+    case VT_INT:
+        st->symbols[st->size].info.var.value.ival = 0;
+        break;
+    case VT_FLOAT:
+        st->symbols[st->size].info.var.value.fval = 0.0f;
         break;
     }
     st->size++;
@@ -102,6 +114,13 @@ symbol *symtab_get_func_symbols(int *size)
     *size = count;
 
     return symbols;
+}
+
+symbol *symtab_get_temp(void)
+{
+    char buffer_name[BUFFER_STR_SIZE] = {0};
+    snprintf(buffer_name, sizeof(buffer_name), TEMP_FORMAT, temp_counter++);
+    return symtab_add_symbol(buffer_name, VT_TEMP);
 }
 
 void symtab_print(void)
@@ -154,7 +173,7 @@ void code_print(const code *c)
     printf("Code:\n");
     for (int i = 0; i < c->nextquad; i++)
     {
-        printf("  [%d] (%d, %s, %s, %s)\n", i, c->quads[i].kind,
+        printf("  [%d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
                c->quads[i].s1 == NULL ? "_" : c->quads[i].s1->name,
                c->quads[i].s2 == NULL ? "_" : c->quads[i].s2->name,
                c->quads[i].s3 == NULL ? "_" : c->quads[i].s3->name);
