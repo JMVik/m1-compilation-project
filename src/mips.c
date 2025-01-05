@@ -158,7 +158,7 @@ void mips_assign_reg_i(const char *reg, const int value)
     add_instruction(instr);
 }
 
-void mips_assign_reg_f(const char* reg, const float value)
+void mips_assign_reg_f(const char *reg, const float value)
 {
     char instr[INSTR_SIZE] = {0};
 
@@ -179,7 +179,7 @@ void mips_load_from_var_i(const char *reg, const char *symbol)
     add_instruction(buffer);
 }
 
-void mips_load_from_var_f(const char* reg, const char* symbol)
+void mips_load_from_var_f(const char *reg, const char *symbol)
 {
     char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "l.s %s, %s", reg, symbol);
@@ -193,30 +193,32 @@ void mips_save_reg_to_var_i(const char *reg, const char *symbol)
     add_instruction(buffer);
 }
 
-void mips_save_reg_to_var_f(const char* reg, const char* symbol)
+void mips_save_reg_to_var_f(const char *reg, const char *symbol)
 {
     char buffer[INSTR_SIZE] = {0};
     snprintf(buffer, sizeof(buffer), "s.s %s, %s", reg, symbol);
     add_instruction(buffer);
 }
 
-void mips_move_i(const char* reg_dest, const char* reg_src)
+void mips_move_i(const char *reg_dest, const char *reg_src)
 {
-    if (strcmp(reg_dest, reg_src) == 0) return;
+    if (strcmp(reg_dest, reg_src) == 0)
+        return;
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "move %s %s", reg_dest, reg_src);
     add_instruction(instr);
 }
 
-void mips_move_f(const char* reg_dest, const char* reg_src)
+void mips_move_f(const char *reg_dest, const char *reg_src)
 {
-    if (strcmp(reg_dest, reg_src) == 0) return;
+    if (strcmp(reg_dest, reg_src) == 0)
+        return;
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "mov.s %s %s", reg_dest, reg_src);
     add_instruction(instr);
 }
 
-void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* reg2, const op_type op)
+void mips_add_operation_i(const char *reg_dest, const char *reg1, const char *reg2, const op_type op)
 {
     char instr[INSTR_SIZE] = {0};
     switch (op)
@@ -233,16 +235,56 @@ void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* re
     case OP_PLUS:
         snprintf(instr, sizeof(instr), "add %s, %s, %s", reg_dest, reg1, reg2);
         break;
+    case OP_MOD:
+        snprintf(instr, sizeof(instr), "rem %s, %s, %s", reg_dest, reg1, reg2);
+        break;
     }
+    add_instruction(instr);
+}
+
+void mips_add_operation_f(const char *reg_dest, const char *reg1, const char *reg2, const op_type op)
+{
+    char instr[INSTR_SIZE] = {0};
+    switch (op)
+    {
+    case OP_MULT:
+        snprintf(instr, sizeof(instr), "mul.s %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_DIV:
+        snprintf(instr, sizeof(instr), "div.s %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_MINUS:
+        snprintf(instr, sizeof(instr), "sub.s %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    case OP_PLUS:
+        snprintf(instr, sizeof(instr), "add.s %s, %s, %s", reg_dest, reg1, reg2);
+        break;
+    }
+    add_instruction(instr);
+}
+
+void mips_convert_int_to_float(const char *reg_int, const char *reg_float)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "mtc1 %s, %s", reg_int, reg_float);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "cvt.s.w %s, %s", reg_float, reg_float);
+    add_instruction(instr);
+}
+
+void mips_convert_float_to_int(const char *reg_float, const char *reg_int)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "trunc.w.s %s, %s", reg_float, reg_float);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "mfc1 %s, %s", reg_int, reg_float);
     add_instruction(instr);
 }
 
 void mips_add_function(const char *name)
 {
     if (strcmp(name, "Main") == 0)
-    {
         return;
-    }
 
     mips_func *func = &output->functions.functions[output->functions.size];
     func->name = strdup(name);

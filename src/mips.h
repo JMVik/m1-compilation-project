@@ -59,15 +59,18 @@ void mips_write_to_file(const char *filename);
 
 void mips_add_data(const char *symbol, const char *type, const char *value);
 
-void mips_assign_reg_i(const char* reg, int value);
-void mips_assign_reg_f(const char* reg, float value);
-void mips_load_from_var_i(const char* reg, const char* symbol);
+void mips_assign_reg_i(const char *reg, int value);
+void mips_assign_reg_f(const char *reg, float value);
+void mips_load_from_var_i(const char *reg, const char *symbol);
 void mips_load_from_var_f(const char *reg, const char *symbol);
-void mips_save_reg_to_var_i(const char* reg, const char* symbol);
+void mips_save_reg_to_var_i(const char *reg, const char *symbol);
 void mips_save_reg_to_var_f(const char *reg, const char *symbol);
-void mips_move_i(const char* reg_dest, const char* reg_src);
-void mips_move_f(const char* reg_dest, const char* reg_src);
-void mips_add_operation_i(const char* reg_dest, const char* reg1, const char* reg2, op_type op);
+void mips_move_i(const char *reg_dest, const char *reg_src);
+void mips_move_f(const char *reg_dest, const char *reg_src);
+void mips_add_operation_i(const char *reg_dest, const char *reg1, const char *reg2, op_type op);
+void mips_add_operation_f(const char *reg_dest, const char *reg1, const char *reg2, op_type op);
+void mips_convert_int_to_float(const char *reg_int, const char *reg_float);
+void mips_convert_float_to_int(const char *reg_float, const char *reg_int);
 
 void mips_add_function(const char *name);
 void mips_set_current_function(const char *name);

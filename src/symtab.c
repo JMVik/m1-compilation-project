@@ -94,7 +94,7 @@ symbol *symtab_get_symbol_str_by_value(const char *value)
     return NULL;
 }
 
-symbol* symtab_get_symbol_const_int_by_value(const int value)
+symbol *symtab_get_symbol_const_int_by_value(const int value)
 {
     for (int i = 0; i < st->size; i++)
         if (st->symbols[i].type == VT_CONSTANT_INT && st->symbols[i].info.var.value.ival == value)
@@ -102,7 +102,7 @@ symbol* symtab_get_symbol_const_int_by_value(const int value)
     return NULL;
 }
 
-symbol* symtab_get_symbol_const_float_by_value(const float value)
+symbol *symtab_get_symbol_const_float_by_value(const float value)
 {
     for (int i = 0; i < st->size; i++)
         if (st->symbols[i].type == VT_FLOAT && st->symbols[i].info.var.value.fval == value)
@@ -204,7 +204,7 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->nextquad++;
 }
 
-quad* code_get_quad_arg1(const code* c, const symbol* s)
+quad *code_get_quad_arg1(const code *c, const symbol *s)
 {
     for (int i = 0; i < c->nextquad; i++)
         if (c->quads[i].s1 == s)
@@ -214,7 +214,6 @@ quad* code_get_quad_arg1(const code* c, const symbol* s)
 
 void code_print(const code *c)
 {
-    printf("Code:\n");
     for (int i = 0; i < c->nextquad; i++)
     {
         printf("  [%d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),

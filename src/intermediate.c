@@ -7,13 +7,19 @@
 #include "symtab.h"
 #include "temp.h"
 
-code* code_generating = NULL;
+code *code_generating = NULL;
 
 static void add_data(void);
 static void generate_functions(void);
 static void generate_code(void);
-static void generate_copy(const quad* q);
-static void generate_operation(const quad* q);
+static void generate_copy(const quad *q);
+static void generate_copy_i(const quad *q);
+static void generate_copy_f(const quad *q);
+static void generate_operation(const quad *q);
+static void generate_operation_i(const quad *q);
+static void generate_operation_symbol_i(const char *reg, const symbol *sym);
+static void generate_operation_f(const quad *q);
+static void generate_operation_symbol_f(const char *reg, const symbol *sym);
 
 void generate_mips(const char *filename)
 {
@@ -91,81 +97,136 @@ static void generate_code(void)
 
 static void generate_copy(const quad *q)
 {
-    switch (q->s1->type)
+    if (q->s1->type == VT_INT)
+        generate_copy_i(q);
+    else if (q->s1->type == VT_FLOAT)
+        generate_copy_f(q);
+}
+
+static void generate_copy_i(const quad *q)
+{
+    static const char *reg = "$t0";
+
+    switch (q->s2->type)
     {
-    case VT_INT: // s1 is an integer variable
-        if (q->s2->type == VT_CONSTANT_INT)   // s2 is a constant integer variable
-        {
-            mips_assign_reg_i("$t0", q->s2->info.var.value.ival);
-            mips_save_reg_to_var_i("$t0", q->s1->name);
-        }
-        else if (q->s2->type == VT_INT)       // s2 is an integer variable
-        {
-            mips_load_from_var_i("$t0", q->s2->name);
-            mips_save_reg_to_var_i("$t0", q->s1->name);
-        }
-        else if (q->s2->type == VT_TEMP_INT)  // s2 is a temporary integer variable
-        {
-            mips_move_i("$t0", temp_reg_get(q->s2->name));
-            mips_save_reg_to_var_i("$t0", q->s1->name);
-        }
+    case VT_CONSTANT_INT:
+        mips_assign_reg_i(reg, q->s2->info.var.value.ival);
         break;
-    case VT_FLOAT: // s1 is a float variable
-        if (q->s2->type == VT_CONSTANT_FLOAT) // s2 is a constant float variable
-        {
-            mips_assign_reg_f("$f0", q->s2->info.var.value.fval);
-            mips_save_reg_to_var_f("$f0", q->s1->name);
-        }
-        else if (q->s2->type == VT_FLOAT)     // s2 is a float variable
-        {
-            mips_load_from_var_f("$f0", q->s2->name);
-            mips_save_reg_to_var_f("$f0", q->s1->name);
-        }
+    case VT_INT:
+        mips_load_from_var_i(reg, q->s2->name);
+        break;
+    case VT_TEMP_INT:
+        mips_move_i(reg, temp_reg_get(q->s2->name));
+        break;
+    case VT_CONSTANT_FLOAT:
+        mips_assign_reg_i(reg, (int)q->s2->info.var.value.fval);
+        break;
+    case VT_TEMP_FLOAT:
+        mips_convert_float_to_int(temp_reg_get(q->s2->name), reg);
+        break;
+    }
+    mips_save_reg_to_var_i(reg, q->s1->name);
+}
+
+static void generate_copy_f(const quad *q)
+{
+    static const char *reg = "$f0";
+
+    switch (q->s2->type)
+    {
+    case VT_CONSTANT_FLOAT:
+        mips_assign_reg_f(reg, q->s2->info.var.value.fval);
+        break;
+    case VT_FLOAT:
+        mips_load_from_var_f(reg, q->s2->name);
+        break;
+    case VT_TEMP_FLOAT:
+        mips_move_f(reg, temp_reg_get(q->s2->name));
+        break;
+    case VT_CONSTANT_INT:
+        mips_assign_reg_f(reg, (float)q->s2->info.var.value.ival);
+        break;
+    case VT_TEMP_INT:
+        mips_convert_int_to_float(temp_reg_get(q->s2->name), reg);
+        break;
+    }
+    mips_save_reg_to_var_f(reg, q->s1->name);
+}
+
+static void generate_operation(const quad *q)
+{
+    if (q->s1->type == VT_TEMP_INT)
+        generate_operation_i(q);
+    else if (q->s1->type == VT_TEMP_FLOAT)
+        generate_operation_f(q);
+}
+
+static void generate_operation_i(const quad *q)
+{
+    static const char *reg_left = "$t8";
+    static const char *reg_right = "$t9";
+    static int next_tmp_int_reg = 0;
+    char reg_dst[16] = {0};
+    snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
+
+    generate_operation_symbol_i(reg_left, q->s2);
+    generate_operation_symbol_i(reg_right, q->s3);
+    mips_add_operation_i(reg_dst, reg_left, reg_right, quad_kind_to_op_type(q->kind));
+    temp_reg_add(reg_dst, q->s1->name);
+
+    next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
+}
+
+static void generate_operation_symbol_i(const char *reg, const symbol *sym)
+{
+    switch (sym->type)
+    {
+    case VT_INT:
+        mips_load_from_var_i(reg, sym->name);
+        break;
+    case VT_CONSTANT_INT:
+        mips_assign_reg_i(reg, sym->info.var.value.ival);
+        break;
+    case VT_TEMP_INT:
+        mips_move_i(reg, temp_reg_get(sym->name));
+        break;
+    case VT_CONSTANT_FLOAT:
+        mips_assign_reg_i(reg, (int)sym->info.var.value.fval);
         break;
     }
 }
 
-/**
- * (OP, s1, s2, s3)
- *
- * @param q 
- */
-static void generate_operation(const quad* q)
+static void generate_operation_f(const quad *q)
 {
-    static int next_tmp_reg = 0;
-    char buffer_reg[16] = {0};
-    snprintf(buffer_reg, sizeof(buffer_reg), "$t%d", next_tmp_reg);
+    static const char *reg_left = "$f8";
+    static const char *reg_right = "$f9";
+    static int next_tmp_float_reg = 0;
+    char reg_dst[16] = {0};
+    snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
 
-    if (q->s1->type == VT_TEMP_INT)
+    generate_operation_symbol_f(reg_left, q->s2);
+    generate_operation_symbol_f(reg_right, q->s3);
+    mips_add_operation_f(reg_dst, reg_left, reg_right, quad_kind_to_op_type(q->kind));
+    temp_reg_add(reg_dst, q->s1->name);
+
+    next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+}
+
+static void generate_operation_symbol_f(const char *reg, const symbol *sym)
+{
+    switch (sym->type)
     {
-        if (q->s2->type == VT_INT)
-        {
-            mips_load_from_var_i("$t8", q->s2->name);
-        }
-        else if (q->s2->type == VT_CONSTANT_INT)
-        {
-            mips_assign_reg_i("$t8", q->s2->info.var.value.ival);
-        }
-        else if (q->s2->type == VT_TEMP_INT)
-        {
-            mips_move_i("$t8", temp_reg_get(q->s2->name));
-        }
-
-        if (q->s3->type == VT_CONSTANT_INT)
-        {
-            mips_assign_reg_i("$t9", q->s3->info.var.value.ival);
-        }
-        else if (q->s3->type == VT_INT)
-        {
-            mips_load_from_var_i("$t9", q->s3->name);
-        }
-        else if (q->s3->type == VT_TEMP_INT)
-        {
-            mips_move_i("$t9", temp_reg_get(q->s3->name));
-        }
-        mips_add_operation_i(buffer_reg, "$t8", "$t9", quad_kind_to_op_type(q->kind));
-        temp_reg_add(buffer_reg, q->s1->name);
+    case VT_FLOAT:
+        mips_load_from_var_f(reg, sym->name);
+        break;
+    case VT_CONSTANT_FLOAT:
+        mips_assign_reg_f(reg, sym->info.var.value.fval);
+        break;
+    case VT_TEMP_FLOAT:
+        mips_move_f(reg, temp_reg_get(sym->name));
+        break;
+    case VT_CONSTANT_INT:
+        mips_assign_reg_f(reg, (float)sym->info.var.value.ival);
+        break;
     }
-
-    next_tmp_reg = (next_tmp_reg + 1) % 8;
 }

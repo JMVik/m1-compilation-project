@@ -16,9 +16,9 @@ void declare_variable(const char *id)
     symtab_add_symbol(id, VT_INT);
 }
 
-void declare_variable_assign(const char* id, symbol* value)
+void declare_variable_assign(const char *id, symbol *value)
 {
-    symbol* sym = symtab_get_symbol(id);
+    symbol *sym = symtab_get_symbol(id);
     if (sym != NULL)
     {
         error_logger_add(ERR_SYM_ALREADY_EXIST, id);

@@ -4,15 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-temp_regs* temp_reg = NULL;
+temp_regs *temp_reg = NULL;
 
 void temp_reg_create(void)
 {
     temp_reg = malloc(sizeof(temp_regs));
     temp_reg->capacity = 1024;
     temp_reg->size = 0;
-    temp_reg->reg = malloc(temp_reg->capacity * sizeof(char*));
-    temp_reg->temp = malloc(temp_reg->capacity * sizeof(char*));
+    temp_reg->reg = malloc(temp_reg->capacity * sizeof(char *));
+    temp_reg->temp = malloc(temp_reg->capacity * sizeof(char *));
     if (temp_reg->reg == NULL || temp_reg->temp == NULL)
     {
         fprintf(stderr, "ERROR TEMP : Failed to allocate memory for temp_regs.\n");
@@ -33,14 +33,14 @@ void temp_reg_free(void)
     temp_reg = NULL;
 }
 
-void temp_reg_add(const char* reg, const char* temp)
+void temp_reg_add(const char *reg, const char *temp)
 {
     temp_reg->reg[temp_reg->size] = strdup(reg);
     temp_reg->temp[temp_reg->size] = strdup(temp);
     temp_reg->size++;
 }
 
-char* temp_reg_get(const char* temp)
+char *temp_reg_get(const char *temp)
 {
     for (int i = 0; i < temp_reg->size; i++)
     {
