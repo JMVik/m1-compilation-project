@@ -18,12 +18,7 @@ void declare_variable(const char *id)
 
 void declare_variable_assign(const char *id, symbol *value)
 {
-    symbol *sym = symtab_get_symbol(id);
-    if (sym != NULL)
-    {
-        error_logger_add(ERR_SYM_ALREADY_EXIST, id);
-        return;
-    }
+    symbol *sym = NULL;
 
     switch (value->type)
     {

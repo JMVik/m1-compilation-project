@@ -69,11 +69,15 @@ void mips_move_i(const char *reg_dest, const char *reg_src);
 void mips_move_f(const char *reg_dest, const char *reg_src);
 void mips_add_operation_i(const char *reg_dest, const char *reg1, const char *reg2, op_type op);
 void mips_add_operation_f(const char *reg_dest, const char *reg1, const char *reg2, op_type op);
+void mips_add_comparison_i(const char *reg1, const char *reg2, const char *label, cmp_type cmp);
+void mips_add_comparison_f(const char *reg1, const char *reg2, const char *label, cmp_type cmp);
 void mips_convert_int_to_float(const char *reg_int, const char *reg_float);
 void mips_convert_float_to_int(const char *reg_float, const char *reg_int);
 
 void mips_add_function(const char *name);
 void mips_set_current_function(const char *name);
+void mips_declare_label(const char *label);
+void mips_jump_to_label(const char *label);
 
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);

@@ -42,8 +42,7 @@
 
 %%
 PROG:
-    KWPROG ID '{' LFONC KWDEF Main
-    '{' LOC DOM REC '}' '}'
+    KWPROG ID '{' LFONC KWDEF Main '{' LOCDOMREC '}' '}'
     ;
 
 LFONC:
@@ -53,9 +52,13 @@ LFONC:
 
 FONC:
     KWDEF ID { declare_function($2); }
-    '{' ARGS
-    LOC DOM
-    REC '}'
+    '{' ARGS LOCDOMREC '}'
+    ;
+
+LOCDOMREC:
+    LOC
+    DOM
+    REC { end_declare_function(); }
     ;
 
 ARGS:
@@ -95,7 +98,8 @@ DOMLIST:
     ;
 
 D:
-    ID KWIN '[' E KWRANGE E ']'
+    ID KWIN '[' E { declare_expr_start_iteration(); }
+    KWRANGE E ']' { declare_iteration($1, $4, $7);  }
     ;
 
 LOC:

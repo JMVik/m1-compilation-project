@@ -15,7 +15,7 @@ void temp_reg_create(void)
     temp_reg->temp = malloc(temp_reg->capacity * sizeof(char *));
     if (temp_reg->reg == NULL || temp_reg->temp == NULL)
     {
-        fprintf(stderr, "ERROR TEMP : Failed to allocate memory for temp_regs.\n");
+        fprintf(stderr, "TEMP_ERROR : Failed to allocate memory for temp_regs.\n");
         exit(EXIT_FAILURE);
     }
 }

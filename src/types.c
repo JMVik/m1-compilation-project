@@ -1,5 +1,8 @@
 #include "types.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 quad_kind op_type_to_quad_kind(const op_type type)
 {
     switch (type)
@@ -17,7 +20,8 @@ quad_kind op_type_to_quad_kind(const op_type type)
     case OP_MOD:
         return QK_MOD;
     default:
-        return QK_COPY;
+        fprintf(stderr, "TYPES_ERROR : Unknown op_type to quad_kind\n");
+        exit(EXIT_FAILURE);
     }
 }
 
@@ -38,7 +42,20 @@ op_type quad_kind_to_op_type(const quad_kind kind)
     case QK_MOD:
         return OP_MOD;
     default:
-        return OP_EQUAL;
+        fprintf(stderr, "TYPES_ERROR : Unknown quad_kind to op_type\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
+cmp_type quad_kind_to_cmp_type(quad_kind kind)
+{
+    switch (kind)
+    {
+    case QK_CMP_GT:
+        return CMP_GREATER;
+    default:
+        fprintf(stderr, "TYPES_ERROR : Unknown quad_kind to cmp_type\n");
+        exit(EXIT_FAILURE);
     }
 }
 
@@ -64,6 +81,8 @@ char *var_type_to_string(const var_type type)
         return "temp_int";
     case VT_TEMP_FLOAT:
         return "temp_float";
+    case VT_LABEL:
+        return "label";
     default:
         return "Unknown var_type";
     }
@@ -93,6 +112,12 @@ char *quad_kind_to_string(const quad_kind kind)
         return "CALLPRINT";
     case QK_CALLPRINTSTR:
         return "CALLPRINTSTR";
+    case QK_GOTO:
+        return "GOTO";
+    case QK_CMP_GT:
+        return "CMP_GT";
+    case QK_LABEL:
+        return "LABEL";
     default:
         return "Unknown quad_kind";
     }

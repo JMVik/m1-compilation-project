@@ -8,6 +8,8 @@
 #include "temp.h"
 
 code *code_generating = NULL;
+int next_tmp_int_reg = 0;
+int next_tmp_float_reg = 0;
 
 static void add_data(void);
 static void generate_functions(void);
@@ -20,6 +22,8 @@ static void generate_operation_i(const quad *q);
 static void generate_operation_symbol_i(const char *reg, const symbol *sym);
 static void generate_operation_f(const quad *q);
 static void generate_operation_symbol_f(const char *reg, const symbol *sym);
+static void generate_comparison(const quad *q);
+static void generate_comparison_i(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -91,6 +95,15 @@ static void generate_code(void)
         case QK_MULT:
             generate_operation(q);
             break;
+        case QK_LABEL:
+            mips_declare_label(q->s1->info.label);
+            break;
+        case QK_CMP_GT:
+            generate_comparison(q);
+            break;
+        case QK_GOTO:
+            mips_jump_to_label(q->s1->info.label);
+            break;
         }
     }
 }
@@ -155,17 +168,24 @@ static void generate_copy_f(const quad *q)
 
 static void generate_operation(const quad *q)
 {
-    if (q->s1->type == VT_TEMP_INT)
+    switch (q->s1->type)
+    {
+    case VT_INT:
+    case VT_TEMP_INT:
         generate_operation_i(q);
-    else if (q->s1->type == VT_TEMP_FLOAT)
+        break;
+    case VT_FLOAT:
+    case VT_TEMP_FLOAT:
         generate_operation_f(q);
+        break;
+    }
 }
 
 static void generate_operation_i(const quad *q)
 {
     static const char *reg_left = "$t8";
     static const char *reg_right = "$t9";
-    static int next_tmp_int_reg = 0;
+
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
 
@@ -173,6 +193,9 @@ static void generate_operation_i(const quad *q)
     generate_operation_symbol_i(reg_right, q->s3);
     mips_add_operation_i(reg_dst, reg_left, reg_right, quad_kind_to_op_type(q->kind));
     temp_reg_add(reg_dst, q->s1->name);
+
+    if (q->s1->type == VT_INT)
+        mips_save_reg_to_var_i(reg_dst, q->s1->name);
 
     next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
 }
@@ -200,7 +223,7 @@ static void generate_operation_f(const quad *q)
 {
     static const char *reg_left = "$f8";
     static const char *reg_right = "$f9";
-    static int next_tmp_float_reg = 0;
+
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
 
@@ -208,6 +231,9 @@ static void generate_operation_f(const quad *q)
     generate_operation_symbol_f(reg_right, q->s3);
     mips_add_operation_f(reg_dst, reg_left, reg_right, quad_kind_to_op_type(q->kind));
     temp_reg_add(reg_dst, q->s1->name);
+
+    if (q->s1->type == VT_FLOAT)
+        mips_save_reg_to_var_f(reg_dst, q->s1->name);
 
     next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
 }
@@ -229,4 +255,17 @@ static void generate_operation_symbol_f(const char *reg, const symbol *sym)
         mips_assign_reg_f(reg, (float)sym->info.var.value.ival);
         break;
     }
+}
+
+static void generate_comparison(const quad *q)
+{
+    if (q->s1->type == VT_INT)
+        generate_comparison_i(q);
+}
+
+static void generate_comparison_i(const quad *q)
+{
+    generate_operation_symbol_i("$a0", q->s1);
+    generate_operation_symbol_i("$a1", q->s2);
+    mips_add_comparison_i("$a0", "$a1", q->s3->info.label, quad_kind_to_cmp_type(q->kind));
 }

@@ -263,6 +263,66 @@ void mips_add_operation_f(const char *reg_dest, const char *reg1, const char *re
     add_instruction(instr);
 }
 
+void mips_add_comparison_i(const char *reg1, const char *reg2, const char *label, const cmp_type cmp)
+{
+    char instr[INSTR_SIZE] = {0};
+    switch (cmp)
+    {
+    case CMP_EQUAL:
+        snprintf(instr, sizeof(instr), "beq %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_NOT_EQUAL:
+        snprintf(instr, sizeof(instr), "bne %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_LESS:
+        snprintf(instr, sizeof(instr), "blt %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_LESS_EQUAL:
+        snprintf(instr, sizeof(instr), "ble %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_GREATER:
+        snprintf(instr, sizeof(instr), "bgt %s, %s, %s", reg1, reg2, label);
+        break;
+    case CMP_GREATER_EQUAL:
+        snprintf(instr, sizeof(instr), "bge %s, %s, %s", reg1, reg2, label);
+        break;
+    }
+    add_instruction(instr);
+}
+
+void mips_add_comparison_f(const char *reg1, const char *reg2, const char *label, const cmp_type cmp)
+{
+    char instr[INSTR_SIZE] = {0};
+    switch (cmp)
+    {
+    case CMP_EQUAL:
+        snprintf(instr, sizeof(instr), "c.eq.s %s, %s", reg1, reg2);
+        break;
+    case CMP_NOT_EQUAL:
+        snprintf(instr, sizeof(instr), "c.eq.s %s, %s", reg1, reg2);
+        break;
+    case CMP_LESS:
+        snprintf(instr, sizeof(instr), "c.lt.s %s, %s", reg1, reg2);
+        break;
+    case CMP_LESS_EQUAL:
+        snprintf(instr, sizeof(instr), "c.le.s %s, %s", reg1, reg2);
+        break;
+    case CMP_GREATER:
+        snprintf(instr, sizeof(instr), "c.lt.s %s, %s", reg2, reg1);
+        break;
+    case CMP_GREATER_EQUAL:
+        snprintf(instr, sizeof(instr), "c.le.s %s, %s", reg2, reg1);
+        break;
+    }
+    add_instruction(instr);
+
+    if (cmp == CMP_NOT_EQUAL)
+        snprintf(instr, sizeof(instr), "bc1f %s", label);
+    else
+        snprintf(instr, sizeof(instr), "bc1t %s", label);
+    add_instruction(instr);
+}
+
 void mips_convert_int_to_float(const char *reg_int, const char *reg_float)
 {
     char instr[INSTR_SIZE] = {0};
@@ -318,6 +378,20 @@ void mips_set_current_function(const char *name)
 
     fprintf(stderr, "MIPS_ERROR : Function %s not found.\n", name);
     exit(EXIT_FAILURE);
+}
+
+void mips_declare_label(const char *label)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "%s:", label);
+    add_instruction(instr);
+}
+
+void mips_jump_to_label(const char *label)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "j %s", label);
+    add_instruction(instr);
 }
 
 void mips_print_str(const char *symbol)
