@@ -1,60 +1,90 @@
 #ifndef SYMTAB_H
 #define SYMTAB_H
 
-#include <stdbool.h>
-
 #include "types.h"
 
-#define MAX_SYM 256
-#define MAX_COND 64
+typedef struct symbol symbol;
 
-typedef struct sym_var {
-    union {
+typedef enum quad_kind
+{
+    QK_PLUS,
+    QK_MINUS,
+    QK_UMINUS,
+    QK_MULT,
+    QK_DIV,
+    QK_MOD,
+    QK_COPY,
+    QK_CALL,
+    QK_CALLPRINT,
+    QK_CALLPRINTSTR,
+} quad_kind;
+
+typedef struct quad
+{
+    quad_kind kind;
+    symbol *s1;
+    symbol *s2;
+    symbol *s3;
+} quad;
+
+typedef struct code
+{
+    int capacity;
+    int nextquad;
+    quad *quads;
+} code;
+
+typedef struct sym_var
+{
+    union
+    {
         int ival;
         float fval;
+        char *sval;
     } value;
-    bool declared_with_value;
 } sym_var;
 
-typedef struct sym_func {
-    args args;
-    iterlist iterlist;
-    int condition_counter;
-    int condition_stack[MAX_COND];
-    int condition_index;
+typedef struct sym_func
+{
+    code *code;
 } sym_func;
 
-typedef struct sym_array {
-    bool known_size;
-    expr* size_dim[MAX_DIM];
-    int nb_dim;
-} sym_array;
-
-typedef union sym_info {
-    sym_var sym_var;     // Only used if sym is a variable
-    sym_func sym_func;   // Only used if sym is a function
-    sym_array sym_array; // Only used if sym is an array
+typedef union sym_info
+{
+    sym_var var;   // Only used for variables
+    sym_func func; // Only used for functions
 } sym_info;
 
-typedef struct sym {
-    char* sym;
+typedef struct symbol
+{
+    char *name;
     var_type type;
-    sym_info sym_info;
-    bool has_already_been_declared;
-} sym;
+    sym_info info;
+} symbol;
 
-typedef struct symtab {
-    int nb_sym;
-    sym tab[MAX_SYM];
+typedef struct symtab
+{
+    int capacity;
+    int size;
+    symbol *symbols;
 } symtab;
 
-extern symtab* st;
+extern symtab *st;
+extern symbol *current_function;
+extern code *current_code;
 
 void symtab_init(void);
 void symtab_free(void);
-sym* symtab_add_sym(const char* sym, var_type type);
-sym* symtab_get_sym(const char* sym);
-bool verify_sym_not_null(const sym* sym, const char* sym_name);
-bool verify_sym_of_type_function(const sym* sym);
+symbol *symtab_add_symbol(const char *name, var_type type);
+symbol *symtab_get_symbol(const char *name);
+symbol *symtab_get_symbol_str_by_value(const char *value);
+symbol *symtab_get_func_symbols(int *size);
+
+void symtab_print(void);
+
+code *code_new(void);
+void code_free(code *c);
+void gencode(code *c, quad_kind kind, symbol *s1, symbol *s2, symbol *s3);
+void code_print(const code *c);
 
 #endif // SYMTAB_H

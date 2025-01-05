@@ -2,45 +2,32 @@
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
-    #include "src/types.h"
-    #include "src/mips.h"
     #include "src/symtab.h"
-    #include "src/error_logger.h"
-    #include "src/lexer.h"
     #include "src/actions.h"
+    #include "src/intermediate.h"
     
     #define YYDEBUG 1
     extern FILE* yyin;
     extern int yylex();
     extern int yyerror();
-
-    arglist tmp_arglist = {0};
-    iterlist tmp_iterlist = {0};
-    dimlist tmp_dimlist = {0};
-    exprlist tmp_exprlist = {0};
 %}
 
 %union {
     char* sval;
     int ival;
     float fval;
-    op_type op;
     cmp_type cmp;
-    expr* expr;
-    iter* iter;
+    op_type op;
 }
 
 %token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWREAD KWPIN KWPOUT KWPINOUT KWIN KWRANGE
 %token Main 
+%token TOP_ASSIGN
+%token TCMP
 %token <sval> ID STRING
 %token <ival> TINT
 %token <fval> TFLOAT
-%token <op> TOP_ASSIGN
-%token <cmp> TCMP
-%type <expr> E T F ELTARG
-%type <op> OP_ASSIGN
-%type <sval> CALL ARRAY ARRAYREF
-%type <iter> D
+%type <sval> CALL ARRAYREF
 
 %right '='
 %left '+' '-'
@@ -49,10 +36,8 @@
 
 %%
 PROG:
-    KWPROG ID '{' LFONC KWDEF Main { begin_function_declaration("Main"); } 
-    '{' LOC DOM                    { declare_function_iterations();      } 
-    REC '}'                        { end_function_declaration();         } 
-    '}'                            { end_program_declaration();          }
+    KWPROG ID '{' LFONC KWDEF Main
+    '{' LOC DOM REC '}' '}'
     ;
 
 LFONC:
@@ -61,10 +46,10 @@ LFONC:
     ;
 
 FONC:
-    KWDEF ID { begin_function_declaration($2); } 
-    '{' ARGS { declare_function_arguments();   }
-    LOC DOM  { declare_function_iterations();  } 
-    REC '}'  { end_function_declaration();     }
+    KWDEF ID { declare_function($2); }
+    '{' ARGS
+    LOC DOM
+    REC '}'
     ;
 
 ARGS:
@@ -73,9 +58,9 @@ ARGS:
     ;
 
 SECTIONARGS:
-      KWPIN ARGLIST    { function_define_arguments(&tmp_arglist, ARGS_IN);    }
-    | KWPOUT ARGLIST   { function_define_arguments(&tmp_arglist, ARGS_OUT);   }
-    | KWPINOUT ARGLIST { function_define_arguments(&tmp_arglist, ARGS_INOUT); }
+      KWPIN ARGLIST
+    | KWPOUT ARGLIST
+    | KWPINOUT ARGLIST
     ;
 
 LARGS:
@@ -84,27 +69,27 @@ LARGS:
     ;
 
 ARGLIST:
-      ARGLIST ',' ELTARG { add_to_arglist(&tmp_arglist, $3); }
-    | ELTARG             { add_to_arglist(&tmp_arglist, $1); }
+      ARGLIST ',' ELTARG
+    | ELTARG
     ;
 
 ELTARG:
-    ID { $$ = get_new_string_expr($1); }
+    ID
     ;
 
 DOM:
-      KWDOM DOMLIST { function_define_iterlist(&tmp_iterlist); }
+      KWDOM DOMLIST
     | KWDOM 
     | /* ε */
     ;
 
 DOMLIST:
-      DOMLIST ',' D { add_to_iterlist(&tmp_iterlist, $3); }
-    | D             { add_to_iterlist(&tmp_iterlist, $1); }
+      DOMLIST ',' D
+    | D
     ;
 
 D:
-    ID KWIN '[' E KWRANGE E ']' { $$ = get_new_iter($1, $4, $6); }
+    ID KWIN '[' E KWRANGE E ']'
     ;
 
 LOC:
@@ -119,18 +104,8 @@ LDECL:
     ;
 
 DECL:
-      ID       { declare_symbol($1, VT_INT, true);      }
-    | ID '=' E { declare_symbol_with_value($1, $3);     }
-    | ARRAY    { declare_array($1, &tmp_dimlist, true); }
-    ;
-
-ARRAY:
-    '(' ID ',' DLIST ')' { $$ = $2; }
-    ;
-
-DLIST:
-      DLIST ',' E { add_to_dimlist(&tmp_dimlist, $3); }
-    | E           { add_to_dimlist(&tmp_dimlist, $1); }
+      ID        { handle_decl($1); }
+    | ID '=' E
     ;
 
 REC:
@@ -148,19 +123,19 @@ LISTEI:
 
 I:
       COND
-    | ID OP_ASSIGN E            { handle_operation($1, $2, $3);                      }
-    | ARRAYREF OP_ASSIGN E      { handle_array_operation($1, $2, &tmp_exprlist, $3); }
-    | KWPRINTSTR '(' STRING ')' { printstr($3);                                      }
-    | KWPRINT '(' ID ')'        { printid($3);                                       }
-    | KWPRINT '(' CALL ')'      { print_res_func($3);                                }
-    | KWPRINT '(' ARRAYREF ')'  { print_array_value($3, &tmp_exprlist);              }
-    | KWREAD '(' ID ')'         { handle_read($3);                                   } 
+    | ID OP_ASSIGN E
+    | ARRAYREF OP_ASSIGN E
+    | KWPRINTSTR '(' STRING ')' { printstr($3); }
+    | KWPRINT '(' ID ')'        { printid($3); }
+    | KWPRINT '(' CALL ')'
+    | KWPRINT '(' ARRAYREF ')'
+    | KWREAD '(' ID ')'
     | CALL
     ;
 
 CALL:
       ID '(' LCALL ')'
-    | ID '(' ')' { $$ = $1; handle_func_call($1); }
+    | ID '(' ')'
     ;
 
 LCALL:
@@ -175,44 +150,44 @@ PRECINST:
     ;
 
 ARRAYREF:
-    ID '[' ELIST ']' { $$ = $1; }
+    ID '[' ELIST ']'
     ;
 
 ELIST:
-      ELIST ',' E { add_to_exprlist(&tmp_exprlist, $3); }
-    | E           { add_to_exprlist(&tmp_exprlist, $1); }
+      ELIST ',' E
+    | E
     ;
 
 OP_ASSIGN:
-      '='        { $$ = OP_EQUAL;  }
-    | TOP_ASSIGN { $$ = $1;        }
+      '='
+    | TOP_ASSIGN
     ;
 
 E:
-      E '+' T            { $$ = compute_operation($1, OP_PLUS, $3);  }
-    | E '-' T            { $$ = compute_operation($1, OP_MINUS, $3); }
-    | '-' E %prec UMINUS { $$ = compute_unary_minus($2);             }
-    | T                  { $$ = $1;                                  }
+      E '+' T
+    | E '-' T
+    | '-' E %prec UMINUS
+    | T
     ;
 
 T:
-      T '*' F { $$ = compute_operation($1, OP_MULT, $3); }
-    | T '/' F { $$ = compute_operation($1, OP_DIV, $3);  }
-    | T '%' F { $$ = compute_operation($1, OP_MOD, $3);  }
-    | F       { $$ = $1;                                 }
+      T '*' F
+    | T '/' F
+    | T '%' F
+    | F
     ;
 
 F:
-      '(' E ')' { $$ = $2;                     }
-    |  ID       { $$ = get_symbol_expr($1);    }
-    | TINT      { $$ = get_new_int_expr($1);   }
-    | TFLOAT    { $$ = get_new_float_expr($1); }
+      '(' E ')'
+    |  ID
+    | TINT
+    | TFLOAT
     ;
 
 COND:
-    E TCMP E { handle_start_condition($1, $2, $3); } 
-    '?' B    { handle_finish_condition_true();     }
-    ':' B    { handle_finish_condition_false();    }
+    E TCMP E
+    '?' B
+    ':' B
     ;
 
 B: 
@@ -234,28 +209,18 @@ int main(int argc, char** argv) {
     yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
 
     symtab_init();
-    mips_create_output();
-    error_logger_init(argv[1]);
-    pending_calls_init();
 
     yyparse();
-    
-    check_pending_calls();
 
-    if (logger->nb_errors != 0) {
-        print_logged_errors();
-    } else {
-        mips_write_to_file("output.s");
-    }
+    generate_mips("output.s");
+
+    code_print(current_code);
+    symtab_print();
+    symtab_free();
     
     if (argc > 1) {
         fclose(yyin);
     }
-
-    symtab_free();
-    mips_free();
-    error_logger_free();
-    pending_calls_free();
 }
 
 int yyerror(char* s) {
@@ -283,6 +248,6 @@ int yyerror(char* s) {
         snprintf(buffer, sizeof(buffer), "Erreur de syntaxe : %s", s);
     }
     
-    error_logger_add("%s", buffer);
+    fprintf(stderr, "%s\n", buffer);
     return 0;
 }

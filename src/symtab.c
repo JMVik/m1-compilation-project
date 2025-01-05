@@ -3,92 +3,160 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include "error_logger.h"
 
-symtab* st = NULL;
+symtab *st = NULL;
+symbol *current_function = NULL;
+code *current_code = NULL;
 
-/**
- * Initialize the symbol table, if it fails, exit the program.
- */
-void symtab_init(void) {
+#define SYMTAB_INIT_CAPACITY 1024
+#define CODE_INIT_CAPACITY 1024
+
+void symtab_init(void)
+{
     st = malloc(sizeof(symtab));
-    if (st == NULL) {
+    if (st == NULL)
+    {
         fprintf(stderr, "Failed to allocate memory for symtab.\n");
         exit(EXIT_FAILURE);
     }
-    st->nb_sym = 0;
+    st->size = 0;
+    st->capacity = SYMTAB_INIT_CAPACITY;
+    st->symbols = malloc(st->capacity * sizeof(symbol));
+    if (st->symbols == NULL)
+    {
+        fprintf(stderr, "Failed to allocate memory for symtab symbols.\n");
+        exit(EXIT_FAILURE);
+    }
+    current_function = symtab_add_symbol("Main", VT_FUNCTION);
+    current_code = current_function->info.func.code;
 }
 
-/**
- * Free all the symbols and the symbol table itself.
- */
-void symtab_free(void) {
-    if (st == NULL) return;
-    for (int i = 0; i < st->nb_sym; i++) {
-        free(st->tab[i].sym);
+void symtab_free(void)
+{
+    if (st == NULL)
+        return;
+    for (int i = 0; i < st->size; i++)
+    {
+        free(st->symbols[i].name);
+        switch (st->symbols[i].type)
+        {
+        case VT_STRING:
+            free(st->symbols[i].info.var.value.sval);
+            break;
+        case VT_FUNCTION:
+            code_free(st->symbols[i].info.func.code);
+            break;
+        }
     }
     free(st);
 }
 
-/**
- * Add a symbol to the symbol table.
- * In case of a variable, the value is initialized to 0.
- * 
- * @param sym the symbol to add.
- * @param type the type of the symbol.
- * @return the symbol added.
- */
-sym* symtab_add_sym(const char* sym, const var_type type) {
-#if DEBUG
-    fprintf(stderr, "    Adding symbol to symtab '%s' of type '%s'\n", sym, var_type_to_string(type));
-#endif
-    st->tab[st->nb_sym].sym = strdup(sym);
-    st->tab[st->nb_sym].has_already_been_declared = false;
-    st->tab[st->nb_sym].type = type;
-    switch (type) {
-    case VT_INT:
-        st->tab[st->nb_sym].sym_info.sym_var.value.ival = 0;
-        st->tab[st->nb_sym].sym_info.sym_var.declared_with_value = false;
-        break;
-    case VT_FLOAT:
-        st->tab[st->nb_sym].sym_info.sym_var.value.fval = 0.0f;
-        st->tab[st->nb_sym].sym_info.sym_var.declared_with_value = false;
-        break;
-    case VT_FUNC:
-        st->tab[st->nb_sym].sym_info.sym_func.condition_counter = 0;
-        st->tab[st->nb_sym].sym_info.sym_func.condition_index = 0;
+symbol *symtab_add_symbol(const char *name, const var_type type)
+{
+    st->symbols[st->size].name = strdup(name);
+    st->symbols[st->size].type = type;
+    switch (type)
+    {
+    case VT_FUNCTION:
+        st->symbols[st->size].info.func.code = code_new();
+        current_code = st->symbols[st->size].info.func.code;
         break;
     }
-    st->nb_sym++;
-    return &st->tab[st->nb_sym - 1];
+    st->size++;
+    return &st->symbols[st->size - 1];
 }
 
-/**
- * Get a symbol from the symbol table, if it doesn't exist return NULL.
- * 
- * @param sym the symbol to get.
- * @return the symbol if it exists, NULL otherwise.
- */
-sym* symtab_get_sym(const char* sym) {
-    for (int i = 0; i < st->nb_sym; i++) {
-        if (strcmp(st->tab[i].sym, sym) == 0) {
-            return &st->tab[i];
-        }
-    }
+symbol *symtab_get_symbol(const char *name)
+{
+    for (int i = 0; i < st->size; i++)
+        if (strcmp(st->symbols[i].name, name) == 0)
+            return &st->symbols[i];
     return NULL;
 }
 
-/**
- * Verify if a symbol exists, if it doesn't exist, log an error.
- * 
- * @param sym the symbol to verify.
- * @return true if the symbol exists, false otherwise.
- */
-bool verify_sym_not_null(const sym* sym, const char* sym_name) {
-    return sym == NULL ? (error_logger_add(ERR_SYM_NOT_EXIST, sym_name), true) : false;
+symbol *symtab_get_symbol_str_by_value(const char *value)
+{
+    for (int i = 0; i < st->size; i++)
+        if (st->symbols[i].type == VT_STRING && strcmp(st->symbols[i].info.var.value.sval, value) == 0)
+            return &st->symbols[i];
+    return NULL;
 }
 
-bool verify_sym_of_type_function(const sym* sym) {
-    return sym->type == VT_FUNC ? true : (error_logger_add(ERR_SYM_NOT_A_FUNCTION, sym->sym), false);
+symbol *symtab_get_func_symbols(int *size)
+{
+    int count = 0;
+    for (int i = 0; i < st->size; i++)
+        if (st->symbols[i].type == VT_FUNCTION)
+            count++;
+
+    symbol *symbols = malloc(count * sizeof(symbol));
+    if (symbols == NULL)
+    {
+        fprintf(stderr, "Failed to allocate memory for function symbols.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    for (int i = 0, j = 0; i < st->size; i++)
+        if (st->symbols[i].type == VT_FUNCTION)
+            symbols[j++] = st->symbols[i];
+    *size = count;
+
+    return symbols;
+}
+
+void symtab_print(void)
+{
+    printf("Symbol table:\n");
+    for (int i = 0; i < st->size; i++)
+    {
+        printf("  [%d] %s: %s\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
+    }
+}
+
+code *code_new(void)
+{
+    code *c = malloc(sizeof(code));
+    if (c == NULL)
+    {
+        fprintf(stderr, "Failed to allocate memory for code.\n");
+        exit(EXIT_FAILURE);
+    }
+    c->capacity = CODE_INIT_CAPACITY;
+    c->quads = malloc(c->capacity * sizeof(quad));
+    if (c->quads == NULL)
+    {
+        fprintf(stderr, "Failed to allocate memory for code quads.\n");
+        exit(EXIT_FAILURE);
+    }
+    c->nextquad = 0;
+    return c;
+}
+
+void code_free(code *c)
+{
+    if (c == NULL)
+        return;
+    free(c->quads);
+    free(c);
+}
+
+void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
+{
+    c->quads[c->nextquad].kind = kind;
+    c->quads[c->nextquad].s1 = s1;
+    c->quads[c->nextquad].s2 = s2;
+    c->quads[c->nextquad].s3 = s3;
+    c->nextquad++;
+}
+
+void code_print(const code *c)
+{
+    printf("Code:\n");
+    for (int i = 0; i < c->nextquad; i++)
+    {
+        printf("  [%d] (%d, %s, %s, %s)\n", i, c->quads[i].kind,
+               c->quads[i].s1 == NULL ? "_" : c->quads[i].s1->name,
+               c->quads[i].s2 == NULL ? "_" : c->quads[i].s2->name,
+               c->quads[i].s3 == NULL ? "_" : c->quads[i].s3->name);
+    }
 }
