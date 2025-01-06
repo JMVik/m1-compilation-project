@@ -37,8 +37,9 @@ void declare_function(const char *id)
  */
 void end_declare_function(void)
 {
-    if (current_function->info.func.iterlist.size == 0)
-        return;
+    // Petit hack pour pouvoir rédéfinir des variables locales dans une autre fonction avec des noms identiques
+    for (int i = 0; i < current_function->info.func.loclist.size; i++)
+        current_function->info.func.loclist.locales[i]->has_already_been_declared = false;
 
     char buffer_name[LABEL_BUFFER] = {0};
     char buffer_label[LABEL_BUFFER] = {0};
@@ -88,7 +89,9 @@ void declare_iteration(const char *id, symbol *s1, symbol *s2)
     // Définition du symbole de l'itération
     const int start_quad = current_function->info.func.iterlist.iters[current_function->info.func.iterlist.size].index_quad_start_expr;
     declare_variable_assign(id, s1, true);
+
     symbol *iter_var = symtab_get_symbol(id);
+    iter_var->has_already_been_declared = false; // Petit hack qui permet de dire que les symboles d'itérations n'ont pas déjà été déclaré
     code_insert_at(current_code, current_code->nextquad - 1, start_quad);
 
     // Déclaration du label de début de boucle

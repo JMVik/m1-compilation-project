@@ -92,7 +92,7 @@ typedef struct sym_func
     arglist args_in;
     arglist args_out;
     arglist args_inout;
-    loclist locales;
+    loclist loclist;
 } sym_func;
 
 typedef union sym_info

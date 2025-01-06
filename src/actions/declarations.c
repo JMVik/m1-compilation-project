@@ -27,12 +27,17 @@ void declare_variable(const char *id, const bool from_loc)
         symtab_func_add_local(current_function, sym);
 }
 
-void declare_variable_assign(const char *id, symbol *value, bool from_loc)
+void declare_variable_assign(const char *id, symbol *value, const bool from_loc)
 {
     symbol *sym = symtab_get_symbol(id);
 
     if (sym != NULL)
     {
+        if (sym->has_already_been_declared)
+        {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            return;
+        }
         gencode(current_code, QK_COPY, sym, value, NULL);
     }
     else
@@ -53,6 +58,7 @@ void declare_variable_assign(const char *id, symbol *value, bool from_loc)
 
         gencode(current_code, QK_COPY, sym, value, NULL);
     }
+    sym->has_already_been_declared = from_loc;
 
     if (from_loc)
         symtab_func_add_local(current_function, sym);

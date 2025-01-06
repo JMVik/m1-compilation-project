@@ -215,8 +215,8 @@ void symtab_func_add_arg(symbol *func, const args_type type, symbol *arg)
 void symtab_func_add_local(symbol *func, symbol *local)
 {
     // TODO: realloc if needed
-    func->info.func.locales.locales[func->info.func.locales.size] = local;
-    func->info.func.locales.size++;
+    func->info.func.loclist.locales[func->info.func.loclist.size] = local;
+    func->info.func.loclist.size++;
 }
 
 void symtab_print(void)
@@ -302,17 +302,17 @@ void symtab_func_print_args(const symbol *func)
 void symtab_func_print_locales(const symbol *func)
 {
     printf("  - LOCALES : ");
-    if (func->info.func.locales.size == 0)
+    if (func->info.func.loclist.size == 0)
         printf("NONE\n");
     else
     {
         printf("[");
-        for (int i = 0; i < func->info.func.locales.size; i++)
+        for (int i = 0; i < func->info.func.loclist.size; i++)
         {
-            if (i == func->info.func.locales.size - 1)
-                printf("%s (%s)]\n", func->info.func.locales.locales[i]->name, var_type_to_string(func->info.func.locales.locales[i]->type));
+            if (i == func->info.func.loclist.size - 1)
+                printf("%s (%s)]\n", func->info.func.loclist.locales[i]->name, var_type_to_string(func->info.func.loclist.locales[i]->type));
             else
-                printf("%s (%s), ", func->info.func.locales.locales[i]->name, var_type_to_string(func->info.func.locales.locales[i]->type));
+                printf("%s (%s), ", func->info.func.loclist.locales[i]->name, var_type_to_string(func->info.func.loclist.locales[i]->type));
         }
     }
 }
@@ -491,12 +491,12 @@ static void symtab_init_func(symbol *func)
         exit(EXIT_FAILURE);
     }
 
-    func->info.func.locales.capacity = SYM_FUNC_LOCALS_CAPACITY;
-    func->info.func.locales.size = 0;
-    func->info.func.locales.locales = malloc(SYM_FUNC_LOCALS_CAPACITY * sizeof(symbol *));
-    if (func->info.func.locales.locales == NULL)
+    func->info.func.loclist.capacity = SYM_FUNC_LOCALS_CAPACITY;
+    func->info.func.loclist.size = 0;
+    func->info.func.loclist.locales = malloc(SYM_FUNC_LOCALS_CAPACITY * sizeof(symbol *));
+    if (func->info.func.loclist.locales == NULL)
     {
-        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function locales.\n");
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function loclist.\n");
         exit(EXIT_FAILURE);
     }
 }
@@ -514,5 +514,5 @@ static void symtab_free_func(const symbol *func)
     free(func->info.func.args_in.args);
     free(func->info.func.args_out.args);
     free(func->info.func.args_inout.args);
-    free(func->info.func.locales.locales);
+    free(func->info.func.loclist.locales);
 }
