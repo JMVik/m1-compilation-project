@@ -87,7 +87,7 @@ void declare_iteration(const char *id, symbol *s1, symbol *s2)
 {
     // Définition du symbole de l'itération
     const int start_quad = current_function->info.func.iterlist.iters[current_function->info.func.iterlist.size].index_quad_start_expr;
-    declare_variable_assign(id, s1);
+    declare_variable_assign(id, s1, true);
     symbol *iter_var = symtab_get_symbol(id);
     code_insert_at(current_code, current_code->nextquad - 1, start_quad);
 

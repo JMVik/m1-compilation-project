@@ -118,8 +118,8 @@ LDECL:
     ;
 
 DECL:
-      ID        { declare_variable($1, true);      }
-    | ID '=' E  { declare_variable_assign($1, $3); }
+      ID        { declare_variable($1, true);            }
+    | ID '=' E  { declare_variable_assign($1, $3, true); }
     ;
 
 REC:
@@ -137,14 +137,14 @@ LISTEI:
 
 I:
       COND
-    | ID OP_ASSIGN E            { handle_assign($1, $2, $3); }
+    | ID OP_ASSIGN E            { handle_assign($1, $2, $3);        }
     | ARRAYREF OP_ASSIGN E
-    | KWPRINTSTR '(' STRING ')' { printstr($3);              }
-    | KWPRINT '(' ID ')'        { printid($3);               }
-    | KWPRINT '(' CALL ')'      { printcall($3);             }
+    | KWPRINTSTR '(' STRING ')' { printstr($3);                     }
+    | KWPRINT '(' ID ')'        { printid($3);                      }
+    | KWPRINT '(' CALL ')'      { call_function($3); printcall($3); }
     | KWPRINT '(' ARRAYREF ')'
-    | KWREAD '(' ID ')'         { readid($3);                }
-    | CALL                      { call_function($1);         }
+    | KWREAD '(' ID ')'         { readid($3);                       }
+    | CALL                      { call_function($1);                }
     ;
 
 CALL:

@@ -71,6 +71,7 @@ static void generate_functions(void)
 #if DEBUG
         printf("Function %s : \n", funcs[i].name);
         symtab_func_print_args(&funcs[i]);
+        symtab_func_print_locales(&funcs[i]);
         code_print(code_generating);
 #endif
         generate_code();

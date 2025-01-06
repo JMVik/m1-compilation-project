@@ -16,6 +16,7 @@ code *current_code = NULL;
 #define SYM_FUNC_ITER_CAPACITY 32
 #define SYM_FUNC_STACK_COND_CAPACITY 32
 #define SYM_FUNC_ARGS_CAPACITY 32
+#define SYM_FUNC_LOCALS_CAPACITY 32
 
 int temp_counter = 1;
 
@@ -211,6 +212,13 @@ void symtab_func_add_arg(symbol *func, const args_type type, symbol *arg)
     }
 }
 
+void symtab_func_add_local(symbol *func, symbol *local)
+{
+    // TODO: realloc if needed
+    func->info.func.locales.locales[func->info.func.locales.size] = local;
+    func->info.func.locales.size++;
+}
+
 void symtab_print(void)
 {
     printf("Symbol table:\n");
@@ -243,7 +251,7 @@ void symtab_print(void)
 
 void symtab_func_print_args(const symbol *func)
 {
-    printf("  ARGS:\n");
+    printf("  - ARGS :\n");
 
     if (func->info.func.args_in.size == 0)
         printf("    %5s : NONE\n", "IN");
@@ -288,6 +296,24 @@ void symtab_func_print_args(const symbol *func)
                 printf("%s (%s),", func->info.func.args_inout.args[i]->name, var_type_to_string(func->info.func.args_inout.args[i]->type));
         }
         printf("\n");
+    }
+}
+
+void symtab_func_print_locales(const symbol *func)
+{
+    printf("  - LOCALES : ");
+    if (func->info.func.locales.size == 0)
+        printf("NONE\n");
+    else
+    {
+        printf("[");
+        for (int i = 0; i < func->info.func.locales.size; i++)
+        {
+            if (i == func->info.func.locales.size - 1)
+                printf("%s (%s)]\n", func->info.func.locales.locales[i]->name, var_type_to_string(func->info.func.locales.locales[i]->type));
+            else
+                printf("%s (%s), ", func->info.func.locales.locales[i]->name, var_type_to_string(func->info.func.locales.locales[i]->type));
+        }
     }
 }
 
@@ -370,9 +396,10 @@ void code_insert_at(const code *c, const int index_element, const int new_place)
 
 void code_print(const code *c)
 {
+    printf("  - CODE : \n");
     for (int i = 0; i < c->nextquad; i++)
     {
-        printf("  [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
+        printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
                c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
                c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
                c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
@@ -463,6 +490,15 @@ static void symtab_init_func(symbol *func)
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function args_inout.\n");
         exit(EXIT_FAILURE);
     }
+
+    func->info.func.locales.capacity = SYM_FUNC_LOCALS_CAPACITY;
+    func->info.func.locales.size = 0;
+    func->info.func.locales.locales = malloc(SYM_FUNC_LOCALS_CAPACITY * sizeof(symbol *));
+    if (func->info.func.locales.locales == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function locales.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 static void symtab_free_func(const symbol *func)
@@ -478,4 +514,5 @@ static void symtab_free_func(const symbol *func)
     free(func->info.func.args_in.args);
     free(func->info.func.args_out.args);
     free(func->info.func.args_inout.args);
+    free(func->info.func.locales.locales);
 }

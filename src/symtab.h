@@ -70,6 +70,13 @@ typedef struct arglist
     int size;
 } arglist;
 
+typedef struct loclist
+{
+    symbol **locales;
+    int capacity;
+    int size;
+} loclist;
+
 typedef struct sym_func
 {
     code *code;
@@ -85,6 +92,7 @@ typedef struct sym_func
     arglist args_in;
     arglist args_out;
     arglist args_inout;
+    loclist locales;
 } sym_func;
 
 typedef union sym_info
@@ -128,9 +136,11 @@ void symtab_func_add_to_stack_false(symbol *func, int quad);
 void symtab_func_add_cond_counter(symbol *func, int cond_counter);
 void symtab_func_add_end_cond(symbol *func, int end_cond);
 void symtab_func_add_arg(symbol *func, args_type type, symbol *arg);
+void symtab_func_add_local(symbol *func, symbol *local);
 
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);
+void symtab_func_print_locales(const symbol *func);
 
 code *code_new(void);
 void code_free(code *c);
