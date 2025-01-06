@@ -48,6 +48,7 @@ typedef enum quad_kind
     QK_CALL,
     QK_CALLPRINT,
     QK_CALLPRINTSTR,
+    QK_CALLREAD,
     QK_GOTO,
     QK_CMP_GT,
     QK_CMP_LT,

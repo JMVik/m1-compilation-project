@@ -142,7 +142,7 @@ I:
     | KWPRINT '(' ID ')'        { printid($3);               }
     | KWPRINT '(' CALL ')'
     | KWPRINT '(' ARRAYREF ')'
-    | KWREAD '(' ID ')'
+    | KWREAD '(' ID ')'         { readid($3);                }
     | CALL
     ;
 

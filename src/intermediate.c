@@ -93,6 +93,9 @@ static void generate_code(void)
         case QK_CALLPRINT:
             mips_print_id(q->s1);
             break;
+        case QK_CALLREAD:
+            mips_read_var(q->s1);
+            break;
         case QK_MINUS:
         case QK_PLUS:
         case QK_MOD:

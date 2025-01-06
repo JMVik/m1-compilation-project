@@ -82,5 +82,6 @@ void mips_jump_to_label(const char *label);
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);
 void mips_print_id(const symbol *sym);
+void mips_read_var(const symbol *sym);
 
 #endif // MIPS_H

@@ -431,6 +431,26 @@ void mips_print_id(const symbol *sym)
     mips_print_newline();
 }
 
+void mips_read_var(const symbol *sym)
+{
+    char read_instr[INSTR_SIZE] = {0};
+    char store_instr[INSTR_SIZE] = {0};
+    if (sym->type == VT_FLOAT)
+    {
+        snprintf(read_instr, sizeof(read_instr), "li $v0, 6");
+        snprintf(store_instr, sizeof(store_instr), "s.s $f0, %s", sym->name);
+    }
+    else if (sym->type == VT_INT)
+    {
+        snprintf(read_instr, sizeof(read_instr), "li $v0, 5");
+        snprintf(store_instr, sizeof(store_instr), "sw $v0, %s", sym->name);
+    }
+    add_instruction(read_instr);
+    add_syscall();
+    add_instruction(store_instr);
+}
+
+
 void add_instruction(const char *instr)
 {
     mips_current_function->instr[mips_current_function->size++] = strdup(instr);

@@ -33,5 +33,26 @@ void printid(const char *id)
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
-    gencode(current_code, QK_CALLPRINT, sym, NULL, NULL);
+    if (sym->type == VT_INT || sym->type == VT_FLOAT)
+    {
+        gencode(current_code, QK_CALLPRINT, sym, NULL, NULL);
+        return;
+    }
+    error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
+}
+
+void readid(const char* id)
+{
+    symbol* sym = symtab_get_symbol(id);
+    if (sym == NULL)
+    {
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
+    }
+    if (sym->type == VT_INT || sym->type == VT_FLOAT)
+    {
+        gencode(current_code, QK_CALLREAD, sym, NULL, NULL);
+        return;
+    }
+    error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
 }
