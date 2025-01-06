@@ -35,6 +35,7 @@ void temp_reg_free(void)
 
 void temp_reg_add(const char *reg, const char *temp)
 {
+    //TODO: realloc if needed
     temp_reg->reg[temp_reg->size] = strdup(reg);
     temp_reg->temp[temp_reg->size] = strdup(temp);
     temp_reg->size++;

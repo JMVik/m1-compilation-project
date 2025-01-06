@@ -53,7 +53,7 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     {
         symbol *tmp = symtab_get_temp(left_int ? VT_TEMP_INT : VT_TEMP_FLOAT);
 
-        // Here we create an artificial expr to do * -1
+        // Ici on ajoute artificiellement un -1 pour pouvoir multiplier par -1
         symbol *minus_one;
         if (tmp->type == VT_TEMP_INT)
             minus_one = expr_int_new(-1);
