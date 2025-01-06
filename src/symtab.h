@@ -34,10 +34,10 @@ typedef struct sym_var
 
 typedef struct iter
 {
-    symbol *sym_iter;          // Le symbole de l'it�rateur
-    symbol *sym_label;         // Le label pour revenir au d�but de la boucle
+    symbol *sym_iter;          // Le symbole de l'itérateur
+    symbol *sym_label;         // Le label pour revenir au début de la boucle
     quad *quad_goto;           // Le quad de la comparaison de la condition de la boucle
-    int index_quad_start_expr; // Index du quad de l'expression de d�part
+    int index_quad_start_expr; // Index du quad de l'expression de départ
 } iter;
 
 typedef struct iterlist

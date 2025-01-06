@@ -118,12 +118,12 @@ symbol *symtab_get_symbol_const_float_by_value(const float value)
 }
 
 /**
- * Cette m�thode permet d'obtenir une liste de tous les symboles de type "VT_FUNCTION".
- * Elle retournera un tableau allou� dynamiquement, il est de la responsabilit� de l'appelant
+ * Cette méthode permet d'obtenir une liste de tous les symboles de type "VT_FUNCTION".
+ * Elle retournera un tableau alloué dynamiquement, il est de la responsabilité de l'appelant
  * de le free. Elle remplira aussi la taille de ce tableau via la varaible "size"
  *
- * @param size [IN/OUT] la taille du tableau retourn�
- * @return un tableau de symboles de type "VT_FUNCTION" allou� dynamiquement
+ * @param size [IN/OUT] la taille du tableau retourné
+ * @return un tableau de symboles de type "VT_FUNCTION" alloué dynamiquement
  */
 symbol *symtab_get_func_symbols(int *size)
 {
@@ -328,12 +328,12 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
 }
 
 /**
- * Cette m�thode permet de r�cup�rer le quad pour l'attribut "s1" d'un symbole donn�,
+ * Cette méthode permet de récupérer le quad pour l'attribut "s1" d'un symbole donné,
  * ce n'est qu'une comparaison de pointeur et non de valeur.
  *
  * @param c le code dans lequel chercher
  * @param s le symbol pour lequel chercher le quad
- * @return le quad correspondant � l'attribut "s1" du symbole donn�
+ * @return le quad correspondant à l'attribut "s1" du symbole donné
  */
 quad *code_get_quad_arg1(const code *c, const symbol *s)
 {
@@ -344,15 +344,15 @@ quad *code_get_quad_arg1(const code *c, const symbol *s)
 }
 
 /**
- * Cette m�thode permet d'ins�rer un �l�ment � une position donn�e dans le "code" et d�placer
+ * Cette méthode permet d'insérer un élément à une position donnée dans le "code" et déplacer
  * tous les suivants.
  * Exemple :
  * [0] = A, [1] = B, [2] = C, [3] = D, [4] = E, [5] = F
  * code_insert_at(code, 4, 2) -> [0] = A, [1] = B, [2] = E, [3] = C, [4] = D, [5] = F
  *
- * @param c le code dans lequel ins�rer l'�l�ment
- * @param index_element l'index de l'�l�ment � d�placer
- * @param new_place la nouvelle position de l'�l�ment
+ * @param c le code dans lequel insérer l'élément
+ * @param index_element l'index de l'élément à déplacer
+ * @param new_place la nouvelle position de l'élément
  */
 void code_insert_at(const code *c, const int index_element, const int new_place)
 {

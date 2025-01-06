@@ -20,9 +20,9 @@
 int label_counter = 1;
 
 /**
- * D�clare une fonction i.e. l'ajoute dans la table des symboles.
+ * Déclare une fonction i.e. l'ajoute dans la table des symboles.
  *
- * @param id le nom de la fonction � d�clarer.
+ * @param id le nom de la fonction à déclarer.
  */
 void declare_function(const char *id)
 {
@@ -31,9 +31,9 @@ void declare_function(const char *id)
 }
 
 /**
- * Termine la d�claration d'une fonction. Cette m�thode va g�n�rer les fins des boucles � savoir
- * le +1 pour chaque symbole d'it�ration et va ajouter le goto pour revenir au d�but de la boucle.
- * De plus, cette m�thode d�clare un label de fin de boucle pour chaque boucle.
+ * Termine la déclaration d'une fonction. Cette méthode va générer les fins des boucles à savoir
+ * le +1 pour chaque symbole d'itération et va ajouter le goto pour revenir au début de la boucle.
+ * De plus, cette méthode déclare un label de fin de boucle pour chaque boucle.
  */
 void end_declare_function(void)
 {
@@ -60,8 +60,8 @@ void end_declare_function(void)
 }
 
 /**
- * Cette m�thode est appel�e juste apr�s la d�claration de l'expression de d�part de la boucle.
- * Cette m�thode permet de sauvegarder l'index du "quad" courant pour pouvoir y revenir plus tard.
+ * Cette méthode est appelée juste après la déclaration de l'expression de départ de la boucle.
+ * Cette méthode permet de sauvegarder l'index du "quad" courant pour pouvoir y revenir plus tard.
  */
 void declare_expr_start_iteration(void)
 {
@@ -69,29 +69,29 @@ void declare_expr_start_iteration(void)
 }
 
 /**
- * Cette m�thode est appel�e juste apr�s la d�claration de l'expression de fin de la boucle.
- * Elle permet de d�clarer le symbole de l'it�ration, de g�n�rer la label de d�but de boucle et de g�n�rer
+ * Cette méthode est appelée juste aprés la déclaration de l'expression de fin de la boucle.
+ * Elle permet de déclarer le symbole de l'itération, de générer la label de début de boucle et de générer
  * la comparaison qui permet de savoir si on a fini la boucle.
- * On d�place l'assignation de l'expression de d�but de boucle et la d�claration de label � juste avant le d�but de la boucle.
+ * On déplace l'assignation de l'expression de début de boucle et la déclaration de label à juste avant le début de la boucle.
  * Exemple :
- * [X  ] = Calcul de l'expression de d�part de la boucle avec sauvergarde dans le symbole de l'it�ration
- * [X+1] = D�claration du label de d�but de boucle
+ * [X  ] = Calcul de l'expression de départ de la boucle avec sauvergarde dans le symbole de l'itération
+ * [X+1] = Déclaration du label de début de boucle
  * [X+2] = Calcul de l'expression de fin de la boucle
- * [X+3] = Comparaison entre le symbole de l'it�ration et l'expression de fin de la boucle
+ * [X+3] = Comparaison entre le symbole de l'itération et l'expression de fin de la boucle
  *
- * @param id le symbole de l'it�ration.
- * @param s1 le symbole de d�part de la boucle.
+ * @param id le symbole de l'itération.
+ * @param s1 le symbole de départ de la boucle.
  * @param s2 le symbole de fin de la boucle.
  */
 void declare_iteration(const char *id, symbol *s1, symbol *s2)
 {
-    // D�finition du symbole de l'it�ration
+    // Définition du symbole de l'itération
     const int start_quad = current_function->info.func.iterlist.iters[current_function->info.func.iterlist.size].index_quad_start_expr;
     declare_variable_assign(id, s1);
     symbol *iter_var = symtab_get_symbol(id);
     code_insert_at(current_code, current_code->nextquad - 1, start_quad);
 
-    // D�claration du label de d�but de boucle
+    // Déclaration du label de début de boucle
     char buffer_name[LABEL_BUFFER] = {0};
     char buffer_label[LABEL_BUFFER] = {0};
     snprintf(buffer_name, sizeof(buffer_name), LABEL_FORMAT, label_counter++);
@@ -102,16 +102,16 @@ void declare_iteration(const char *id, symbol *s1, symbol *s2)
     const int last_quad = current_code->nextquad - 1;
     code_insert_at(current_code, last_quad, start_quad + 1);
 
-    // Comparaison entre le symbole de l'it�ration et l'expression de fin de la boucle
+    // Comparaison entre le symbole de l'itération et l'expression de fin de la boucle
     symtab_func_add_iter(current_function, iter_var, iter_label, &current_code->quads[current_code->nextquad]);
     gencode(current_code, QK_CMP_GT, iter_var, s2, NULL); // if iter_var > s2 goto NULL
 }
 
 /**
- * Cette m�thode est appel�e juste apr�s (left cmp right).
+ * Cette méthode est appelée juste après (left cmp right).
  * Elle permet de sauvegarder l'index du "quad" pour le goto si la condition est vraie et de
  * sauvegarder l'index du "quad" pour le goto si la condition est fausse.
- * Elle g�n�re aussi la condition avec un goto NULL et le goto NULL si la condition est fausse.
+ * Elle génère aussi la condition avec un goto NULL et le goto NULL si la condition est fausse.
  * Exemple :
  * [X  ] = gencode(if left cmp right goto NULL)
  * [X+1] = gencode(goto NULL)
@@ -129,10 +129,10 @@ void declare_condition(symbol *left, const cmp_type cmp, symbol *right)
 }
 
 /**
- * Cette m�thode est appel�e juste avant la d�claration du bloc d'instruction concernant la partie "true" de
+ * Cette méthode est appelée juste avant la déclaration du bloc d'instruction concernant la partie "true" de
  * la condition.
- * Elle g�n�re le label de d�but de la partie "true" de la condition et le sauvegarde dans une pile.
- * Elle sauvegarde aussi le num�ro incr�mentale de la condition.
+ * Elle génère le label de début de la partie "true" de la condition et le sauvegarde dans une pile.
+ * Elle sauvegarde aussi le numéro incrémentale de la condition.
  */
 void start_cond_true(void)
 {
@@ -148,13 +148,13 @@ void start_cond_true(void)
 }
 
 /**
- * Cette m�thode est appel�e juste apr�s la d�claration du bloc d'instruction concernant la partie "true" de
+ * Cette méthode est appelée juste après la déclaration du bloc d'instruction concernant la partie "true" de
  * la condition.
- * Elle d�pile l'index du "quad" qui permet d'obtenir le "gencode(left cmp right goto NULL)" et remplace le NULL par
- * le label de d�but de la partie "true" de la condition.
+ * Elle dépile l'index du "quad" qui permet d'obtenir le "gencode(left cmp right goto NULL)" et remplace le NULL par
+ * le label de début de la partie "true" de la condition.
  * Elle sauvegarde aussi dans une pile l'index du "quad" qui permettra de sauter la partie "false" de la condition.
  *
- * @param bloc_instr_empty true si le bloc d'instruction pr�c�dent est vide, false sinon.
+ * @param bloc_instr_empty true si le bloc d'instruction précédent est vide, false sinon.
  */
 void finish_cond_true(bool bloc_instr_empty)
 {
@@ -166,9 +166,9 @@ void finish_cond_true(bool bloc_instr_empty)
 }
 
 /**
- * Cette m�thode est appel�e juste avant la d�claration du bloc d'instruction concernant la partie "false" de
+ * Cette méthode est appelée juste avant la déclaration du bloc d'instruction concernant la partie "false" de
  * la condition.
- * Elle d�clare le label de d�but de la partie "false" de la condition et le sauvegarde dans une pile.
+ * Elle déclare le label de début de la partie "false" de la condition et le sauvegarde dans une pile.
  */
 void start_cond_false(void)
 {
@@ -184,13 +184,13 @@ void start_cond_false(void)
 }
 
 /**
- * Cette m�thode est appel�e juste apr�s la d�claration du bloc d'instruction concernant la partie "false" de la
+ * Cette méthode est appelée juste aprés la déclaration du bloc d'instruction concernant la partie "false" de la
  * condition.
- * Elle d�pile l'index du "quad" qui permet d'obtenir le "gencode(goto NULL)" utilis� dans le cas ou la condtion
- * est fausse et remplace le NULL par le label de d�but de la partie "false" de la condition.
- * Elle d�clare aussi un label de fin de condition qui sera utilis� dans le cas ou la condition est vraie.
+ * Elle dépile l'index du "quad" qui permet d'obtenir le "gencode(goto NULL)" utilisé dans le cas ou la condtion
+ * est fausse et remplace le NULL par le label de début de la partie "false" de la condition.
+ * Elle déclare aussi un label de fin de condition qui sera utilisé dans le cas ou la condition est vraie.
  *
- * @param bloc_instr_empty true si le bloc d'instruction pr�c�dent est vide, false sinon.
+ * @param bloc_instr_empty true si le bloc d'instruction précédent est vide, false sinon.
  */
 void finish_cond_false(bool bloc_instr_empty)
 {
@@ -212,10 +212,10 @@ void finish_cond_false(bool bloc_instr_empty)
 }
 
 /**
- * Cette m�thode est appel�e juste avant la d�claration des arguments d'une fonction.
- * Elle permet de s�lectionner le type d'argument pour que les arguments d�clar�s apr�s soient de ce type.
+ * Cette méthode est appelée juste avant la déclaration des arguments d'une fonction.
+ * Elle permet de sélectionner le type d'argument pour que les arguments déclarés après soient de ce type.
  *
- * @param type le type d'argument qui va �tre d�clar�.
+ * @param type le type d'argument qui va être déclaré.
  */
 void select_arglist_type(const args_type type)
 {
@@ -223,8 +223,8 @@ void select_arglist_type(const args_type type)
 }
 
 /**
- * Cette m�thode est appel� pour chaque d�claration d'un argument de type ID.
- * Elle va d�clarer la variable pour qu'elle soit ajout� � la table des symboles et va demander � ajouter
+ * Cette méthode est appelée pour chaque déclaration d'un argument de type ID.
+ * Elle va déclarer la variable pour qu'elle soit ajouté à la table des symboles et va demander à ajouter
  * ce symbole aux arguments de la fonction courante.
  *
  * @param id l'id de l'argument
