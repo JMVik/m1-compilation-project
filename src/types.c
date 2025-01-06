@@ -25,6 +25,28 @@ quad_kind op_type_to_quad_kind(const op_type type)
     }
 }
 
+quad_kind cmp_type_to_quad_kind(const cmp_type type)
+{
+    switch (type)
+    {
+    case CMP_GREATER:
+        return QK_CMP_GT;
+    case CMP_LESS:
+        return QK_CMP_LT;
+    case CMP_LESS_EQUAL:
+        return QK_CMP_LE;
+    case CMP_EQUAL:
+        return QK_CMP_EQ;
+    case CMP_NOT_EQUAL:
+        return QK_CMP_NE;
+    case CMP_GREATER_EQUAL:
+        return QK_CMP_GE;
+    default:
+        fprintf(stderr, "TYPES_ERROR : Unknown cmp_type to quad_kind\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
 op_type quad_kind_to_op_type(const quad_kind kind)
 {
     switch (kind)
@@ -47,12 +69,22 @@ op_type quad_kind_to_op_type(const quad_kind kind)
     }
 }
 
-cmp_type quad_kind_to_cmp_type(quad_kind kind)
+cmp_type quad_kind_to_cmp_type(const quad_kind kind)
 {
     switch (kind)
     {
     case QK_CMP_GT:
         return CMP_GREATER;
+    case QK_CMP_LT:
+        return CMP_LESS;
+    case QK_CMP_LE:
+        return CMP_LESS_EQUAL;
+    case QK_CMP_EQ:
+        return CMP_EQUAL;
+    case QK_CMP_NE:
+        return CMP_NOT_EQUAL;
+    case QK_CMP_GE:
+        return CMP_GREATER_EQUAL;
     default:
         fprintf(stderr, "TYPES_ERROR : Unknown quad_kind to cmp_type\n");
         exit(EXIT_FAILURE);
@@ -114,10 +146,20 @@ char *quad_kind_to_string(const quad_kind kind)
         return "CALLPRINTSTR";
     case QK_GOTO:
         return "GOTO";
-    case QK_CMP_GT:
-        return "CMP_GT";
     case QK_LABEL:
         return "LABEL";
+    case QK_CMP_GT:
+        return "CMP_GT";
+    case QK_CMP_LT:
+        return "CMP_LT";
+    case QK_CMP_GE:
+        return "CMP_GE";
+    case QK_CMP_LE:
+        return "CMP_LE";
+    case QK_CMP_EQ:
+        return "CMP_EQ";
+    case QK_CMP_NE:
+        return "CMP_NE";
     default:
         return "Unknown quad_kind";
     }

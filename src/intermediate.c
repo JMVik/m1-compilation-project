@@ -24,6 +24,7 @@ static void generate_operation_f(const quad *q);
 static void generate_operation_symbol_f(const char *reg, const symbol *sym);
 static void generate_comparison(const quad *q);
 static void generate_comparison_i(const quad *q);
+static void generate_comparison_f(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -99,6 +100,11 @@ static void generate_code(void)
             mips_declare_label(q->s1->info.label);
             break;
         case QK_CMP_GT:
+        case QK_CMP_GE:
+        case QK_CMP_LT:
+        case QK_CMP_LE:
+        case QK_CMP_EQ:
+        case QK_CMP_NE:
             generate_comparison(q);
             break;
         case QK_GOTO:
@@ -261,6 +267,8 @@ static void generate_comparison(const quad *q)
 {
     if (q->s1->type == VT_INT)
         generate_comparison_i(q);
+    else if (q->s1->type == VT_FLOAT)
+        generate_comparison_f(q);
 }
 
 static void generate_comparison_i(const quad *q)
@@ -268,4 +276,11 @@ static void generate_comparison_i(const quad *q)
     generate_operation_symbol_i("$a0", q->s1);
     generate_operation_symbol_i("$a1", q->s2);
     mips_add_comparison_i("$a0", "$a1", q->s3->info.label, quad_kind_to_cmp_type(q->kind));
+}
+
+static void generate_comparison_f(const quad *q)
+{
+    generate_operation_symbol_f("$f10", q->s1);
+    generate_operation_symbol_f("$f11", q->s2);
+    mips_add_comparison_f("$f10", "$f11", q->s3->info.label, quad_kind_to_cmp_type(q->kind));
 }

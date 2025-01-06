@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-#define MAX_ITER_FUNC 16
-
 typedef struct symbol symbol;
 
 typedef struct quad
@@ -49,10 +47,31 @@ typedef struct iterlist
     int size;
 } iterlist;
 
+typedef struct stack_cond
+{
+    symbol **labels;
+    int *quad_indexes;
+    int capacity;
+    int size;
+} stack_cond;
+
+typedef struct stack_int
+{
+    int *values;
+    int capacity;
+    int size;
+} stack_int;
+
 typedef struct sym_func
 {
     code *code;
     iterlist iterlist;
+    int cond_counter;
+
+    stack_cond stack_cond_true;
+    stack_cond stack_cond_false;
+    stack_int stack_cond_counter;
+    stack_int stack_end_cond;
 } sym_func;
 
 typedef union sym_info
@@ -90,6 +109,10 @@ symbol *symtab_get_symbol_const_float_by_value(float value);
 symbol *symtab_get_func_symbols(int *size);
 symbol *symtab_get_temp(var_type type);
 void symtab_add_iter_to_func(symbol *func, symbol *sym_iter, symbol *sym_start, symbol *sym_end, symbol *sym_label, quad *q);
+void symtab_func_add_to_stack_true(symbol *func, int quad);
+void symtab_func_add_to_stack_false(symbol *func, int quad);
+void symtab_func_add_cond_counter(symbol *func, int cond_counter);
+void symtab_func_add_end_cond(symbol *func, int end_cond);
 
 void symtab_print(void);
 

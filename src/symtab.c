@@ -14,8 +14,12 @@ code *current_code = NULL;
 #define SYMTAB_INIT_CAPACITY 1024
 #define CODE_INIT_CAPACITY 1024
 #define SYM_FUNC_ITER_CAPACITY 32
+#define SYM_FUNC_STACK_COND_CAPACITY 32
 
 int temp_counter = 1;
+
+static void symtab_init_func(symbol *func);
+static void symtab_free_func(const symbol *func);
 
 void symtab_init(void)
 {
@@ -50,8 +54,7 @@ void symtab_free(void)
             free(st->symbols[i].info.var.value.sval);
             break;
         case VT_FUNCTION:
-            code_free(st->symbols[i].info.func.code);
-            free(st->symbols[i].info.func.iterlist.iters);
+            symtab_free_func(&st->symbols[i]);
             break;
         case VT_LABEL:
             free(st->symbols[i].info.label);
@@ -69,16 +72,7 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
     switch (type)
     {
     case VT_FUNCTION:
-        st->symbols[st->size].info.func.code = code_new();
-        current_code = st->symbols[st->size].info.func.code;
-        st->symbols[st->size].info.func.iterlist.size = 0;
-        st->symbols[st->size].info.func.iterlist.capacity = SYM_FUNC_ITER_CAPACITY;
-        st->symbols[st->size].info.func.iterlist.iters = malloc(SYM_FUNC_ITER_CAPACITY * sizeof(iter));
-        if (st->symbols[st->size].info.func.iterlist.iters == NULL)
-        {
-            fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function iterations.\n");
-            exit(EXIT_FAILURE);
-        }
+        symtab_init_func(&st->symbols[st->size]);
         break;
     case VT_INT:
         st->symbols[st->size].info.var.value.ival = 0;
@@ -154,12 +148,41 @@ symbol *symtab_get_temp(const var_type type)
 
 void symtab_add_iter_to_func(symbol *func, symbol *sym_iter, symbol *sym_start, symbol *sym_end, symbol *sym_label, quad *q)
 {
+    // TODO: realloc if needed
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_iter = sym_iter;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_start = sym_start;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_end = sym_end;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_label = sym_label;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].quad_goto = q;
     func->info.func.iterlist.size++;
+}
+
+void symtab_func_add_to_stack_true(symbol *func, const int quad)
+{
+    // TODO: realloc if needed
+    func->info.func.stack_cond_true.quad_indexes[func->info.func.stack_cond_true.size] = quad;
+    func->info.func.stack_cond_true.size++;
+}
+
+void symtab_func_add_to_stack_false(symbol *func, const int quad)
+{
+    // TODO: realloc if needed
+    func->info.func.stack_cond_false.quad_indexes[func->info.func.stack_cond_false.size] = quad;
+    func->info.func.stack_cond_false.size++;
+}
+
+void symtab_func_add_cond_counter(symbol *func, const int cond_counter)
+{
+    // TODO: realloc if needed
+    func->info.func.stack_cond_counter.values[func->info.func.stack_cond_counter.size] = cond_counter;
+    func->info.func.stack_cond_counter.size++;
+}
+
+void symtab_func_add_end_cond(symbol *func, const int end_cond)
+{
+    // TODO: realloc if needed
+    func->info.func.stack_end_cond.values[func->info.func.stack_end_cond.size] = end_cond;
+    func->info.func.stack_end_cond.size++;
 }
 
 void symtab_print(void)
@@ -186,7 +209,7 @@ void symtab_print(void)
             printf("  [%3d] | %16s | %12s | %s\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type), st->symbols[i].info.label);
             break;
         default:
-            printf("  [%3d] | %16s | %12s | x\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
+            printf("  [%3d] | %16s | %12s | ?\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
             break;
         }
     }
@@ -259,4 +282,75 @@ void code_print(const code *c)
                c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
                c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
     }
+}
+
+static void symtab_init_func(symbol *func)
+{
+    func->info.func.code = code_new();
+    current_code = func->info.func.code;
+    func->info.func.iterlist.size = 0;
+    func->info.func.iterlist.capacity = SYM_FUNC_ITER_CAPACITY;
+    func->info.func.cond_counter = 0;
+    func->info.func.iterlist.iters = malloc(SYM_FUNC_ITER_CAPACITY * sizeof(iter));
+    if (func->info.func.iterlist.iters == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function iterations.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_cond_true.size = 0;
+    func->info.func.stack_cond_true.capacity = SYM_FUNC_STACK_COND_CAPACITY;
+    func->info.func.stack_cond_true.labels = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(symbol *));
+    if (func->info.func.stack_cond_true.labels == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_cond_true.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_cond_true.quad_indexes = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(int));
+    if (func->info.func.stack_cond_true.quad_indexes == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_cond_true quad_indexes.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_cond_false.size = 0;
+    func->info.func.stack_cond_false.capacity = SYM_FUNC_STACK_COND_CAPACITY;
+    func->info.func.stack_cond_false.labels = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(symbol *));
+    if (func->info.func.stack_cond_false.labels == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_cond_false.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_cond_false.quad_indexes = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(int));
+    if (func->info.func.stack_cond_false.quad_indexes == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_cond_false quad_indexes.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_cond_counter.size = 0;
+    func->info.func.stack_cond_counter.capacity = SYM_FUNC_STACK_COND_CAPACITY;
+    func->info.func.stack_cond_counter.values = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(int));
+    if (func->info.func.stack_cond_counter.values == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_cond_counter.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.stack_end_cond.size = 0;
+    func->info.func.stack_end_cond.capacity = SYM_FUNC_STACK_COND_CAPACITY;
+    func->info.func.stack_end_cond.values = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(int));
+    if (func->info.func.stack_end_cond.values == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_end_cond.\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
+static void symtab_free_func(const symbol *func)
+{
+    code_free(func->info.func.code);
+    free(func->info.func.iterlist.iters);
+    free(func->info.func.stack_cond_true.labels);
+    free(func->info.func.stack_cond_true.quad_indexes);
+    free(func->info.func.stack_cond_false.labels);
+    free(func->info.func.stack_cond_false.quad_indexes);
+    free(func->info.func.stack_cond_counter.values);
+    free(func->info.func.stack_end_cond.values);
 }

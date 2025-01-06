@@ -2,6 +2,7 @@
     #include <stdio.h>
     #include <stdlib.h>
     #include <string.h>
+    #include <stdbool.h>
     #include "src/symtab.h"
     #include "src/actions.h"
     #include "src/intermediate.h"
@@ -22,11 +23,12 @@
     cmp_type cmp;
     op_type op;
     struct symbol* sym_ptr;
+    int is_empty;
 }
 
 %token KWPROG KWDEF KWLOC KWREC KWDOM KWPRINTSTR KWPRINT KWREAD KWPIN KWPOUT KWPINOUT KWIN KWRANGE
 %token Main 
-%token TCMP
+%token <cmp> TCMP
 %token <sval> ID STRING
 %token <ival> TINT
 %token <fval> TFLOAT
@@ -34,6 +36,7 @@
 %type <op> OP_ASSIGN
 %type <sval> CALL ARRAYREF
 %type <sym_ptr> E F T
+%type <is_empty> B
 
 %right '='
 %left '+' '-'
@@ -124,7 +127,7 @@ REC:
 
 BLOCKINST:
       '{' LISTEI '}' 
-    | I
+    | I 
     ;
 
 LISTEI:
@@ -195,14 +198,14 @@ F:
     ;
 
 COND:
-    E TCMP E
-    '?' B
-    ':' B
+    E TCMP E { declare_condition($1, $2, $3); }
+    '?' { start_cond_true();  } B { finish_cond_true($7);  }
+    ':' { start_cond_false(); } B { finish_cond_false($11); }
     ;
 
 B: 
-      BLOCKINST 
-    | /* ε */
+      BLOCKINST { $$ = false; }
+    | /* ε */   { $$ = true; }
     ;
 %%
 
