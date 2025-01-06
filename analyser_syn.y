@@ -117,7 +117,7 @@ LDECL:
     ;
 
 DECL:
-      ID        { declare_variable($1);            }
+      ID        { declare_variable($1, true);      }
     | ID '=' E  { declare_variable_assign($1, $3); }
     ;
 
@@ -233,8 +233,9 @@ int main(int argc, char **argv)
     else
         generate_mips("output.s");
 
-    code_print(current_code);
+#if DEBUG
     symtab_print();
+#endif 
     symtab_free();
     error_logger_free();
     

@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+#include <stdbool.h>
+
 typedef struct symbol symbol;
 
 typedef struct quad
@@ -86,6 +88,7 @@ typedef struct symbol
     char *name;
     var_type type;
     sym_info info;
+    bool has_already_been_declared;
 } symbol;
 
 typedef struct symtab

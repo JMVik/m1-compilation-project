@@ -5,15 +5,21 @@
 #include "../symtab.h"
 #include "../error_logger.h"
 
-void declare_variable(const char *id)
+void declare_variable(const char *id, const bool from_loc)
 {
-    const symbol *sym = symtab_get_symbol(id);
-    if (sym != NULL)
+    symbol *sym = symtab_get_symbol(id);
+    if (sym != NULL && sym->has_already_been_declared)
     {
-        error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+        if (sym->has_already_been_declared)
+        {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            return;
+        }
+        sym->has_already_been_declared = from_loc;
         return;
     }
-    symtab_add_symbol(id, VT_INT);
+    sym = symtab_add_symbol(id, VT_INT);
+    sym->has_already_been_declared = from_loc;
 }
 
 void declare_variable_assign(const char *id, symbol *value)

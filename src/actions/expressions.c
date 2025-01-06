@@ -70,6 +70,19 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     else
         res_type = left_int ? VT_TEMP_INT : VT_TEMP_FLOAT;
 
+    switch (op)
+    {
+    case OP_MOD:
+    case OP_DIV:
+        if ((right->type == VT_CONSTANT_INT && right->info.var.value.ival == 0) ||
+            (right->type == VT_CONSTANT_FLOAT && right->info.var.value.fval == 0.0f))
+        {
+            error_logger_add(ERR_DIV_BY_ZERO);
+            return NULL;
+        }
+        break;
+    }
+
     symbol *tmp = symtab_get_temp(res_type);
     gencode(current_code, op_type_to_quad_kind(op), tmp, left, right);
     return tmp;

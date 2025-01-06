@@ -69,6 +69,7 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
 {
     st->symbols[st->size].name = strdup(name);
     st->symbols[st->size].type = type;
+    st->symbols[st->size].has_already_been_declared = false;
     switch (type)
     {
     case VT_FUNCTION:
@@ -112,7 +113,7 @@ symbol *symtab_get_symbol_const_int_by_value(const int value)
 symbol *symtab_get_symbol_const_float_by_value(const float value)
 {
     for (int i = 0; i < st->size; i++)
-        if (st->symbols[i].type == VT_FLOAT && st->symbols[i].info.var.value.fval == value)
+        if (st->symbols[i].type == VT_CONSTANT_FLOAT && st->symbols[i].info.var.value.fval == value)
             return &st->symbols[i];
     return NULL;
 }

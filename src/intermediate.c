@@ -68,6 +68,10 @@ static void generate_functions(void)
         mips_add_function(funcs[i].name);
         mips_set_current_function(funcs[i].name);
         code_generating = funcs[i].info.func.code;
+#if DEBUG
+        printf("Code for function %s\n", funcs[i].name);
+        code_print(code_generating);
+#endif
         generate_code();
     }
     free(funcs);
