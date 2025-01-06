@@ -234,9 +234,6 @@ int main(int argc, char **argv)
     else
         generate_mips("output.s");
 
-#if DEBUG
-    symtab_print();
-#endif 
     symtab_free();
     error_logger_free();
     

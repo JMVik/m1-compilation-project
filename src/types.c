@@ -174,6 +174,8 @@ char *quad_kind_to_string(const quad_kind kind)
         return "SAVE_RA";
     case QK_RETURN:
         return "RETURN";
+    case QK_RESTORE_RA:
+        return "RESTORE_RA";
     default:
         return "Unknown quad_kind";
     }

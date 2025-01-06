@@ -92,7 +92,7 @@ void mips_restore_var_from_stack_f(const char *name, int offset);
 
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);
-//TODO: ne pas avoir de symbol comme paramètres pour ces deux fonctions
+//TODO: ne pas avoir de symbol comme paramÃ¨tres pour ces deux fonctions
 void mips_print_id(const symbol *sym);
 void mips_read_var(const symbol *sym);
 

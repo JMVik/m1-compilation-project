@@ -1,0 +1,51 @@
+prog 2mm {
+  def Inita { [in: N; out: A]
+    Rec: {
+        A = N - 1;
+        printstr("Inita")
+    }
+  }
+  
+  def Initb { [in: N; out: B]
+    Rec: {
+        B = N + 1;
+        printstr("Initb")
+    }
+  }  
+  
+  def Initc { [in: N; out: C]
+    Rec: {
+        C = N * 2;
+        printstr("Initc")
+    }
+  }  
+  
+  def Initd { [in: N; out: D]
+    Rec: {
+        D = N / 2;
+        printstr("Initd")
+    }
+  }     
+
+  def Eq1 { [in: A, B, N; out: resEq1]
+    Rec: { 
+        resEq1 = A + B + N;
+        printstr("Eq1")
+    }
+  }
+  
+  def Eq2 { [in: C, resEq1, N; inout: D]
+    Rec: { 
+        printstr("Eq2");
+        D += N + C + resEq1
+    }
+  }  
+  
+  def Main {
+      Loc: N=50
+      Rec: {
+        printstr("Le res est : ");
+        print(Eq2(Initc(),Eq1(Inita(),Initb()),Initd()))
+      }
+  }
+}

@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../error_logger.h"
+
 #define LABEL_LOOP_FORMAT "%s_loop%d"
 #define END_LABEL_LOOP_FORMAT "%s_endloop%d"
 #define LABEL_COND_TRUE_FORMAT "%s_condtrue%d"
@@ -294,7 +296,8 @@ void call_function(const char *id)
     symbol *sym = symtab_get_symbol(id);
     if (sym == NULL)
     {
-        sym = symtab_add_symbol(id, VT_FUNCTION);
+        error_logger_add(ERR_FUNC_NEVER_DECLARED, id);
+        return;
     }
     gencode(current_code, QK_CALL, sym, NULL, NULL);
 }

@@ -66,6 +66,7 @@ void mips_create_output(void)
     output->main.size = 0;
     output->main.capacity = MIPS_FUNC_INIT_CAPACITY;
     output->main.instr = malloc(output->main.capacity * sizeof(char *));
+    output->main.name = strdup("Main");
     if (output->main.instr == NULL)
     {
         fprintf(stderr, "MIPS_ERROR : Failed to allocate memory for mips_output main.\n");
@@ -112,6 +113,7 @@ void mips_free(void)
     for (int i = 0; i < output->main.size; i++)
         free(output->main.instr[i]);
     free(output->main.instr);
+    free(output->main.name);
 
     for (int i = 0; i < output->functions.size; i++)
     {
@@ -527,9 +529,19 @@ void mips_read_var(const symbol *sym)
 
 void add_instruction(const char *instr)
 {
+    if (mips_current_function->size == mips_current_function->capacity)
+    {
+        mips_current_function->capacity *= 2;
+        mips_current_function->instr = realloc(mips_current_function->instr, mips_current_function->capacity * sizeof(char*));
+        if (mips_current_function->instr == NULL)
+        {
+            fprintf(stderr, "MIPS_ERROR : Failed to reallocate memory for mips_current_function instr.\n");
+            exit(EXIT_FAILURE);
+        }
+    }
     mips_current_function->instr[mips_current_function->size++] = strdup(instr);
 }
-
+ 
 void add_syscall(void)
 {
     add_instruction("syscall");
