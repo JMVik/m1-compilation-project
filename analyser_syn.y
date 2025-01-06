@@ -45,7 +45,8 @@
 
 %%
 PROG:
-    KWPROG ID '{' LFONC KWDEF Main '{' LOCDOMREC '}' '}'
+    KWPROG ID '{' LFONC KWDEF Main { declare_function("Main"); }
+    '{' LOCDOMREC '}' '}'
     ;
 
 LFONC:
@@ -70,9 +71,9 @@ ARGS:
     ;
 
 SECTIONARGS:
-      KWPIN ARGLIST
-    | KWPOUT ARGLIST
-    | KWPINOUT ARGLIST
+      KWPIN    { select_arglist_type(ARGS_IN);    } ARGLIST
+    | KWPOUT   { select_arglist_type(ARGS_OUT);   } ARGLIST
+    | KWPINOUT { select_arglist_type(ARGS_INOUT); } ARGLIST
     ;
 
 LARGS:
@@ -86,7 +87,7 @@ ARGLIST:
     ;
 
 ELTARG:
-    ID
+    ID  { declare_argument($1); }
     ;
 
 DOM:
@@ -140,21 +141,21 @@ I:
     | ARRAYREF OP_ASSIGN E
     | KWPRINTSTR '(' STRING ')' { printstr($3);              }
     | KWPRINT '(' ID ')'        { printid($3);               }
-    | KWPRINT '(' CALL ')'
+    | KWPRINT '(' CALL ')'      { printcall($3);             }
     | KWPRINT '(' ARRAYREF ')'
     | KWREAD '(' ID ')'         { readid($3);                }
-    | CALL
+    | CALL                      { call_function($1);         }
     ;
 
 CALL:
-      ID '(' LCALL ')'
-    | ID '(' ')'
+      ID '(' LCALL ')' { $$ = $1; }
+    | ID '(' ')'       { $$ = $1; }
     ;
 
 LCALL:
-      LCALL ',' CALL 
+      LCALL ',' CALL      { call_function($3); }
     | LCALL ',' PRECINST 
-    | CALL 
+    | CALL                { call_function($1); }
     | PRECINST 
     ;
 

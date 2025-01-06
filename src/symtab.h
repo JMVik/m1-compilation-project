@@ -34,12 +34,10 @@ typedef struct sym_var
 
 typedef struct iter
 {
-    symbol *sym_iter;
-    symbol *sym_start;
-    symbol *sym_end;
-    symbol *sym_label;
-    quad *quad_goto;
-    int index_quad_start_expr;
+    symbol *sym_iter;          // Le symbole de l'it�rateur
+    symbol *sym_label;         // Le label pour revenir au d�but de la boucle
+    quad *quad_goto;           // Le quad de la comparaison de la condition de la boucle
+    int index_quad_start_expr; // Index du quad de l'expression de d�part
 } iter;
 
 typedef struct iterlist
@@ -51,8 +49,8 @@ typedef struct iterlist
 
 typedef struct stack_cond
 {
-    symbol **labels;
-    int *quad_indexes;
+    symbol **labels;   // Les labels des conditions
+    int *quad_indexes; // Les indexes des quads de la condition
     int capacity;
     int size;
 } stack_cond;
@@ -64,6 +62,14 @@ typedef struct stack_int
     int size;
 } stack_int;
 
+typedef struct arglist
+{
+    args_type type;
+    symbol **args;
+    int capacity;
+    int size;
+} arglist;
+
 typedef struct sym_func
 {
     code *code;
@@ -74,13 +80,18 @@ typedef struct sym_func
     stack_cond stack_cond_false;
     stack_int stack_cond_counter;
     stack_int stack_end_cond;
+
+    args_type selected_args_type;
+    arglist args_in;
+    arglist args_out;
+    arglist args_inout;
 } sym_func;
 
 typedef union sym_info
 {
-    sym_var var;   // Only used for variables
-    sym_func func; // Only used for functions
-    char *label;   // Only used for labels
+    sym_var var;   // Seulement pour les variables
+    sym_func func; // Seulement pour les fonctions
+    char *label;   // Seulement pour les labels
 } sym_info;
 
 typedef struct symbol
@@ -111,13 +122,15 @@ symbol *symtab_get_symbol_const_int_by_value(int value);
 symbol *symtab_get_symbol_const_float_by_value(float value);
 symbol *symtab_get_func_symbols(int *size);
 symbol *symtab_get_temp(var_type type);
-void symtab_add_iter_to_func(symbol *func, symbol *sym_iter, symbol *sym_start, symbol *sym_end, symbol *sym_label, quad *q);
+void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, quad *q);
 void symtab_func_add_to_stack_true(symbol *func, int quad);
 void symtab_func_add_to_stack_false(symbol *func, int quad);
 void symtab_func_add_cond_counter(symbol *func, int cond_counter);
 void symtab_func_add_end_cond(symbol *func, int end_cond);
+void symtab_func_add_arg(symbol *func, args_type type, symbol *arg);
 
 void symtab_print(void);
+void symtab_func_print_args(const symbol *func);
 
 code *code_new(void);
 void code_free(code *c);

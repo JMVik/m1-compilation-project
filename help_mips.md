@@ -160,54 +160,53 @@ Et pour un tableau 3D tab\[m\]\[n\]\[o\] ou l'on veut accéder à la case tab\[i
 Exemple de condition : `N == 5 ? A : B` avec A et B qui sont des blocs d'instructions.
 ```mips
 func:
-    lw $a0, N                # On charge N dans $a0
-    li $a1, 5                # On charge 5 dans $a1
-    bne $a0, $a1, func_cond0 # On inverse la comparaison
-    ...                      # A
-    j func_end_cond0         # On saute la condition B
-func_cond0:                  # Label pour le "else"
-    ...                      # B 
-func_end_cond0:              # Label pour la fin de la condition
-    ...                      # Suite
+    lw $a0, N                    # On charge N dans $a0
+    li $a1, 5                    # On charge 5 dans $a1
+    beq $a0, $a1, func_condtrue0 # On effectue la comparaison
+    j func_condfalse0           
+func_condtrue0:              
+    ...                          # A
+    j func_endcond0 
+func_condfalse0:      
+    ...                          # B     
+func_end_cond0:                  # Label pour la fin de la condition
+    ...                          # Suite
 ```
 
 Exemple de condition à deux étages : `N == 5 ? {N > 6 ? A : B} : {N == 6 ? C : D}` avec A, B, C et D qui sont des blocs d'instructions.
 ```mips
 func:
-    lw $a0, N
-    li $a1, 5
-    bne $a0, $a1, func_cond0
+    lw $a0, N                    # On charge N dans $a0
+    li $a1, 5                    # On charge 5 dans $a1
+    beq $a0, $a1, func_condtrue0 # On effectue la première comparaison
+    j func_condfalse0
 
-        # Si N == 5
-        lw $a0, N
-        li $a1, 6
-        ble $a0, $a1, func_cond1 
-            # Si N > 6
-            ...                      # A
-            j func_end_cond1
-        func_cond1:
-            # Sinon
-            ...                      # B
-            j func_end_cond1
-        func_end_cond1:
-            j func_end_cond0
+func_condtrue0:
+    lw $a0, N                    # On charge N dans $a0
+    li $a1, 6                    # On charge 6 dans $a1
+    bgt $a0, $a1, func_condtrue1 # On effectue la deuxième comparaison
+    j func_condfalse1
+func_condtrue1:
+    ...                          # A
+    j func_endcond1
+func_condfalse1:
+    ...                          # B
+func_endcond1:
+    j func_endcond0 
 
-        # Sinon
-        func_cond0:
-            lw $a0, N
-            li $a1, 6
-            bne $a0, $a1, func_cond2
-            # Si N == 6
-            ...                      # C
-            j func_end_cond2
-        func_cond2:
-            # Sinon
-            ...                      # D
-            j func_end_cond2
-        func_end_cond2:
-            j func_end_cond0
+func_condfalse0:
+    lw $a0, N                    # On charge N dans $a0
+    li $a1, 6                    # On charge 6 dans $a1
+    beq $a0, $a1, func_condtrue2 # On effectue la troisième comparaison
+    j func_condfalse2
+func_condtrue2:       
+    ...                          # C
+    j func_endcond2
+func_condfalse2:
+    ...                          # D
+func_endcond2:
 
-    func_end_cond0:
-    ...                      # Suite    
+func_endcond0:
+    ...                          # Suite
 
 ```

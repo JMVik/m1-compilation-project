@@ -15,6 +15,7 @@ code *current_code = NULL;
 #define CODE_INIT_CAPACITY 1024
 #define SYM_FUNC_ITER_CAPACITY 32
 #define SYM_FUNC_STACK_COND_CAPACITY 32
+#define SYM_FUNC_ARGS_CAPACITY 32
 
 int temp_counter = 1;
 
@@ -37,8 +38,6 @@ void symtab_init(void)
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for symtab symbols.\n");
         exit(EXIT_FAILURE);
     }
-    current_function = symtab_add_symbol("Main", VT_FUNCTION);
-    current_code = current_function->info.func.code;
 }
 
 void symtab_free(void)
@@ -118,6 +117,14 @@ symbol *symtab_get_symbol_const_float_by_value(const float value)
     return NULL;
 }
 
+/**
+ * Cette m�thode permet d'obtenir une liste de tous les symboles de type "VT_FUNCTION".
+ * Elle retournera un tableau allou� dynamiquement, il est de la responsabilit� de l'appelant
+ * de le free. Elle remplira aussi la taille de ce tableau via la varaible "size"
+ *
+ * @param size [IN/OUT] la taille du tableau retourn�
+ * @return un tableau de symboles de type "VT_FUNCTION" allou� dynamiquement
+ */
 symbol *symtab_get_func_symbols(int *size)
 {
     int count = 0;
@@ -128,7 +135,7 @@ symbol *symtab_get_func_symbols(int *size)
     symbol *symbols = malloc(count * sizeof(symbol));
     if (symbols == NULL)
     {
-        fprintf(stderr, "Failed to allocate memory for function symbols.\n");
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function symbols.\n");
         exit(EXIT_FAILURE);
     }
 
@@ -147,12 +154,10 @@ symbol *symtab_get_temp(const var_type type)
     return symtab_add_symbol(buffer_name, type);
 }
 
-void symtab_add_iter_to_func(symbol *func, symbol *sym_iter, symbol *sym_start, symbol *sym_end, symbol *sym_label, quad *q)
+void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, quad *q)
 {
     // TODO: realloc if needed
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_iter = sym_iter;
-    func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_start = sym_start;
-    func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_end = sym_end;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_label = sym_label;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].quad_goto = q;
     func->info.func.iterlist.size++;
@@ -186,6 +191,26 @@ void symtab_func_add_end_cond(symbol *func, const int end_cond)
     func->info.func.stack_end_cond.size++;
 }
 
+void symtab_func_add_arg(symbol *func, const args_type type, symbol *arg)
+{
+    // TODO: realloc if needed
+    switch (type)
+    {
+    case ARGS_IN:
+        func->info.func.args_in.args[func->info.func.args_in.size] = arg;
+        func->info.func.args_in.size++;
+        break;
+    case ARGS_OUT:
+        func->info.func.args_out.args[func->info.func.args_out.size] = arg;
+        func->info.func.args_out.size++;
+        break;
+    case ARGS_INOUT:
+        func->info.func.args_inout.args[func->info.func.args_inout.size] = arg;
+        func->info.func.args_inout.size++;
+        break;
+    }
+}
+
 void symtab_print(void)
 {
     printf("Symbol table:\n");
@@ -213,6 +238,56 @@ void symtab_print(void)
             printf("  [%3d] | %16s | %12s | ?\n", i, st->symbols[i].name, var_type_to_string(st->symbols[i].type));
             break;
         }
+    }
+}
+
+void symtab_func_print_args(const symbol *func)
+{
+    printf("  ARGS:\n");
+
+    if (func->info.func.args_in.size == 0)
+        printf("    %5s : NONE\n", "IN");
+    else
+    {
+        printf("    %5s : [", "IN");
+        for (int i = 0; i < func->info.func.args_in.size; i++)
+        {
+            if (i == func->info.func.args_in.size - 1)
+                printf("%s (%s)]", func->info.func.args_in.args[i]->name, var_type_to_string(func->info.func.args_in.args[i]->type));
+            else
+                printf("%s (%s), ", func->info.func.args_in.args[i]->name, var_type_to_string(func->info.func.args_in.args[i]->type));
+        }
+        printf("\n");
+    }
+
+    if (func->info.func.args_out.size == 0)
+        printf("    %5s : NONE\n", "OUT");
+    else
+    {
+        printf("    %5s : [", "OUT");
+        for (int i = 0; i < func->info.func.args_out.size; i++)
+        {
+            if (i == func->info.func.args_out.size - 1)
+                printf("%s (%s)]", func->info.func.args_out.args[i]->name, var_type_to_string(func->info.func.args_out.args[i]->type));
+            else
+                printf("%s (%s),", func->info.func.args_out.args[i]->name, var_type_to_string(func->info.func.args_out.args[i]->type));
+        }
+        printf("\n");
+    }
+
+    if (func->info.func.args_inout.size == 0)
+        printf("    %5s : NONE\n", "INOUT");
+    else
+    {
+        printf("    %5s : [", "INOUT");
+        for (int i = 0; i < func->info.func.args_inout.size; i++)
+        {
+            if (i == func->info.func.args_inout.size - 1)
+                printf("%s (%s)]", func->info.func.args_inout.args[i]->name, var_type_to_string(func->info.func.args_inout.args[i]->type));
+            else
+                printf("%s (%s),", func->info.func.args_inout.args[i]->name, var_type_to_string(func->info.func.args_inout.args[i]->type));
+        }
+        printf("\n");
     }
 }
 
@@ -252,6 +327,14 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->nextquad++;
 }
 
+/**
+ * Cette m�thode permet de r�cup�rer le quad pour l'attribut "s1" d'un symbole donn�,
+ * ce n'est qu'une comparaison de pointeur et non de valeur.
+ *
+ * @param c le code dans lequel chercher
+ * @param s le symbol pour lequel chercher le quad
+ * @return le quad correspondant � l'attribut "s1" du symbole donn�
+ */
 quad *code_get_quad_arg1(const code *c, const symbol *s)
 {
     for (int i = 0; i < c->nextquad; i++)
@@ -260,6 +343,17 @@ quad *code_get_quad_arg1(const code *c, const symbol *s)
     return NULL;
 }
 
+/**
+ * Cette m�thode permet d'ins�rer un �l�ment � une position donn�e dans le "code" et d�placer
+ * tous les suivants.
+ * Exemple :
+ * [0] = A, [1] = B, [2] = C, [3] = D, [4] = E, [5] = F
+ * code_insert_at(code, 4, 2) -> [0] = A, [1] = B, [2] = E, [3] = C, [4] = D, [5] = F
+ *
+ * @param c le code dans lequel ins�rer l'�l�ment
+ * @param index_element l'index de l'�l�ment � d�placer
+ * @param new_place la nouvelle position de l'�l�ment
+ */
 void code_insert_at(const code *c, const int index_element, const int new_place)
 {
     const quad elem_to_move = c->quads[index_element];
@@ -283,6 +377,7 @@ void code_print(const code *c)
                c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
                c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
     }
+    printf("\n");
 }
 
 static void symtab_init_func(symbol *func)
@@ -298,6 +393,7 @@ static void symtab_init_func(symbol *func)
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function iterations.\n");
         exit(EXIT_FAILURE);
     }
+
     func->info.func.stack_cond_true.size = 0;
     func->info.func.stack_cond_true.capacity = SYM_FUNC_STACK_COND_CAPACITY;
     func->info.func.stack_cond_true.labels = malloc(SYM_FUNC_STACK_COND_CAPACITY * sizeof(symbol *));
@@ -342,6 +438,31 @@ static void symtab_init_func(symbol *func)
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function stack_end_cond.\n");
         exit(EXIT_FAILURE);
     }
+
+    func->info.func.args_in.capacity = SYM_FUNC_ARGS_CAPACITY;
+    func->info.func.args_in.size = 0;
+    func->info.func.args_in.args = malloc(SYM_FUNC_ARGS_CAPACITY * sizeof(symbol *));
+    if (func->info.func.args_in.args == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function args_in.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.args_out.capacity = SYM_FUNC_ARGS_CAPACITY;
+    func->info.func.args_out.size = 0;
+    func->info.func.args_out.args = malloc(SYM_FUNC_ARGS_CAPACITY * sizeof(symbol *));
+    if (func->info.func.args_out.args == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function args_out.\n");
+        exit(EXIT_FAILURE);
+    }
+    func->info.func.args_inout.capacity = SYM_FUNC_ARGS_CAPACITY;
+    func->info.func.args_inout.size = 0;
+    func->info.func.args_inout.args = malloc(SYM_FUNC_ARGS_CAPACITY * sizeof(symbol *));
+    if (func->info.func.args_inout.args == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for function args_inout.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 static void symtab_free_func(const symbol *func)
@@ -354,4 +475,7 @@ static void symtab_free_func(const symbol *func)
     free(func->info.func.stack_cond_false.quad_indexes);
     free(func->info.func.stack_cond_counter.values);
     free(func->info.func.stack_end_cond.values);
+    free(func->info.func.args_in.args);
+    free(func->info.func.args_out.args);
+    free(func->info.func.args_inout.args);
 }

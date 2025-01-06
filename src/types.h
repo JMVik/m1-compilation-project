@@ -49,6 +49,7 @@ typedef enum quad_kind
     QK_CALLPRINT,
     QK_CALLPRINTSTR,
     QK_CALLREAD,
+    QK_CALLPRINT_CALL,
     QK_GOTO,
     QK_CMP_GT,
     QK_CMP_LT,
@@ -58,6 +59,13 @@ typedef enum quad_kind
     QK_CMP_NE,
     QK_LABEL
 } quad_kind;
+
+typedef enum args_type
+{
+    ARGS_IN,
+    ARGS_OUT,
+    ARGS_INOUT
+} args_type;
 
 quad_kind op_type_to_quad_kind(op_type type);
 quad_kind cmp_type_to_quad_kind(cmp_type type);

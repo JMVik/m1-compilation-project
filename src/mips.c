@@ -259,6 +259,9 @@ void mips_add_operation_f(const char *reg_dest, const char *reg1, const char *re
     case OP_PLUS:
         snprintf(instr, sizeof(instr), "add.s %s, %s, %s", reg_dest, reg1, reg2);
         break;
+    case OP_MOD:
+        fprintf(stderr, "MIPS_ERROR : Operation MOD not supported for float.\n");
+        return;
     }
     add_instruction(instr);
 }
@@ -449,7 +452,6 @@ void mips_read_var(const symbol *sym)
     add_syscall();
     add_instruction(store_instr);
 }
-
 
 void add_instruction(const char *instr)
 {

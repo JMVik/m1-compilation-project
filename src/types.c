@@ -146,6 +146,8 @@ char *quad_kind_to_string(const quad_kind kind)
         return "CALLPRINTSTR";
     case QK_CALLREAD:
         return "CALLREAD";
+    case QK_CALLPRINT_CALL:
+        return "CALLPRINT_CALL";
     case QK_GOTO:
         return "GOTO";
     case QK_LABEL:

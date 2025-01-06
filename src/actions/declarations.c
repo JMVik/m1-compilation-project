@@ -8,7 +8,7 @@
 void declare_variable(const char *id, const bool from_loc)
 {
     symbol *sym = symtab_get_symbol(id);
-    if (sym != NULL && sym->has_already_been_declared)
+    if (sym != NULL)
     {
         if (sym->has_already_been_declared)
         {
@@ -24,7 +24,13 @@ void declare_variable(const char *id, const bool from_loc)
 
 void declare_variable_assign(const char *id, symbol *value)
 {
-    symbol *sym = NULL;
+    symbol *sym = symtab_get_symbol(id);
+
+    if (sym != NULL)
+    {
+        gencode(current_code, QK_COPY, sym, value, NULL);
+        return;
+    }
 
     switch (value->type)
     {

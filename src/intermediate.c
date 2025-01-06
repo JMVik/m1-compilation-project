@@ -69,7 +69,8 @@ static void generate_functions(void)
         mips_set_current_function(funcs[i].name);
         code_generating = funcs[i].info.func.code;
 #if DEBUG
-        printf("Code for function %s\n", funcs[i].name);
+        printf("Function %s : \n", funcs[i].name);
+        symtab_func_print_args(&funcs[i]);
         code_print(code_generating);
 #endif
         generate_code();

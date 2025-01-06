@@ -16,4 +16,8 @@ void finish_cond_true(bool bloc_instr_empty);
 void start_cond_false(void);
 void finish_cond_false(bool bloc_instr_empty);
 
+void select_arglist_type(args_type type);
+void declare_argument(const char *id);
+void call_function(const char *id);
+
 #endif // ACTIONS_FUNCTIONS_H

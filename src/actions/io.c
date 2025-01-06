@@ -41,9 +41,9 @@ void printid(const char *id)
     error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
 }
 
-void readid(const char* id)
+void readid(const char *id)
 {
-    symbol* sym = symtab_get_symbol(id);
+    symbol *sym = symtab_get_symbol(id);
     if (sym == NULL)
     {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
@@ -55,4 +55,14 @@ void readid(const char* id)
         return;
     }
     error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
+}
+
+void printcall(const char *id)
+{
+    symbol *sym = symtab_get_symbol(id);
+    if (sym == NULL)
+    {
+        sym = symtab_add_symbol(id, VT_FUNCTION);
+    }
+    gencode(current_code, QK_CALLPRINT_CALL, sym, NULL, NULL);
 }

@@ -4,7 +4,7 @@ output=corec
 src_dir=src
 bin_dir=bin
 
-DEBUG=0
+DEBUG=1
 
 CFLAGS=$(if $(filter 1,$(DEBUG)),-DDEBUG=1,)
 
