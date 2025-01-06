@@ -60,7 +60,7 @@ FONC:
     ;
 
 LOCDOMREC:
-    LOC
+    LOC { end_declare_locales(); }
     DOM
     REC { end_declare_function(); }
     ;
@@ -137,14 +137,14 @@ LISTEI:
 
 I:
       COND
-    | ID OP_ASSIGN E            { handle_assign($1, $2, $3);        }
+    | ID OP_ASSIGN E            { handle_assign($1, $2, $3);           }
     | ARRAYREF OP_ASSIGN E
-    | KWPRINTSTR '(' STRING ')' { printstr($3);                     }
-    | KWPRINT '(' ID ')'        { printid($3);                      }
-    | KWPRINT '(' CALL ')'      { call_function($3); printcall($3); }
+    | KWPRINTSTR '(' STRING ')' { printstr($3);                        }
+    | KWPRINT '(' ID ')'        { printid($3);                         }
+    | KWPRINT '(' CALL ')'      { call_function($3); printrescall($3); }
     | KWPRINT '(' ARRAYREF ')'
-    | KWREAD '(' ID ')'         { readid($3);                       }
-    | CALL                      { call_function($1);                }
+    | KWREAD '(' ID ')'         { readid($3);                          }
+    | CALL                      { call_function($1);                   }
     ;
 
 CALL:

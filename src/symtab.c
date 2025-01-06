@@ -219,6 +219,12 @@ void symtab_func_add_local(symbol *func, symbol *local)
     func->info.func.loclist.size++;
 }
 
+int symtab_func_get_bytes_for_stack(const symbol* func)
+{
+    return func->info.func.args_in.size * 4 // 4 octets par variables "IN"
+        + 4;                                // 4 octets pour le registre $ra
+}
+
 void symtab_print(void)
 {
     printf("Symbol table:\n");

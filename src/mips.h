@@ -76,11 +76,23 @@ void mips_convert_float_to_int(const char *reg_float, const char *reg_int);
 
 void mips_add_function(const char *name);
 void mips_set_current_function(const char *name);
+void mips_call_function(const char *name);
 void mips_declare_label(const char *label);
 void mips_jump_to_label(const char *label);
+void mips_add_return(void);
+
+void mips_reserve_stack(int bytes);
+void mips_restore_stack(int bytes);
+void mips_save_ra(void);
+void mips_restore_ra(void);
+void mips_save_to_stack_i(const char *name, int offset);
+void mips_save_to_stack_f(const char *name, int offset);
+void mips_restore_var_from_stack_i(const char *name, int offset);
+void mips_restore_var_from_stack_f(const char *name, int offset);
 
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);
+//TODO: ne pas avoir de symbol comme paramètres pour ces deux fonctions
 void mips_print_id(const symbol *sym);
 void mips_read_var(const symbol *sym);
 

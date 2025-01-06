@@ -64,7 +64,6 @@ typedef struct stack_int
 
 typedef struct arglist
 {
-    args_type type;
     symbol **args;
     int capacity;
     int size;
@@ -137,6 +136,7 @@ void symtab_func_add_cond_counter(symbol *func, int cond_counter);
 void symtab_func_add_end_cond(symbol *func, int end_cond);
 void symtab_func_add_arg(symbol *func, args_type type, symbol *arg);
 void symtab_func_add_local(symbol *func, symbol *local);
+int symtab_func_get_bytes_for_stack(const symbol *func);
 
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);

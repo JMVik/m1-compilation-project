@@ -57,12 +57,34 @@ void readid(const char *id)
     error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);
 }
 
-void printcall(const char *id)
+void printrescall(const char *id)
 {
-    symbol *sym = symtab_get_symbol(id);
-    if (sym == NULL)
+    const symbol *func = symtab_get_symbol(id);
+    if (func == NULL)
     {
-        sym = symtab_add_symbol(id, VT_FUNCTION);
+        error_logger_add(ERR_SYM_NOT_EXIST, id);
+        return;
     }
-    gencode(current_code, QK_CALLPRINT_CALL, sym, NULL, NULL);
+
+    if (func->type != VT_FUNCTION)
+    {
+        error_logger_add(ERR_SYM_IS_NOT_A_FUNCTION, id);
+        return;
+    }
+
+    //TODO: on devrait faire un warning mais quand même print le premier "out" de la fonction
+    if (func->info.func.args_out.size >= 1)
+    {
+        printid(func->info.func.args_out.args[0]->name);
+        return;
+    }
+
+    //TODO: pareil un warning mais on print le premier "inout" de la fonction
+    if (func->info.func.args_inout.size >= 1)
+    {
+        printid(func->info.func.args_inout.args[0]->name);
+        return;
+    }
+
+    error_logger_add(ERR_FUNC_HAS_NO_RETURN, id);
 }

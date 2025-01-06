@@ -11,6 +11,12 @@
 
 int constant_counter = 1;
 
+/**
+ * Permet de récupérer un symbole à partir de son identifiant. S'il n'existe pas, une erreur est ajoutée.
+ *
+ * @param id le nom du symbole
+ * @return le symbole correspondant à l'identifiant ou NULL s'il n'existe pas.
+ */
 symbol *expr_var_new(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);
@@ -22,6 +28,14 @@ symbol *expr_var_new(const char *id)
     return sym;
 }
 
+/**
+ * Permet de générer un nouveau symbole qui contient une valeur entière et qui est ajouté
+ * à la table des symboles avec le type VT_CONSTANT_INT.
+ * Si un symbole avec cette valeur existe déjà, il est retourné.
+ *
+ * @param ival La valeur entière du symbole
+ * @return le symbole nouvellement créé
+ */
 symbol *expr_int_new(const int ival)
 {
     char buffer_name[BUFFER_STR_SIZE] = {0};
@@ -33,6 +47,14 @@ symbol *expr_int_new(const int ival)
     return sym;
 }
 
+/**
+ * Permet de générer un nouveau symbole qui contient une valeur flottante et qui est ajouté
+ * à la table des symboles avec le type VT_CONSTANT_FLOAT.
+ * Si un symbole avec cette valeur existe déjà, il est retourné.
+ *
+ * @param fval La valeur flottante du symbole
+ * @return le symbole nouvellement créé
+ */
 symbol *expr_float_new(const float fval)
 {
     char buffer_name[BUFFER_STR_SIZE] = {0};
@@ -44,6 +66,15 @@ symbol *expr_float_new(const float fval)
     return sym;
 }
 
+/**
+ * Permet de générer un nouveau symbole qui contient le résultat de left op right. Le type de ce
+ * symbole sera soit VT_TEMP_INT ou VT_TEMP_FLOAT en fonction des types de left et right.
+ *
+ * @param left le symbole de gauche
+ * @param op le type de l'opération
+ * @param right le symbole de droite
+ * @return le nouveau symbole qui contiendra le résultat de l'opération
+ */
 symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 {
     const bool left_int = left != NULL && (left->type == VT_INT || left->type == VT_CONSTANT_INT || left->type == VT_TEMP_INT);

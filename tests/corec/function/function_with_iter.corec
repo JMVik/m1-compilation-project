@@ -1,0 +1,27 @@
+prog nomprog {
+  def Two { [in: N; out: resEq1]
+    Loc: Factor=6
+    Dom: i in [1..N], j in [N-5..N]
+    Rec: { 
+        resEq1 += i + j + Factor
+    }
+  }
+  
+  def One { [in: N; inout: D]
+    Loc: Factor=5
+    Dom: i in [N-5..N-3], j in [N..N+3]
+    Rec: { 
+        D += i * j + Factor
+    }
+  }  
+  
+  def Main {
+      Loc: N=50
+      Rec: {
+        printstr("Le res de One est : ");
+        print(One());
+        printstr("Le res de Two est : ");
+        print(Two())
+      }
+  }
+}

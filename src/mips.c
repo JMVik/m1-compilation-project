@@ -383,6 +383,13 @@ void mips_set_current_function(const char *name)
     exit(EXIT_FAILURE);
 }
 
+void mips_call_function(const char *name)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "jal %s", name);
+    add_instruction(instr);
+}
+
 void mips_declare_label(const char *label)
 {
     char instr[INSTR_SIZE] = {0};
@@ -394,6 +401,71 @@ void mips_jump_to_label(const char *label)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "j %s", label);
+    add_instruction(instr);
+}
+
+void mips_add_return(void)
+{
+    add_instruction("jr $ra");
+}
+
+void mips_reserve_stack(const int bytes)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "sub $sp, $sp, %d", bytes);
+    add_instruction(instr);
+}
+
+void mips_restore_stack(const int bytes)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "add $sp, $sp, %d", bytes);
+    add_instruction(instr);
+}
+
+void mips_save_ra(void)
+{
+    add_instruction("sw $ra, 0($sp)");
+}
+
+void mips_restore_ra(void)
+{
+    add_instruction("lw $ra, 0($sp)");
+}
+
+void mips_save_to_stack_i(const char* name, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "lw $t0, %s", name);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "sw $t0, %d($sp)", offset);
+    add_instruction(instr);
+}
+
+void mips_save_to_stack_f(const char* name, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "l.s $f0, %s", name);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "s.s $f0, %d($sp)", offset);
+    add_instruction(instr);
+}
+
+void mips_restore_var_from_stack_i(const char* name, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "lw $t0, %d($sp)", offset);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "sw $t0, %s", name);
+    add_instruction(instr);
+}
+
+void mips_restore_var_from_stack_f(const char* name, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "l.s $f0, %d($sp)", offset);
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "s.s $f0, %s", name);
     add_instruction(instr);
 }
 

@@ -146,8 +146,6 @@ char *quad_kind_to_string(const quad_kind kind)
         return "CALLPRINTSTR";
     case QK_CALLREAD:
         return "CALLREAD";
-    case QK_CALLPRINT_CALL:
-        return "CALLPRINT_CALL";
     case QK_GOTO:
         return "GOTO";
     case QK_LABEL:
@@ -164,6 +162,18 @@ char *quad_kind_to_string(const quad_kind kind)
         return "CMP_EQ";
     case QK_CMP_NE:
         return "CMP_NE";
+    case QK_RESERVE_STACK:
+        return "RESERVE_STACK";
+    case QK_COPY_TO_STACK:
+        return "COPY_TO_STACK";
+    case QK_RESTORE_STACK:
+        return "RESTORE_STACK";
+    case QK_RESTORE_VAR_STACK:
+        return "RESTORE_VAR_STACK";
+    case QK_SAVE_RA:
+        return "SAVE_RA";
+    case QK_RETURN:
+        return "RETURN";
     default:
         return "Unknown quad_kind";
     }

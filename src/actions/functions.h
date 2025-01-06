@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 void declare_function(const char *id);
+void end_declare_locales(void);
 void end_declare_function(void);
 void start_declare_iteration(void);
 void declare_expr_start_iteration(void);

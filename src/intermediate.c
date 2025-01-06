@@ -25,6 +25,8 @@ static void generate_operation_symbol_f(const char *reg, const symbol *sym);
 static void generate_comparison(const quad *q);
 static void generate_comparison_i(const quad *q);
 static void generate_comparison_f(const quad *q);
+static void generate_save_to_stack(const quad *q);
+static void generate_restore_var_from_stack(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -97,6 +99,30 @@ static void generate_code(void)
             break;
         case QK_CALLREAD:
             mips_read_var(q->s1);
+            break;
+        case QK_CALL:
+            mips_call_function(q->s1->name);
+            break;
+        case QK_RESERVE_STACK:
+            mips_reserve_stack(q->s1->info.var.value.ival);
+            break;
+        case QK_RESTORE_RA:
+            mips_restore_ra();
+            break;
+        case QK_SAVE_RA:
+            mips_save_ra();
+            break;
+        case QK_COPY_TO_STACK:
+            generate_save_to_stack(q);
+            break;
+        case QK_RESTORE_VAR_STACK:
+            generate_restore_var_from_stack(q);
+            break;
+        case QK_RESTORE_STACK:
+            mips_restore_stack(q->s1->info.var.value.ival);
+            break;
+        case QK_RETURN:
+            mips_add_return();
             break;
         case QK_MINUS:
         case QK_PLUS:
@@ -292,4 +318,20 @@ static void generate_comparison_f(const quad *q)
     generate_operation_symbol_f("$f10", q->s1);
     generate_operation_symbol_f("$f11", q->s2);
     mips_add_comparison_f("$f10", "$f11", q->s3->info.label, quad_kind_to_cmp_type(q->kind));
+}
+
+static void generate_save_to_stack(const quad* q)
+{
+    if (q->s1->type == VT_INT)
+        mips_save_to_stack_i(q->s1->name, q->s2->info.var.value.ival);
+    else if (q->s1->type == VT_FLOAT)
+        mips_save_to_stack_f(q->s1->name, q->s2->info.var.value.ival);
+}
+
+static void generate_restore_var_from_stack(const quad *q)
+{
+    if (q->s1->type == VT_INT)
+        mips_restore_var_from_stack_i(q->s1->name, q->s2->info.var.value.ival);
+    else if (q->s1->type == VT_FLOAT)
+        mips_restore_var_from_stack_f(q->s1->name, q->s2->info.var.value.ival);
 }

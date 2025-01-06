@@ -4,6 +4,6 @@
 void printstr(const char *str);
 void printid(const char *id);
 void readid(const char *id);
-void printcall(const char *id);
+void printrescall(const char *id);
 
 #endif // ACTIONS_IO_H

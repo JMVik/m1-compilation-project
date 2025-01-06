@@ -41,6 +41,7 @@
 #define ERR_SYM_NOT_A_FUNCTION "Symbol '%s' is not a function."
 #define ERR_UNKNOWN_ARG_TYPE "Unknown argument type '%s'."
 #define ERR_FUNC_NO_OUT_VAR "Function '%s' has no out variable"
+#define ERR_FUNC_HAS_NO_RETURN "Function '%s' has no out/inout variable."
 
 // Tableaux
 #define ERR_ARRAY_DIM_MISMATCH "Array '%s' dimension mismatch %d (%d given)"
