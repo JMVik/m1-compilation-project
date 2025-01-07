@@ -45,8 +45,8 @@
 
 %%
 PROG:
-    KWPROG ID '{' LFONC KWDEF Main { declare_function("Main"); }
-    '{' LOCDOMREC '}' '}'
+    KWPROG ID '{' LFONC KWDEF Main { declare_function("Main");  }
+    '{' LOCDOMREC '}' '}'          { end_program_declaration(); }
     ;
 
 LFONC:

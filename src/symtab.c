@@ -23,6 +23,7 @@ int temp_counter = 1;
 
 static void symtab_init_func(symbol *func);
 static void symtab_init_array(symbol *array);
+static void symtab_free_symbol(const symbol *sym);
 static void symtab_free_func(const symbol *func);
 static void symtab_free_array(const symbol *array);
 
@@ -49,24 +50,7 @@ void symtab_free(void)
     if (st == NULL)
         return;
     for (int i = 0; i < st->size; i++)
-    {
-        free(st->symbols[i].name);
-        switch (st->symbols[i].type)
-        {
-        case VT_STRING:
-            free(st->symbols[i].info.var.value.sval);
-            break;
-        case VT_FUNCTION:
-            symtab_free_func(&st->symbols[i]);
-            break;
-        case VT_LABEL:
-            free(st->symbols[i].info.label);
-            break;
-        case VT_ARRAY:
-            symtab_free_array(&st->symbols[i]);
-            break;
-        }
-    }
+        symtab_free_symbol(&st->symbols[i]);
     free(st->symbols);
     free(st);
 }
@@ -164,6 +148,30 @@ symbol *symtab_get_temp(const var_type type)
     return symtab_add_symbol(buffer_name, type);
 }
 
+/**
+ * Cette méthode permet de détruire un symbole à savoir libérer la mémoire allouée associé au symbole
+ * mais aussi l'enlever de la table des symboles et de déplacer plus haut les suivants.
+ *
+ * @param name le nom du symbole à détruire.
+ */
+void symtab_delete_symbol_by_name(const char *name)
+{
+    if (name == NULL)
+        return;
+
+    for (int i = 0; i < st->size; i++)
+    {
+        if (strcmp(st->symbols[i].name, name) == 0)
+        {
+            symtab_free_symbol(&st->symbols[i]);
+            memmove(&st->symbols[i], &st->symbols[i + 1],(st->size - i - 1) * sizeof(symbol));
+            memset(&st->symbols[st->size - 1], 0, sizeof(symbol));
+            st->size--;
+            return;
+        }
+    }
+}
+
 void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, quad *q)
 {
     // TODO: realloc if needed
@@ -254,7 +262,7 @@ int symtab_array_get_size(const symbol* array)
 
 void symtab_print(void)
 {
-    printf("Symbol table:\n");
+    printf("Symbol table: [%d]\n", st->size);
     printf("  [idx] | %16s | %12s | value\n", "Name", "Type");
     printf("  ------|------------------|--------------|------------------\n");
     for (int i = 0; i < st->size; i++)
@@ -580,6 +588,26 @@ static void symtab_init_array(symbol *array)
     {
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array code_dimensions.\n");
         exit(EXIT_FAILURE);
+    }
+}
+
+void symtab_free_symbol(const symbol *sym)
+{
+    free(sym->name);
+    switch (sym->type)
+    {
+    case VT_STRING:
+        free(sym->info.var.value.sval);
+        break;
+    case VT_FUNCTION:
+        symtab_free_func(sym);
+        break;
+    case VT_LABEL:
+        free(sym->info.label);
+        break;
+    case VT_ARRAY:
+        symtab_free_array(sym);
+        break;
     }
 }
 

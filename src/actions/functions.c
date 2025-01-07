@@ -307,3 +307,12 @@ void call_function(const char *id)
     }
     gencode(current_code, QK_CALL, sym, NULL, NULL);
 }
+
+/**
+ * Cette méthode est appelée à la fin de la déclaration du programme.
+ * Elle permet de clean certaines choses dont les symboles inutiles.
+ */
+void end_program_declaration(void)
+{
+    delete_useless_symbols();
+}

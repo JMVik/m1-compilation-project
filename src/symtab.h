@@ -139,6 +139,7 @@ symbol *symtab_get_symbol_const_int_by_value(int value);
 symbol *symtab_get_symbol_const_float_by_value(float value);
 symbol *symtab_get_func_symbols(int *size);
 symbol *symtab_get_temp(var_type type);
+void symtab_delete_symbol_by_name(const char *name);
 void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, quad *q);
 void symtab_func_add_to_stack_true(symbol *func, int quad);
 void symtab_func_add_to_stack_false(symbol *func, int quad);

@@ -21,4 +21,6 @@ void select_arglist_type(args_type type);
 void declare_argument(const char *id);
 void call_function(const char *id);
 
+void end_program_declaration(void);
+
 #endif // ACTIONS_FUNCTIONS_H
