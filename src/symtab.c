@@ -17,11 +17,14 @@ code *current_code = NULL;
 #define SYM_FUNC_STACK_COND_CAPACITY 32
 #define SYM_FUNC_ARGS_CAPACITY 32
 #define SYM_FUNC_LOCALS_CAPACITY 32
+#define SYM_ARRAY_DIM_CAPACITY 16
 
 int temp_counter = 1;
 
 static void symtab_init_func(symbol *func);
+static void symtab_init_array(symbol *array);
 static void symtab_free_func(const symbol *func);
+static void symtab_free_array(const symbol *array);
 
 void symtab_init(void)
 {
@@ -59,6 +62,9 @@ void symtab_free(void)
         case VT_LABEL:
             free(st->symbols[i].info.label);
             break;
+        case VT_ARRAY:
+            symtab_free_array(&st->symbols[i]);
+            break;
         }
     }
     free(st->symbols);
@@ -80,6 +86,9 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
         break;
     case VT_FLOAT:
         st->symbols[st->size].info.var.value.fval = 0.0f;
+        break;
+    case VT_ARRAY:
+        symtab_init_array(&st->symbols[st->size]);
         break;
     }
     st->size++;
@@ -219,10 +228,28 @@ void symtab_func_add_local(symbol *func, symbol *local)
     func->info.func.loclist.size++;
 }
 
-int symtab_func_get_bytes_for_stack(const symbol* func)
+int symtab_func_get_bytes_for_stack(const symbol *func)
 {
     return func->info.func.args_in.size * 4 // 4 octets par variables "IN"
         + 4;                                // 4 octets pour le registre $ra
+}
+
+void symtab_array_add_dimension(symbol *array, symbol *dim)
+{
+    //TODO: realloc if needed & realloc code_dimensions
+    array->info.array.dimensions[array->info.array.size] = dim;
+    array->info.array.size++;
+}
+
+int symtab_array_get_size(const symbol* array)
+{
+    if (!array->info.array.known_size)
+        return -1;
+
+    int size = 4; // 4 octets pour chaque élément
+    for (int i = 0; i < array->info.array.size; i++)
+        size *= array->info.array.dimensions[i]->info.var.value.ival;
+    return size;
 }
 
 void symtab_print(void)
@@ -375,6 +402,14 @@ quad *code_get_quad_arg1(const code *c, const symbol *s)
     return NULL;
 }
 
+int code_get_quad_arg1_index(const code *c, const symbol *s)
+{
+    for (int i = 0; i < c->nextquad; i++)
+        if (c->quads[i].s1 == s)
+            return i;
+    return -1;
+}
+
 /**
  * Cette méthode permet d'insérer un élément à une position donnée dans le "code" et déplacer
  * tous les suivants.
@@ -398,6 +433,12 @@ void code_insert_at(const code *c, const int index_element, const int new_place)
             c->quads[i] = c->quads[i - 1];
 
     c->quads[new_place] = elem_to_move;
+}
+
+void code_copy(code *c_dst, const code *c_src)
+{
+    for (int i = 0; i < c_src->nextquad; i++)
+        gencode(c_dst, c_src->quads[i].kind, c_src->quads[i].s1, c_src->quads[i].s2, c_src->quads[i].s3);
 }
 
 void code_print(const code *c)
@@ -521,4 +562,31 @@ static void symtab_free_func(const symbol *func)
     free(func->info.func.args_out.args);
     free(func->info.func.args_inout.args);
     free(func->info.func.loclist.locales);
+}
+
+static void symtab_init_array(symbol *array)
+{
+    array->info.array.size = 0;
+    array->info.array.capacity = SYM_ARRAY_DIM_CAPACITY;
+    array->info.array.dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(symbol*));
+    array->info.array.known_size = true;
+    if (array->info.array.dimensions == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array dimensions.\n");
+        exit(EXIT_FAILURE);
+    }
+    array->info.array.code_dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(code*));
+    if (array->info.array.code_dimensions == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array code_dimensions.\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
+static void symtab_free_array(const symbol *array)
+{
+    free(array->info.array.dimensions);
+    for (int i = 0; i < array->info.array.size; i++)
+        code_free(array->info.array.code_dimensions[i]);
+    free(array->info.array.code_dimensions);
 }

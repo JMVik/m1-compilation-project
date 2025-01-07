@@ -94,11 +94,21 @@ typedef struct sym_func
     loclist loclist;
 } sym_func;
 
+typedef struct sym_array
+{
+    symbol** dimensions;
+    int size;
+    int capacity;
+    bool known_size;
+    code** code_dimensions;
+} sym_array;
+
 typedef union sym_info
 {
-    sym_var var;   // Seulement pour les variables
-    sym_func func; // Seulement pour les fonctions
-    char *label;   // Seulement pour les labels
+    sym_var var;     // Seulement pour les variables
+    sym_func func;   // Seulement pour les fonctions
+    char *label;     // Seulement pour les labels
+    sym_array array; // Seulement pour les tableaux
 } sym_info;
 
 typedef struct symbol
@@ -137,6 +147,8 @@ void symtab_func_add_end_cond(symbol *func, int end_cond);
 void symtab_func_add_arg(symbol *func, args_type type, symbol *arg);
 void symtab_func_add_local(symbol *func, symbol *local);
 int symtab_func_get_bytes_for_stack(const symbol *func);
+void symtab_array_add_dimension(symbol *array, symbol *dim);
+int symtab_array_get_size(const symbol *array);
 
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);
@@ -146,7 +158,9 @@ code *code_new(void);
 void code_free(code *c);
 void gencode(code *c, quad_kind kind, symbol *s1, symbol *s2, symbol *s3);
 quad *code_get_quad_arg1(const code *c, const symbol *s);
+int code_get_quad_arg1_index(const code *c, const symbol *s);
 void code_insert_at(const code *c, int index_element, int new_place);
+void code_copy(code *c_dst, const code *c_src);
 
 void code_print(const code *c);
 

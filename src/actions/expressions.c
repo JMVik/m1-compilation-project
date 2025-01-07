@@ -118,3 +118,8 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     gencode(current_code, op_type_to_quad_kind(op), tmp, left, right);
     return tmp;
 }
+
+symbol* expr_temp_new(const var_type type)
+{
+    return symtab_get_temp(type);
+}

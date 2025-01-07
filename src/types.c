@@ -176,6 +176,12 @@ char *quad_kind_to_string(const quad_kind kind)
         return "RETURN";
     case QK_RESTORE_RA:
         return "RESTORE_RA";
+    case QK_ADDR_GET_VALUE:
+        return "ADDR_GET_VALUE";
+    case QK_ADDR_SET_VALUE:
+        return "ADDR_SET_VALUE";
+    case QK_COMPUTE_ADDR_OFFSET:
+        return "COMPUTE_ADDR_OFFSET";
     default:
         return "Unknown quad_kind";
     }

@@ -38,32 +38,35 @@ typedef enum op_type
 
 typedef enum quad_kind
 {
-    QK_PLUS,
-    QK_MINUS,
-    QK_UMINUS,
-    QK_MULT,
-    QK_DIV,
-    QK_MOD,
-    QK_COPY,
-    QK_CALL,
-    QK_CALLPRINT,
-    QK_CALLPRINTSTR,
-    QK_CALLREAD,
-    QK_GOTO,
-    QK_CMP_GT,
-    QK_CMP_LT,
-    QK_CMP_GE,
-    QK_CMP_LE,
-    QK_CMP_EQ,
-    QK_CMP_NE,
-    QK_LABEL,
-    QK_RESERVE_STACK,
-    QK_COPY_TO_STACK,
-    QK_RESTORE_STACK,
-    QK_RESTORE_VAR_STACK,
-    QK_RESTORE_RA,
-    QK_SAVE_RA,
-    QK_RETURN,
+    QK_PLUS,               // (PLUS, res, left, right)
+    QK_MINUS,              // (MINUS, res, left, right)
+    QK_UMINUS,             // (UMINUS, res, left, right)
+    QK_MULT,               // (MULT, res, left, right)
+    QK_DIV,                // (DIV, res, left, right)
+    QK_MOD,                // (MOD, res, left, right)
+    QK_COPY,               // (COPY, res, sym, NULL)
+    QK_CALL,               // (CALL, func, NULL, NULL)
+    QK_CALLPRINT,          // (CALLPRINT, var, NULL, NULL)
+    QK_CALLPRINTSTR,       // (CALLPRINTSTR, var, NULL, NULL)
+    QK_CALLREAD,           // (CALLREAD, var, NULL, NULL)
+    QK_GOTO,               // (GOTO, label, NULL, NULL)
+    QK_CMP_GT,             // (CMP_GT, left, right, label)
+    QK_CMP_LT,             // (CMP_LT, left, right, label)
+    QK_CMP_GE,             // (CMP_GE, left, right, label)
+    QK_CMP_LE,             // (CMP_LE, left, right, label)
+    QK_CMP_EQ,             // (CMP_EQ, left, right, label)
+    QK_CMP_NE,             // (CMP_NE, left, right, label)
+    QK_LABEL,              // (LABEL, label, NULL, NULL)
+    QK_RESERVE_STACK,      // (RESERVE_STACK, size, NULL, NULL)
+    QK_COPY_TO_STACK,      // (COPY_TO_STACK, sym, offset, NULL)
+    QK_RESTORE_STACK,      // (RESTORE_STACK, size, NULL, NULL)
+    QK_RESTORE_VAR_STACK,  // (RESTORE_VAR_STACK, sym, offset, NULL)
+    QK_RESTORE_RA,         // (RESTORE_RA, NULL, NULL, NULL)
+    QK_SAVE_RA,            // (SAVE_RA, NULL, NULL, NULL)
+    QK_RETURN,             // (RETURN, NULL, NULL, NULL)
+    QK_ADDR_GET_VALUE,     // (ADDR_GET_VALUE, res, addr, NULL)
+    QK_ADDR_SET_VALUE,     // (ADDR_SET_VALUE, value, addr, NULL)
+    QK_COMPUTE_ADDR_OFFSET // (COMPUTE_ADDR_OFFSET, res, array, index)
 } quad_kind;
 
 typedef enum args_type

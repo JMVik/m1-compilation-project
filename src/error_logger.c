@@ -9,6 +9,8 @@
 
 #include "lexer.h"
 
+#define NO_CONTEXT "No context"
+
 error_logger *logger = NULL;
 
 static char *get_line_from_file(const char *filename, int line_number);
@@ -62,7 +64,8 @@ void error_logger_add(const char *format, ...)
         logger->error_lines[logger->nb_errors] = yylineno;
         logger->error_contexts[logger->nb_errors] = strdup(context);
         logger->nb_errors++;
-        free(context);
+        if (strcmp(NO_CONTEXT, context) != 0)
+            free(context);
     }
     else
         fprintf(stderr, "ERROR_LOGGER : Error log full: unable to log another message (limit : %d)\n", MAX_ERR_LOGS);
@@ -135,7 +138,7 @@ char *get_line_from_file(const char *filename, const int line_number)
 
     fclose(file);
     free(buffer);
-    return "<no context available>";
+    return NO_CONTEXT;
 }
 
 void trim_leading_spaces(char *line)

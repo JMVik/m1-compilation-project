@@ -6,10 +6,12 @@
 
 temp_regs *temp_reg = NULL;
 
+#define TEMP_REG_INIT_CAPACITY 1024
+
 void temp_reg_create(void)
 {
     temp_reg = malloc(sizeof(temp_regs));
-    temp_reg->capacity = 1024;
+    temp_reg->capacity = TEMP_REG_INIT_CAPACITY;
     temp_reg->size = 0;
     temp_reg->reg = malloc(temp_reg->capacity * sizeof(char *));
     temp_reg->temp = malloc(temp_reg->capacity * sizeof(char *));
@@ -35,7 +37,16 @@ void temp_reg_free(void)
 
 void temp_reg_add(const char *reg, const char *temp)
 {
-    // TODO: realloc if needed
+    if (temp_reg->size == temp_reg->capacity)
+    {
+        temp_reg->capacity *= 2;
+        temp_reg->reg = realloc(temp_reg->reg, temp_reg->capacity * sizeof(char*));
+        if (temp_reg->reg == NULL)
+        {
+            fprintf(stderr, "TEMP_ERROR : Failed to reallocate memory for temp_regs.\n");
+            exit(EXIT_FAILURE);
+        }
+    }
     temp_reg->reg[temp_reg->size] = strdup(reg);
     temp_reg->temp[temp_reg->size] = strdup(temp);
     temp_reg->size++;

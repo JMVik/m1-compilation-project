@@ -4,8 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "expressions.h"
 #include "../symtab.h"
 #include "../error_logger.h"
+#include "operations.h"
 
 #define BUFFER_STR_SIZE 32
 #define STR_FORMAT "__str%d"
@@ -87,4 +89,18 @@ void printrescall(const char *id)
     }
 
     error_logger_add(ERR_FUNC_HAS_NO_RETURN, id);
+}
+
+void print_array_value(void)
+{
+    // On récupère tmp_adress = tab + index
+    symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+    gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
+
+    // On récupère tmp_value = tab[index]
+    symbol* tmp_value = expr_temp_new(VT_TEMP_FLOAT);
+    gencode(current_code, QK_ADDR_GET_VALUE, tmp_value, tmp_address, NULL);
+
+    // On peut afficher la valeur de tab[index]
+    gencode(current_code, QK_CALLPRINT, tmp_value, NULL, NULL);
 }

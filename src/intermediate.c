@@ -17,6 +17,9 @@ static void generate_code(void);
 static void generate_copy(const quad *q);
 static void generate_copy_i(const quad *q);
 static void generate_copy_f(const quad *q);
+static void generate_copy_reg_f(const quad *q);
+static void generate_call_print(const quad *q);
+static void generate_call_read(const quad *q);
 static void generate_operation(const quad *q);
 static void generate_operation_i(const quad *q);
 static void generate_operation_symbol_i(const char *reg, const symbol *sym);
@@ -27,6 +30,9 @@ static void generate_comparison_i(const quad *q);
 static void generate_comparison_f(const quad *q);
 static void generate_save_to_stack(const quad *q);
 static void generate_restore_var_from_stack(const quad *q);
+static void generate_compute_addr_offset(const quad *q);
+static void generate_addr_get_value(const quad *q);
+static void generate_addr_set_value(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -43,6 +49,7 @@ void generate_mips(const char *filename)
 
 static void add_data(void)
 {
+    char value_buffer[16] = {0};
     for (int i = 0; i < st->size; i++)
     {
         const symbol *sym = &st->symbols[i];
@@ -57,6 +64,14 @@ static void add_data(void)
         case VT_FLOAT:
             mips_add_data(sym->name, ".float", "0.0");
             break;
+        case VT_ARRAY:
+            if (sym->info.array.known_size)
+            {
+                snprintf(value_buffer, sizeof(value_buffer), "%d", symtab_array_get_size(sym));
+                mips_add_data_special(sym->name, ".space", value_buffer, ".align 2");
+            }
+            else
+                mips_add_data_special(sym->name, ".word", "0", ".align 2");
         }
     }
 }
@@ -64,7 +79,7 @@ static void add_data(void)
 static void generate_functions(void)
 {
     int size = 0;
-    const symbol *funcs = symtab_get_func_symbols(&size);
+    symbol *funcs = symtab_get_func_symbols(&size);
     for (int i = 0; i < size; i++)
     {
         mips_add_function(funcs[i].name);
@@ -79,6 +94,7 @@ static void generate_functions(void)
 #endif
         generate_code();
     }
+    free(funcs);
 }
 
 static void generate_code(void)
@@ -95,10 +111,10 @@ static void generate_code(void)
             generate_copy(q);
             break;
         case QK_CALLPRINT:
-            mips_print_id(q->s1);
+            generate_call_print(q);
             break;
         case QK_CALLREAD:
-            mips_read_var(q->s1);
+            generate_call_read(q);
             break;
         case QK_CALL:
             mips_call_function(q->s1->name);
@@ -145,21 +161,38 @@ static void generate_code(void)
         case QK_GOTO:
             mips_jump_to_label(q->s1->info.label);
             break;
+        case QK_COMPUTE_ADDR_OFFSET:
+            generate_compute_addr_offset(q);
+            break;
+        case QK_ADDR_GET_VALUE:
+            generate_addr_get_value(q);
+            break;
+        case QK_ADDR_SET_VALUE:
+            generate_addr_set_value(q);
+            break;
         }
     }
 }
 
 static void generate_copy(const quad *q)
 {
-    if (q->s1->type == VT_INT)
+    switch (q->s1->type)
+    {
+    case VT_INT:
         generate_copy_i(q);
-    else if (q->s1->type == VT_FLOAT)
+        break;
+    case VT_FLOAT:
         generate_copy_f(q);
+        break;
+    case VT_TEMP_FLOAT:
+        generate_copy_reg_f(q);
+        break;
+    }
 }
 
 static void generate_copy_i(const quad *q)
 {
-    static const char *reg = "$t0";
+    const char *reg = "$t0";
 
     switch (q->s2->type)
     {
@@ -184,7 +217,7 @@ static void generate_copy_i(const quad *q)
 
 static void generate_copy_f(const quad *q)
 {
-    static const char *reg = "$f0";
+    const char *reg = "$f0";
 
     switch (q->s2->type)
     {
@@ -207,6 +240,45 @@ static void generate_copy_f(const quad *q)
     mips_save_reg_to_var_f(reg, q->s1->name);
 }
 
+static void generate_copy_reg_f(const quad* q)
+{
+    switch (q->s2->type)
+    {
+    case VT_CONSTANT_FLOAT:
+        mips_assign_reg_f(temp_reg_get(q->s1->name), q->s2->info.var.value.fval);
+        break;
+    }
+}
+
+void generate_call_print(const quad* q)
+{
+    switch (q->s1->type)
+    {
+    case VT_INT:
+        mips_print_id_i(q->s1->name);
+        break;
+    case VT_FLOAT:
+        mips_print_id_f(q->s1->name);
+        break;
+    case VT_TEMP_FLOAT:
+        mips_print_reg_f(temp_reg_get(q->s1->name));
+        break;
+    }
+}
+
+void generate_call_read(const quad* q)
+{
+    switch (q->s1->type)
+    {
+    case VT_INT:
+        mips_read_var_i(q->s1->name);
+        break;
+    case VT_FLOAT:
+        mips_read_var_f(q->s1->name);
+        break;
+    }
+}
+
 static void generate_operation(const quad *q)
 {
     switch (q->s1->type)
@@ -224,8 +296,8 @@ static void generate_operation(const quad *q)
 
 static void generate_operation_i(const quad *q)
 {
-    static const char *reg_left = "$t8";
-    static const char *reg_right = "$t9";
+    const char *reg_left = "$t8";
+    const char *reg_right = "$t9";
 
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
@@ -262,8 +334,8 @@ static void generate_operation_symbol_i(const char *reg, const symbol *sym)
 
 static void generate_operation_f(const quad *q)
 {
-    static const char *reg_left = "$f8";
-    static const char *reg_right = "$f9";
+    const char *reg_left = "$f8";
+    const char *reg_right = "$f9";
 
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
@@ -322,10 +394,21 @@ static void generate_comparison_f(const quad *q)
 
 static void generate_save_to_stack(const quad* q)
 {
-    if (q->s1->type == VT_INT)
+    switch (q->s1->type)
+    {
+    case VT_INT:
         mips_save_to_stack_i(q->s1->name, q->s2->info.var.value.ival);
-    else if (q->s1->type == VT_FLOAT)
+        break;
+    case VT_FLOAT:
         mips_save_to_stack_f(q->s1->name, q->s2->info.var.value.ival);
+        break;
+    case VT_CONSTANT_INT:
+        mips_save_value_to_stack_i(q->s1->info.var.value.ival, q->s2->info.var.value.ival);
+        break;
+    case VT_CONSTANT_FLOAT:
+        mips_save_value_to_stack_f(q->s1->info.var.value.fval, q->s2->info.var.value.ival);
+        break;
+    }
 }
 
 static void generate_restore_var_from_stack(const quad *q)
@@ -334,4 +417,56 @@ static void generate_restore_var_from_stack(const quad *q)
         mips_restore_var_from_stack_i(q->s1->name, q->s2->info.var.value.ival);
     else if (q->s1->type == VT_FLOAT)
         mips_restore_var_from_stack_f(q->s1->name, q->s2->info.var.value.ival);
+    else if (q->s1->type == VT_TEMP_INT)
+    {
+        char reg_dst[16] = {0};
+        snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
+        mips_restore_reg_from_stack_i(reg_dst, q->s2->info.var.value.ival);
+        temp_reg_add(reg_dst, q->s1->name);
+        next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+    }
+}
+
+static void generate_compute_addr_offset(const quad *q)
+{
+    const char* reg_tab = "$t8";
+    char reg_dst[16] = {0};
+    snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
+
+    if (q->s2->info.array.known_size)
+        mips_load_sym_addr_in_reg(reg_tab, q->s2->name);
+    else
+        mips_load_sym_word_in_reg(reg_tab, q->s2->name);
+    mips_add_operation_i(reg_dst, reg_tab, temp_reg_get(q->s3->name), OP_PLUS);
+
+    temp_reg_add(reg_dst, q->s1->name);
+    next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+}
+
+/**
+ * Génère le code mips permettant d'obtenir le contenu d'une adresse et de le stocker dans un registre.
+ * Le quad doit être sous la forme (QK_ADDR_GET_VALUE, tmp_value, addr, NULL)
+ * ATTENTION : addr doit avoir été préalablement chargé dans un registre.
+ * Ici on sauvegarde le registre dans lequel on stocke la valeur pour pouvoir le réutiliser.
+ */
+static void generate_addr_get_value(const quad* q)
+{
+    char reg_dst[16] = {0};
+    snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
+
+    mips_load_addr_in_reg_f(temp_reg_get(q->s2->name), reg_dst);
+
+    temp_reg_add(reg_dst, q->s1->name);
+    next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+}
+
+/**
+ * Génère le code mips permettant de stocker une valeur dans une adresse.
+ * Le quad doit être sous la forme (QK_ADDR_SET_VALUE, tmp_value, addr, NULL)
+ * ATTENTION  : addr doit avoir été préalablement chargé dans un registre.
+ * ATTENTION2 : tmp_value doit avoir été préalablement chargé dans un registre aussi.
+ */
+static void generate_addr_set_value(const quad* q)
+{
+    mips_save_reg_to_addr_f(temp_reg_get(q->s2->name), temp_reg_get(q->s1->name));
 }

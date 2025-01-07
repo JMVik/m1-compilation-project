@@ -58,11 +58,16 @@ void mips_free(void);
 void mips_write_to_file(const char *filename);
 
 void mips_add_data(const char *symbol, const char *type, const char *value);
+void mips_add_data_special(const char *symbol, const char *type, const char *value, const char *special);
 
 void mips_assign_reg_i(const char *reg, int value);
 void mips_assign_reg_f(const char *reg, float value);
 void mips_load_from_var_i(const char *reg, const char *symbol);
 void mips_load_from_var_f(const char *reg, const char *symbol);
+void mips_load_sym_addr_in_reg(const char *reg, const char *symbol);
+void mips_load_sym_word_in_reg(const char* reg, const char *symbol);
+void mips_load_addr_in_reg_f(const char *reg_addr, const char *reg_value);
+void mips_save_reg_to_addr_f(const char *reg_addr, const char *reg_value);
 void mips_save_reg_to_var_i(const char *reg, const char *symbol);
 void mips_save_reg_to_var_f(const char *reg, const char *symbol);
 void mips_move_i(const char *reg_dest, const char *reg_src);
@@ -87,13 +92,18 @@ void mips_save_ra(void);
 void mips_restore_ra(void);
 void mips_save_to_stack_i(const char *name, int offset);
 void mips_save_to_stack_f(const char *name, int offset);
+void mips_save_value_to_stack_i(int value, int offset);
+void mips_save_value_to_stack_f(float value, int offset);
 void mips_restore_var_from_stack_i(const char *name, int offset);
 void mips_restore_var_from_stack_f(const char *name, int offset);
+void mips_restore_reg_from_stack_i(const char *reg, int offset);
 
 void mips_print_str(const char *symbol);
 void mips_print_newline(void);
-//TODO: ne pas avoir de symbol comme paramètres pour ces deux fonctions
-void mips_print_id(const symbol *sym);
-void mips_read_var(const symbol *sym);
+void mips_print_id_i(const char *symbol);
+void mips_print_id_f(const char *symbol);
+void mips_read_var_i(const char *symbol);
+void mips_read_var_f(const char *symbol);
+void mips_print_reg_f(const char *reg);
 
 #endif // MIPS_H

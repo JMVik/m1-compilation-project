@@ -291,6 +291,12 @@ void declare_argument(const char *id)
     symtab_func_add_arg(current_function, current_function->info.func.selected_args_type, sym);
 }
 
+/**
+ * Cette méthode est appelée pour chaque call de fonction.
+ * Elle va généré le code pour appeler la fonction si le symbole existe, sinon elle va ajouter une erreur.
+ *
+ * @param id le nom de la fonction à appeler.
+ */
 void call_function(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);

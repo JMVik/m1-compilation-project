@@ -4,5 +4,12 @@
 #include "../symtab.h"
 
 void handle_assign(const char *id, op_type op, symbol *value);
+void handle_assign_array(op_type op, symbol* value);
+void start_array_ref(const char *id);
+void finish_array_ref(void);
+void compute_array_dim(symbol *dim_index);
+
+extern symbol *global_array_ref;
+extern symbol *global_array_index_res;
 
 #endif // ACTIONS_OPERATIONS_H

@@ -34,7 +34,7 @@
 %token <fval> TFLOAT
 %token <op> TOP_ASSIGN
 %type <op> OP_ASSIGN
-%type <sval> CALL ARRAYREF
+%type <sval> CALL ARRAY
 %type <sym_ptr> E F T
 %type <is_empty> B
 
@@ -87,7 +87,8 @@ ARGLIST:
     ;
 
 ELTARG:
-    ID  { declare_argument($1); }
+    ID    { declare_argument($1); }
+    ARRAY { declare_argument($1); }
     ;
 
 DOM:
@@ -120,6 +121,17 @@ LDECL:
 DECL:
       ID        { declare_variable($1, true);            }
     | ID '=' E  { declare_variable_assign($1, $3, true); }
+    | ARRAY     { declare_array(true);                   }
+    ;
+
+ARRAY:
+    '(' ID        { start_array_declaration($2); }
+    ',' DLIST ')' { $$ = $2;                     }
+    ;
+
+DLIST:
+      DLIST ',' { start_dimension(); } E { add_dimension_to_array($4); }
+    | { start_dimension(); } E           { add_dimension_to_array($2); }
     ;
 
 REC:
@@ -138,11 +150,11 @@ LISTEI:
 I:
       COND
     | ID OP_ASSIGN E            { handle_assign($1, $2, $3);           }
-    | ARRAYREF OP_ASSIGN E
+    | ARRAYREF OP_ASSIGN E      { handle_assign_array($2, $3);         }
     | KWPRINTSTR '(' STRING ')' { printstr($3);                        }
     | KWPRINT '(' ID ')'        { printid($3);                         }
     | KWPRINT '(' CALL ')'      { call_function($3); printrescall($3); }
-    | KWPRINT '(' ARRAYREF ')'
+    | KWPRINT '(' ARRAYREF ')'  { print_array_value();                 }
     | KWREAD '(' ID ')'         { readid($3);                          }
     | CALL                      { call_function($1);                   }
     ;
@@ -164,12 +176,13 @@ PRECINST:
     ;
 
 ARRAYREF:
-    ID '[' ELIST ']'
+      ID '['    { start_array_ref($1); }
+      ELIST ']' { finish_array_ref();  }
     ;
 
 ELIST:
-      ELIST ',' E
-    | E
+      ELIST ',' E { compute_array_dim($3); }
+    | E           { compute_array_dim($1); }
     ;
 
 OP_ASSIGN:

@@ -48,6 +48,7 @@
 #define ERR_ARRAY_DIM_TYPE_NOT_ALLOWED "Array '%s' dimension of type '%s' not allowed."
 #define ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED "Array '%s' index of type '%s' not allowed."
 #define ERR_ARRAY_VALUE_TYPE_NOT_ALLOWED "Array '%s' value of type '%s' not allowed."
+#define ERR_ARRAY_NOT_DECLARED "Array not declared, update it."
 
 // Autres
 #define ERR_MALLOC_FAILED "Memory allocation failed."
