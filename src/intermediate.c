@@ -427,6 +427,12 @@ static void generate_restore_var_from_stack(const quad *q)
     }
 }
 
+/**
+ * Génère le code mips permettant de calculer l'offset d'un tableau.
+ * Le quad doit être sous la forme (QK_COMPUTE_ADDR_OFFSET, tmp_value, array, index)
+ * ATTENTION: index doit avoir été préalablement chargé dans un registre.
+ * Ici on sauvegarde le registre dans lequel on stocke l'offset pour pouvoir le réutiliser.
+ */
 static void generate_compute_addr_offset(const quad *q)
 {
     const char* reg_tab = "$t8";
@@ -463,8 +469,8 @@ static void generate_addr_get_value(const quad* q)
 /**
  * Génère le code mips permettant de stocker une valeur dans une adresse.
  * Le quad doit être sous la forme (QK_ADDR_SET_VALUE, tmp_value, addr, NULL)
- * ATTENTION  : addr doit avoir été préalablement chargé dans un registre.
- * ATTENTION2 : tmp_value doit avoir été préalablement chargé dans un registre aussi.
+ * ATTENTION  : tmp_value doit avoir été préalablement chargé dans un registre.
+ * ATTENTION2 : addr doit avoir été préalablement chargé dans un registre aussi.
  */
 static void generate_addr_set_value(const quad* q)
 {
