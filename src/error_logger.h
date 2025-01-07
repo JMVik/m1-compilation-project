@@ -1,8 +1,11 @@
 #ifndef ERROR_LOGGER_H
 #define ERROR_LOGGER_H
 
+#include <stdbool.h>
+
 #define RED "\033[0;31m"
 #define BLUE "\033[0;34m"
+#define YELLOW "\033[0;33m"
 #define NC "\033[0m" // No Color
 
 #define MAX_ERR_LOGS 100
@@ -56,20 +59,28 @@
 
 typedef struct error_logger
 {
-    char *errors[MAX_ERR_LOGS];
-    int error_lines[MAX_ERR_LOGS];
-    char *error_contexts[MAX_ERR_LOGS];
+    char *error_message;
+    int error_line;
+    char *error_context;
+    bool isError;
+} error_logger;
+
+typedef struct error_logger_list
+{
+    error_logger *errors;
     int nb_errors;
     int max_errors;
     char *filename;
-} error_logger;
+} error_logger_list;
 
-extern error_logger *logger;
+extern error_logger_list *logger;
 
 void error_logger_init(const char *filename);
 void error_logger_free(void);
 void error_logger_add(const char *format, ...);
 void error_logger_add_with_line(const char *format, int line_number, ...);
+void warning_logger_add(const char *format, ...);
+bool check_errors(void);
 void print_logged_errors(void);
 
 #endif // ERROR_LOGGER_H
