@@ -25,12 +25,13 @@ void error_logger_init(const char *filename)
         exit(EXIT_FAILURE);
     }
     logger->errors = malloc(sizeof(error_logger) * MAX_ERR_LOGS);
-    if (logger->errors == NULL) {
+    if (logger->errors == NULL)
+    {
         fprintf(stderr, "ERROR_LOGGER : Failed to allocate memory for errors array.\n");
         free(logger);
         exit(EXIT_FAILURE);
     }
-    
+
     logger->nb_errors = 0;
     logger->max_errors = MAX_ERR_LOGS;
     logger->filename = strdup(filename);
@@ -47,7 +48,7 @@ void error_logger_free(void)
 {
     if (logger == NULL)
         return;
-        
+
     for (int i = 0; i < logger->nb_errors; i++)
     {
         free(logger->errors[i].error_message);
@@ -133,8 +134,10 @@ void warning_logger_add(const char *format, ...)
 
 bool check_errors(void)
 {
-    for (int i = 0; i < logger->nb_errors; i++) {
-        if (logger->errors[i].isError) return true;
+    for (int i = 0; i < logger->nb_errors; i++)
+    {
+        if (logger->errors[i].isError)
+            return true;
     }
     return false;
 }
@@ -145,12 +148,15 @@ void print_logged_errors(void)
     for (int i = 0; i < logger->nb_errors; i++)
     {
         error_logger current_error = logger->errors[i];
-        if (current_error.isError){
+        if (current_error.isError)
+        {
             fprintf(stderr, RED "Error" NC " in file " BLUE "%s" NC " at line %d: " RED "%s" NC "\n",
                     logger->filename,
                     current_error.error_line,
                     current_error.error_message);
-        } else {
+        }
+        else
+        {
             fprintf(stderr, YELLOW "Warning" NC " in file " BLUE "%s" NC " at line %d: " YELLOW "%s" NC "\n",
                     logger->filename,
                     current_error.error_line,

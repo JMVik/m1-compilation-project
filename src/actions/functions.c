@@ -44,22 +44,21 @@ void end_declare_locales(void)
         return;
 
     // On réserve la place sur la pile
-    symbol* reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
+    symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
     gencode(current_code, QK_RESERVE_STACK, reserve_stack, NULL, NULL);
 
     // On sauvegarde la valeur de $ra dans la pile, par défaut ce sera 0($sp)
     gencode(current_code, QK_SAVE_RA, NULL, NULL, NULL);
 
     // On sauvegarde toutes les variables "IN" dans la pile
-    //TODO: ne pas le faire si la variable est tableau + warning ?
+    // TODO: ne pas le faire si la variable est tableau + warning ?
     for (int i = 0; i < current_function->info.func.args_in.size; i++)
     {
-        symbol* arg = current_function->info.func.args_in.args[i];
-        symbol* offset_stack = expr_int_new((i + 1) * 4);
+        symbol *arg = current_function->info.func.args_in.args[i];
+        symbol *offset_stack = expr_int_new((i + 1) * 4);
         gencode(current_code, QK_COPY_TO_STACK, arg, offset_stack, NULL);
     }
 }
-
 
 /**
  * Termine la déclaration d'une fonction. Cette méthode va générer les fins des boucles à savoir
@@ -77,16 +76,16 @@ void end_declare_function(void)
     // On ajoute +1 à chaque symbole d'itération et on ajoute le goto pour revenir au début de la boucle pour toutes les boucles
     char buffer_name[LABEL_BUFFER] = {0};
     char buffer_label[LABEL_BUFFER] = {0};
-    const iterlist* current_function_iterlist = &current_function->info.func.iterlist;
+    const iterlist *current_function_iterlist = &current_function->info.func.iterlist;
     for (int i = current_function_iterlist->size - 1; i >= 0; i--)
     {
-        const iter* current_iter = &current_function_iterlist->iters[i];
+        const iter *current_iter = &current_function_iterlist->iters[i];
         gencode(current_code, QK_PLUS, current_iter->sym_iter, current_iter->sym_iter, expr_int_new(1));
         gencode(current_code, QK_GOTO, current_iter->sym_label, NULL, NULL);
 
         snprintf(buffer_label, sizeof(buffer_label), END_LABEL_LOOP_FORMAT, current_function->name, i);
         snprintf(buffer_name, sizeof(buffer_name), LABEL_FORMAT, label_counter++);
-        symbol* end_label = symtab_add_symbol(buffer_name, VT_LABEL);
+        symbol *end_label = symtab_add_symbol(buffer_name, VT_LABEL);
         end_label->info.label = strdup(buffer_label);
         gencode(current_code, QK_LABEL, end_label, NULL, NULL);
         current_iter->quad_goto->s3 = end_label;
@@ -97,13 +96,13 @@ void end_declare_function(void)
         return;
 
     gencode(current_code, QK_RESTORE_RA, NULL, NULL, NULL);
-    for (int i = 0 ; i < current_function->info.func.args_in.size; i++)
+    for (int i = 0; i < current_function->info.func.args_in.size; i++)
     {
-        symbol* arg = current_function->info.func.args_in.args[i];
-        symbol* offset_stack = expr_int_new((i + 1) * 4);
+        symbol *arg = current_function->info.func.args_in.args[i];
+        symbol *offset_stack = expr_int_new((i + 1) * 4);
         gencode(current_code, QK_RESTORE_VAR_STACK, arg, offset_stack, NULL);
     }
-    symbol* reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
+    symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
     gencode(current_code, QK_RESTORE_STACK, reserve_stack, NULL, NULL);
     gencode(current_code, QK_RETURN, NULL, NULL, NULL);
 }

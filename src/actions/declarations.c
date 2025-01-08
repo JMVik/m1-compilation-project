@@ -6,17 +6,17 @@
 #include "../symtab.h"
 #include "../error_logger.h"
 
-symbol* array_declared = NULL;
-code* last_current_code = NULL;
+symbol *array_declared = NULL;
+code *last_current_code = NULL;
 
 /**
- * Permet de déclarer une variable c'est à dire de l'ajouter dans la table des symboles si elle n'existe pas.
- * Si elle existe déjà et qu'elle a déjà été taggé comme déclarée, une erreur est ajoutée.
- * Par défaut, le type de variable est VT_INT.
- * Si le paramètre from_loc est "true", la variable est ajoutée dans la liste des variables locales de la fonction courante.
+ * Permet de dÃ©clarer une variable c'est Ã  dire de l'ajouter dans la table des symboles si elle n'existe pas.
+ * Si elle existe dÃ©jÃ  et qu'elle a dÃ©jÃ  Ã©tÃ© taggÃ© comme dÃ©clarÃ©e, une erreur est ajoutÃ©e.
+ * Par dÃ©faut, le type de variable est VT_INT.
+ * Si le paramÃ¨tre from_loc est "true", la variable est ajoutÃ©e dans la liste des variables locales de la fonction courante.
  *
- * @param id le nom de la variable à créer
- * @param from_loc indique si la déclaration est faite depuis la partie "Loc"
+ * @param id le nom de la variable Ã  crÃ©er
+ * @param from_loc indique si la dÃ©claration est faite depuis la partie "Loc"
  */
 void declare_variable(const char *id, const bool from_loc)
 {
@@ -51,22 +51,22 @@ bool check_for_declared_with_value(const symbol *value)
     if ((value->type == VT_FLOAT || value->type == VT_INT) && value->info.var.declared_with_const_value)
         return true;
 
-    const quad* q = code_get_quad_arg1(current_code, value);
+    const quad *q = code_get_quad_arg1(current_code, value);
     if (q == NULL)
         return false;
 
-    //TODO: tester avec un uminus
+    // TODO: tester avec un uminus
     return q != NULL && check_for_declared_with_value(q->s2) && check_for_declared_with_value(q->s3);
 }
 
 /**
- * Permet de déclarer une variable avec une valeur.
- * Si elle existe déjà et qu'elle a déjà été taggé comme déclarée, une erreur est ajoutée.
- * Si le paramètre from_loc est "true", la variable est ajoutée dans la liste des variables locales de la fonction courante.
+ * Permet de dÃ©clarer une variable avec une valeur.
+ * Si elle existe dÃ©jÃ  et qu'elle a dÃ©jÃ  Ã©tÃ© taggÃ© comme dÃ©clarÃ©e, une erreur est ajoutÃ©e.
+ * Si le paramÃ¨tre from_loc est "true", la variable est ajoutÃ©e dans la liste des variables locales de la fonction courante.
  *
- * @param id le nom de la variable à créer
+ * @param id le nom de la variable Ã  crÃ©er
  * @param value la valeur de la variable sous forme de symbole.
- * @param from_loc indique si la déclaration est faite depuis la partie "Loc"
+ * @param from_loc indique si la dÃ©claration est faite depuis la partie "Loc"
  */
 void declare_variable_assign(const char *id, symbol *value, const bool from_loc)
 {
@@ -101,8 +101,8 @@ void declare_variable_assign(const char *id, symbol *value, const bool from_loc)
     }
     sym->has_already_been_declared = from_loc;
 
-    //TODO: qu'est-ce qu'il se passe si la "value" est une constante float
-    //et que la variable est utilisé pour les dimensions d'un tableau ?
+    // TODO: qu'est-ce qu'il se passe si la "value" est une constante float
+    // et que la variable est utilisÃ© pour les dimensions d'un tableau ?
     sym->info.var.declared_with_const_value = check_for_declared_with_value(value);
 
     if (from_loc)
@@ -110,12 +110,12 @@ void declare_variable_assign(const char *id, symbol *value, const bool from_loc)
 }
 
 /**
- * Cette méthode est apellée dès qu'on connait le nom du tableau et ses dimensions donc juste après sa déclaration.
- * Le tableau devrait déjà existé dans la table des symboles et avoir ses dimensions.
- * Si il existe déjà et qu'il a déjà été taggé comme déclarée, une erreur est ajoutée.
- * Si toutes ces dimensions sont taggés comme "computable" alors on doit générer l'allocation du tableau.
+ * Cette mÃ©thode est appelÃ©e dÃ¨s qu'on connait le nom du tableau et ses dimensions donc juste aprÃ¨s sa dÃ©claration.
+ * Le tableau devrait dÃ©jÃ  existÃ© dans la table des symboles et avoir ses dimensions.
+ * Si il existe dÃ©jÃ  et qu'il a dÃ©jÃ  Ã©tÃ© taggÃ© comme dÃ©clarÃ©e, une erreur est ajoutÃ©e.
+ * Si toutes ces dimensions sont taggÃ© comme "computable" alors on doit gÃ©nÃ©rer l'allocation du tableau.
  *
- * @param from_loc indique si la déclaration est faite depuis la partie "Loc"
+ * @param from_loc indique si la dÃ©claration est faite depuis la partie "Loc"
  */
 void declare_array(const bool from_loc)
 {
@@ -136,7 +136,7 @@ void declare_array(const bool from_loc)
     if (from_loc)
         symtab_func_add_local(current_function, array_declared);
 
-    // On re-switch sur le code précédent i.e. le code de la fonction
+    // On re-switch sur le code prÃ©cÃ©dent i.e. le code de la fonction
     current_code = last_current_code;
 
     if (symtab_array_all_dims_computable(array_declared))
@@ -146,14 +146,14 @@ void declare_array(const bool from_loc)
 }
 
 /**
- * Cette méthode est appelée juste avant de commencer la déclaration d'un tableau, dès qu'on connait son nom et
+ * Cette mÃ©thode est appelÃ©e juste avant de commencer la dÃ©claration d'un tableau, dÃ¨s qu'on connait son nom et
  * avant de connaitre ses dimensions.
- * Mets à jour la variable global array_declared avec le symbole du tableau.
+ * Mets Ã  jour la variable global array_declared avec le symbole du tableau.
  * Ici on sauvegarde le current code dans la variable global last_current_code pour pouvoir re-switch plus tard.
  *
  * @param id le nom du tableau
  */
-void start_array_declaration(const char* id)
+void start_array_declaration(const char *id)
 {
     last_current_code = current_code;
     array_declared = symtab_get_symbol(id);
@@ -162,9 +162,9 @@ void start_array_declaration(const char* id)
 }
 
 /**
- * Cette méthode est appelée juste avant de connaitre une dimension du tableau.
- * Elle permet de switch le current code pour que toutes les prochaines instructions soient générées
- * dans le code de la bonne dimension du tableau. En ayant pour objectif de générer un "code" pour chaque dimension.
+ * Cette mÃ©thode est appelÃ©e juste avant de connaitre une dimension du tableau.
+ * Elle permet de switch le current code pour que toutes les prochaines instructions soient gÃ©nÃ©rÃ©es
+ * dans le code de la bonne dimension du tableau. En ayant pour objectif de gÃ©nÃ©rer un "code" pour chaque dimension.
  */
 void start_dimension(void)
 {
@@ -178,13 +178,13 @@ void start_dimension(void)
 }
 
 /**
- * Cette méthode est appelée dès qu'on connait une dimension du tableau.
- * Elle ajoute la dimension au tableau grâce à la variable globale array_declared.
- * Le paramètre "dim" est le symbole qui contient le résultat de l'expression de la dimension.
+ * Cette mÃ©thode est appelÃ©e dÃ¨s qu'on connait une dimension du tableau.
+ * Elle ajoute la dimension au tableau grÃ¢ce Ã  la variable globale array_declared.
+ * Le paramÃ¨tre "dim" est le symbole qui contient le rÃ©sultat de l'expression de la dimension.
  *
- * @param dim la dimension à ajouter au tableau
+ * @param dim la dimension Ã  ajouter au tableau
  */
-void add_dimension_to_array(symbol* dim)
+void add_dimension_to_array(symbol *dim)
 {
     if (array_declared == NULL)
     {
@@ -198,40 +198,40 @@ void add_dimension_to_array(symbol* dim)
         return;
     }
 
-    // Implicitement cette méthode fait un "array_declared->info.array.size++" ce qui permet à la méthode
-    // "start_dimension" d'accéder à la bonne prochaine dimension.
+    // Implicitement cette mÃ©thode fait un "array_declared->info.array.size++" ce qui permet Ã  la mÃ©thode
+    // "start_dimension" d'accÃ©der Ã  la bonne prochaine dimension.
     symtab_array_add_dimension(array_declared, dim);
 
-    // La taille du tableau est connu à l'avance si toutes les dimensions sont des constantes entières
+    // La taille du tableau est connu Ã  l'avance si toutes les dimensions sont des constantes entiÃ¨res
     array_declared->info.array.known_size &= dim->type == VT_CONSTANT_INT;
 
-    // Si la dimension est une variable qui a été déclaré avec une constante alors elle est calculable
+    // Si la dimension est une variable qui a Ã©tÃ© dÃ©clarÃ© avec une constante alors elle est calculable
     if ((dim->type == VT_INT && dim->info.var.declared_with_const_value) || dim->type == VT_CONSTANT_INT)
     {
         array_declared->info.array.dim_computable[array_declared->info.array.size - 1] = true;
         return;
     }
 
-    // On sait qu'ici le code pour toute la dimension a été généré et mis dans
+    // On sait qu'ici le code pour toute la dimension a Ã©tÃ© gÃ©nÃ©rÃ© et mis dans
     // "array_declared->info.array.code_dimensions[array_declared->info.array.size - 1]"
     for (int i = 0; i < array_declared->info.array.size; i++)
     {
-        const code* code_dim = array_declared->info.array.code_dimensions[i];
+        const code *code_dim = array_declared->info.array.code_dimensions[i];
         bool dim_computable = true;
         for (int j = 0; j < code_dim->nextquad; j++)
         {
-            // Ici s1 ne peut être qu'un VT_TEMP_INT et
-            // s2 peut être un VT_INT ou VT_TEMP_INT ou VT_CONSTANT_INT pareil pour s3
-            const quad* q = &code_dim->quads[j];
+            // Ici s1 ne peut Ãªtre qu'un VT_TEMP_INT et
+            // s2 peut Ãªtre un VT_INT ou VT_TEMP_INT ou VT_CONSTANT_INT pareil pour s3
+            const quad *q = &code_dim->quads[j];
 
-            const bool valid_s2 = q->s2->type == VT_INT && q->s2->info.var.declared_with_const_value || // Si c'est un entier déclaré avec une constante
-                q->s2->type == VT_CONSTANT_INT || // Si c'est une constante
-                q->s2->type == VT_TEMP_INT; // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un j précédent
+            const bool valid_s2 = q->s2->type == VT_INT && q->s2->info.var.declared_with_const_value || // Si c'est un entier dÃ©clarÃ© avec une constante
+                                  q->s2->type == VT_CONSTANT_INT ||                                     // Si c'est une constante
+                                  q->s2->type == VT_TEMP_INT;                                           // Si c'est un temporaire on admet que c'est bon car un temporaire dÃ©pend forcÃ©ment d'un j prÃ©cÃ©dent
 
-            const bool valid_s3 = q->s3 == NULL || // Si il n'y a pas de s3 c'est bon 
-                (q->s3->type == VT_INT && q->s3->info.var.declared_with_const_value) || // Si c'est un entier décalré avec une constante
-                q->s3->type == VT_CONSTANT_INT || // Si c'est une constante
-                q->s3->type == VT_TEMP_INT; // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un j précédent
+            const bool valid_s3 = q->s3 == NULL ||                                                        // Si il n'y a pas de s3 c'est bon
+                                  (q->s3->type == VT_INT && q->s3->info.var.declared_with_const_value) || // Si c'est un entier dÃ©calrÃ© avec une constante
+                                  q->s3->type == VT_CONSTANT_INT ||                                       // Si c'est une constante
+                                  q->s3->type == VT_TEMP_INT;                                             // Si c'est un temporaire on admet que c'est bon car un temporaire dÃ©pend forcÃ©ment d'un j prÃ©cÃ©dent
 
             dim_computable &= valid_s2 && valid_s3;
             if (!dim_computable)
@@ -244,34 +244,34 @@ void add_dimension_to_array(symbol* dim)
 }
 
 /**
- * Permet d'allouer l'espace mémoire nécessaire pour le tableau.
- * @param sym_array 
+ * Permet d'allouer l'espace mÃ©moire nÃ©cessaire pour le tableau.
+ * @param sym_array
  */
 void allocate_array(symbol *sym_array)
 {
-    //TODO: taggue le tableau comme étant alloué, si on doit l'allouer une autre fois -> warning ou erreur
+    // TODO: taggue le tableau comme Ã©tant allouÃ©, si on doit l'allouer une autre fois -> warning ou erreur
 
     if (symtab_array_has_complex_dim(sym_array))
     {
-        // On réserve de l'espace pour le calcul des dimensions
+        // On rÃ©serve de l'espace pour le calcul des dimensions
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
-        // On met à 4 la valeur de départ de la valeur de la pile
+        // On met Ã  4 la valeur de dÃ©part de la valeur de la pile
         gencode(current_code, QK_COPY_TO_STACK, expr_int_new(4), expr_int_new(0), NULL);
 
-        symbol * res = NULL;
+        symbol *res = NULL;
         for (int i = 0; i < sym_array->info.array.size; i++)
         {
             code_copy(current_code, sym_array->info.array.code_dimensions[i]);
-            // À partir d'ici le code pour la dimension doit se trouver dans le symbole "sym_array->info.array.dimensions[i]"
-            // On récupère le contenu de la pile dans une variable temporaire
-            symbol* tmp = expr_temp_new(VT_TEMP_INT);
+            // Ã  partir d'ici le code pour la dimension doit se trouver dans le symbole "sym_array->info.array.dimensions[i]"
+            // On rÃ©cupÃ¨re le contenu de la pile dans une variable temporaire
+            symbol *tmp = expr_temp_new(VT_TEMP_INT);
             gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);
-            // On multiple le contenu de la pile par la dimension, res contient le résultat
+            // On multiple le contenu de la pile par la dimension, res contient le rÃ©sultat
             res = expr_op_new(tmp, OP_MULT, sym_array->info.array.dimensions[i]);
-            // On sauvegarde le résultat dans la pile sauf si c'est la dernière dimension
+            // On sauvegarde le rÃ©sultat dans la pile sauf si c'est la derniÃ¨re dimension
             if (i != sym_array->info.array.size - 1)
                 gencode(current_code, QK_COPY_TO_STACK, res, expr_int_new(0), NULL);
-            // On indique juste ici que tmp n'est plus utilisé
+            // On indique juste ici que tmp n'est plus utilisÃ©
             gencode(current_code, QK_TEMP_FREE, sym_array->info.array.dimensions[i], NULL, NULL);
         }
 

@@ -247,7 +247,7 @@ static void generate_copy_f(const quad *q)
     mips_save_reg_to_var_f(reg, q->s1->name);
 }
 
-static void generate_copy_reg_f(const quad* q)
+static void generate_copy_reg_f(const quad *q)
 {
     switch (q->s2->type)
     {
@@ -257,7 +257,7 @@ static void generate_copy_reg_f(const quad* q)
     }
 }
 
-void generate_call_print(const quad* q)
+void generate_call_print(const quad *q)
 {
     switch (q->s1->type)
     {
@@ -273,7 +273,7 @@ void generate_call_print(const quad* q)
     }
 }
 
-void generate_call_read(const quad* q)
+void generate_call_read(const quad *q)
 {
     switch (q->s1->type)
     {
@@ -403,7 +403,7 @@ static void generate_comparison_f(const quad *q)
     mips_add_comparison_f("$f10", "$f11", q->s3->info.label, quad_kind_to_cmp_type(q->kind));
 }
 
-static void generate_save_to_stack(const quad* q)
+static void generate_save_to_stack(const quad *q)
 {
     switch (q->s1->type)
     {
@@ -439,14 +439,14 @@ static void generate_restore_var_from_stack(const quad *q)
 }
 
 /**
- * Génère le code mips permettant de calculer l'offset d'un tableau.
- * Le quad doit être sous la forme (QK_COMPUTE_ADDR_OFFSET, tmp_value, array, index)
- * ATTENTION: index doit avoir été préalablement chargé dans un registre.
- * Ici on sauvegarde le registre dans lequel on stocke l'offset pour pouvoir le réutiliser.
+ * GÃ©nÃ¨re le code mips permettant de calculer l'offset d'un tableau.
+ * Le quad doit Ãªtre sous la forme (QK_COMPUTE_ADDR_OFFSET, tmp_value, array, index)
+ * ATTENTION: index doit avoir Ã©tÃ© prÃ©alablement chargÃ© dans un registre.
+ * Ici on sauvegarde le registre dans lequel on stocke l'offset pour pouvoir le rÃ©utiliser.
  */
 static void generate_compute_addr_offset(const quad *q)
 {
-    const char* reg_tab = "$t8";
+    const char *reg_tab = "$t8";
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
 
@@ -461,12 +461,12 @@ static void generate_compute_addr_offset(const quad *q)
 }
 
 /**
- * Génère le code mips permettant d'obtenir le contenu d'une adresse et de le stocker dans un registre.
- * Le quad doit être sous la forme (QK_ADDR_GET_VALUE, tmp_value, addr, NULL)
- * ATTENTION : addr doit avoir été préalablement chargé dans un registre.
- * Ici on sauvegarde le registre dans lequel on stocke la valeur pour pouvoir le réutiliser.
+ * GÃ©nÃ¨re le code mips permettant d'obtenir le contenu d'une adresse et de le stocker dans un registre.
+ * Le quad doit Ãªtre sous la forme (QK_ADDR_GET_VALUE, tmp_value, addr, NULL)
+ * ATTENTION : addr doit avoir Ã©tÃ© prÃ©alablement chargÃ© dans un registre.
+ * Ici on sauvegarde le registre dans lequel on stocke la valeur pour pouvoir le rÃ©utiliser.
  */
-static void generate_addr_get_value(const quad* q)
+static void generate_addr_get_value(const quad *q)
 {
     char reg_dst[16] = {0};
     snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
@@ -478,36 +478,36 @@ static void generate_addr_get_value(const quad* q)
 }
 
 /**
- * Génère le code mips permettant de stocker une valeur dans une adresse.
- * Le quad doit être sous la forme (QK_ADDR_SET_VALUE, tmp_value, addr, NULL)
- * ATTENTION  : tmp_value doit avoir été préalablement chargé dans un registre.
- * ATTENTION2 : addr doit avoir été préalablement chargé dans un registre aussi.
+ * GÃ©nÃ¨re le code mips permettant de stocker une valeur dans une adresse.
+ * Le quad doit Ãªtre sous la forme (QK_ADDR_SET_VALUE, tmp_value, addr, NULL)
+ * ATTENTION  : tmp_value doit avoir Ã©tÃ© prÃ©alablement chargÃ© dans un registre.
+ * ATTENTION2 : addr doit avoir Ã©tÃ© prÃ©alablement chargÃ© dans un registre aussi.
  */
-static void generate_addr_set_value(const quad* q)
+static void generate_addr_set_value(const quad *q)
 {
     mips_save_reg_to_addr_f(temp_reg_get(q->s2->name), temp_reg_get(q->s1->name));
 }
 
 /**
- * Génère le code mips permettant d'allouer la mémoire pour un tableau.
- * Le quad doit être sous la forme (QK_ALLOC_ARRAY, array, NULL, NULL)
+ * GÃ©nÃ¨re le code mips permettant d'allouer la mÃ©moire pour un tableau.
+ * Le quad doit Ãªtre sous la forme (QK_ALLOC_ARRAY, array, NULL, NULL)
  * ou quad (QK_ALLOC_ARRAY, array, res, NULL)
  */
 static void generate_alloc_array(const quad *q)
 {
     if (q->s2 == NULL)
     {
-        const char* reg_res = "$a0";
-        const char* reg_tmp = "$a1";
+        const char *reg_res = "$a0";
+        const char *reg_tmp = "$a1";
 
-        const sym_array* array = &q->s1->info.array;
+        const sym_array *array = &q->s1->info.array;
 
-        // On met 4 ici parce que la taille d'un élément est 4 octets
+        // On met 4 ici parce que la taille d'un Ã©lÃ©ment est 4 octets
         mips_assign_reg_i(reg_res, 4);
 
         for (int i = 0; i < array->size; i++)
         {
-            const symbol* dim = array->dimensions[i];
+            const symbol *dim = array->dimensions[i];
             // Si la dimension est une variable on a juste besoin de charger cette variable dans un registre
             if (dim->type == VT_INT)
             {
@@ -525,8 +525,8 @@ static void generate_alloc_array(const quad *q)
     }
     else
     {
-        // Ici le type de s1 n'est pas un tableau il y a donc déjà eu tout un calcul de taille du tableau,
-        // le résultat devrait se trouver dans le registre associé à q->s2
+        // Ici le type de s1 n'est pas un tableau il y a donc dÃ©jÃ  eu tout un calcul de taille du tableau,
+        // le rÃ©sultat devrait se trouver dans le registre associÃ© Ã  q->s2
         mips_alloc_array(temp_reg_get(q->s2->name), q->s1->name);
     }
 }

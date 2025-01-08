@@ -166,7 +166,7 @@ void symtab_delete_symbol_by_name(const char *name)
         if (strcmp(st->symbols[i].name, name) == 0)
         {
             symtab_free_symbol(&st->symbols[i]);
-            memmove(&st->symbols[i], &st->symbols[i + 1],(st->size - i - 1) * sizeof(symbol));
+            memmove(&st->symbols[i], &st->symbols[i + 1], (st->size - i - 1) * sizeof(symbol));
             memset(&st->symbols[st->size - 1], 0, sizeof(symbol));
             st->size--;
             return;
@@ -241,12 +241,12 @@ void symtab_func_add_local(symbol *func, symbol *local)
 int symtab_func_get_bytes_for_stack(const symbol *func)
 {
     return func->info.func.args_in.size * 4 // 4 octets par variables "IN"
-        + 4;                                // 4 octets pour le registre $ra
+           + 4;                             // 4 octets pour le registre $ra
 }
 
 void symtab_array_add_dimension(symbol *array, symbol *dim)
 {
-    //TODO: realloc if needed & realloc code_dimensions & dim_computable
+    // TODO: realloc if needed & realloc code_dimensions & dim_computable
     array->info.array.dimensions[array->info.array.size] = dim;
     array->info.array.dim_computable[array->info.array.size] = false;
     array->info.array.size++;
@@ -286,7 +286,7 @@ bool symtab_array_all_dims_computable(const symbol *array)
  * @param array le tableau qu'on veut vérifier
  * @return vrai si le tableau a au moins une dimension complexe, faux sinon
  */
-bool symtab_array_has_complex_dim(const symbol* array)
+bool symtab_array_has_complex_dim(const symbol *array)
 {
     for (int i = 0; i < array->info.array.size; i++)
     {
@@ -299,14 +299,14 @@ bool symtab_array_has_complex_dim(const symbol* array)
     return false;
 }
 
-void symtab_array_add_symbols_with_value(symbol* array, symbol* sym)
+void symtab_array_add_symbols_with_value(symbol *array, symbol *sym)
 {
-    //TODO: realloc if needed
+    // TODO: realloc if needed
     array->info.array.symbols.symbols[array->info.array.symbols.size] = sym;
     array->info.array.symbols.size++;
 }
 
-bool symtab_array_symbols_with_value_present(const symbol* array, const symbol* sym)
+bool symtab_array_symbols_with_value_present(const symbol *array, const symbol *sym)
 {
     for (int i = 0; i < array->info.array.symbols.size; i++)
         if (array->info.array.symbols.symbols[i] == sym)
@@ -441,7 +441,7 @@ void code_free(code *c)
 
 void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
 {
-    //TODO: realloc if needed
+    // TODO: realloc if needed
     c->quads[c->nextquad].kind = kind;
     c->quads[c->nextquad].s1 = s1;
     c->quads[c->nextquad].s2 = s2;
@@ -449,11 +449,11 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->nextquad++;
 
 #if DEBUG
-    //const int i = c->nextquad - 1;
-    //printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
-    //    c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
-    //    c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
-    //    c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
+    // const int i = c->nextquad - 1;
+    // printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
+    //     c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
+    //     c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
+    //     c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
 #endif
 }
 
@@ -639,14 +639,14 @@ static void symtab_init_array(symbol *array)
 {
     array->info.array.size = 0;
     array->info.array.capacity = SYM_ARRAY_DIM_CAPACITY;
-    array->info.array.dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(symbol*));
+    array->info.array.dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(symbol *));
     array->info.array.known_size = true;
     if (array->info.array.dimensions == NULL)
     {
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array dimensions.\n");
         exit(EXIT_FAILURE);
     }
-    array->info.array.code_dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(code*));
+    array->info.array.code_dimensions = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(code *));
     if (array->info.array.code_dimensions == NULL)
     {
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array code_dimensions.\n");
@@ -660,7 +660,7 @@ static void symtab_init_array(symbol *array)
     }
     array->info.array.symbols.capacity = SYM_ARRAY_SYMBOLS_CAPACITY;
     array->info.array.symbols.size = 0;
-    array->info.array.symbols.symbols = malloc(SYM_ARRAY_SYMBOLS_CAPACITY * sizeof(symbol*));
+    array->info.array.symbols.symbols = malloc(SYM_ARRAY_SYMBOLS_CAPACITY * sizeof(symbol *));
     if (array->info.array.symbols.symbols == NULL)
     {
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array symbols.\n");

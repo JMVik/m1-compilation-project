@@ -74,14 +74,14 @@ void printrescall(const char *id)
         return;
     }
 
-    //TODO: on devrait faire un warning mais quand même print le premier "out" de la fonction
+    // TODO: on devrait faire un warning mais quand mÃªme print le premier "out" de la fonction
     if (func->info.func.args_out.size >= 1)
     {
         printid(func->info.func.args_out.args[0]->name);
         return;
     }
 
-    //TODO: pareil un warning mais on print le premier "inout" de la fonction
+    // TODO: pareil un warning mais on print le premier "inout" de la fonction
     if (func->info.func.args_inout.size >= 1)
     {
         printid(func->info.func.args_inout.args[0]->name);
@@ -93,12 +93,12 @@ void printrescall(const char *id)
 
 void print_array_value(void)
 {
-    // On récupère tmp_adress = tab + index
-    symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+    // On rÃ©cupÃ¨re tmp_adress = tab + index
+    symbol *tmp_address = expr_temp_new(VT_TEMP_INT);
     gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
 
-    // On récupère tmp_value = tab[index]
-    symbol* tmp_value = expr_temp_new(VT_TEMP_FLOAT);
+    // On rÃ©cupÃ¨re tmp_value = tab[index]
+    symbol *tmp_value = expr_temp_new(VT_TEMP_FLOAT);
     gencode(current_code, QK_ADDR_GET_VALUE, tmp_value, tmp_address, NULL);
 
     // On peut afficher la valeur de tab[index]

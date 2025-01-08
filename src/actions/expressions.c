@@ -17,7 +17,7 @@ int constant_counter = 1;
 
 typedef struct symbols_to_delete
 {
-    char** names;
+    char **names;
     int size;
     int capacity;
 } symbols_to_delete;
@@ -27,13 +27,13 @@ symbols_to_delete symbols_to_delete_list;
 static bool can_simplify_expr(const symbol *left, const symbol *right);
 static bool expr_is_int(const symbol *sym);
 static symbol *simplify_expr(const symbol *left, op_type op, const symbol *right);
-static void add_symbol_to_delete(const char* name);
+static void add_symbol_to_delete(const char *name);
 
 /**
- * Permet de récupérer un symbole à partir de son identifiant. S'il n'existe pas, une erreur est ajoutée.
+ * Permet de rÃ©cupÃ©rer un symbole Ã  partir de son identifiant. S'il n'existe pas, une erreur est ajoutÃ©e.
  *
  * @param id le nom du symbole
- * @return le symbole correspondant à l'identifiant ou NULL s'il n'existe pas.
+ * @return le symbole correspondant Ã  l'identifiant ou NULL s'il n'existe pas.
  */
 symbol *expr_var_new(const char *id)
 {
@@ -47,12 +47,12 @@ symbol *expr_var_new(const char *id)
 }
 
 /**
- * Permet de générer un nouveau symbole qui contient une valeur entière et qui est ajouté
- * à la table des symboles avec le type VT_CONSTANT_INT.
- * Si un symbole avec cette valeur existe déjà, il est retourné.
+ * Permet de gÃ©nÃ©rer un nouveau symbole qui contient une valeur entiÃ¨re et qui est ajoutÃ©
+ * Ã  la table des symboles avec le type VT_CONSTANT_INT.
+ * Si un symbole avec cette valeur existe dÃ©jÃ , il est retournÃ©.
  *
- * @param ival La valeur entière du symbole
- * @return Le symbole nouvellement créé
+ * @param ival La valeur entiÃ¨re du symbole
+ * @return Le symbole nouvellement crÃ©Ã©
  */
 symbol *expr_int_new(const int ival)
 {
@@ -66,28 +66,28 @@ symbol *expr_int_new(const int ival)
 }
 
 /**
- * Permet de générer un nouveau symbole qui contient une valeur entière et qui est ajouté à la table des symboles.
- * Ici on force la crétion d'un nouveau symbole même si un symbole avec cette valeur existe déjà.
+ * Permet de gÃ©nÃ©rer un nouveau symbole qui contient une valeur entiÃ¨re et qui est ajoutÃ© Ã  la table des symboles.
+ * Ici on force la crÃ©ation d'un nouveau symbole mÃªme si un symbole avec cette valeur existe dÃ©jÃ .
  *
- * @param ival La valeur entière du symbole
- * @return Le symbole nouvellement créé
+ * @param ival La valeur entiÃ¨re du symbole
+ * @return Le symbole nouvellement crÃ©Ã©
  */
-symbol* expr_int_force_new(const int ival)
+symbol *expr_int_force_new(const int ival)
 {
     char buffer_name[BUFFER_STR_SIZE] = {0};
     snprintf(buffer_name, sizeof(buffer_name), CONSTANT_FORMAT, constant_counter++);
-    symbol* sym = symtab_add_symbol(buffer_name, VT_CONSTANT_INT);
+    symbol *sym = symtab_add_symbol(buffer_name, VT_CONSTANT_INT);
     sym->info.var.value.ival = ival;
     return sym;
 }
 
 /**
- * Permet de générer un nouveau symbole qui contient une valeur flottante et qui est ajouté
- * à la table des symboles avec le type VT_CONSTANT_FLOAT.
- * Si un symbole avec cette valeur existe déjà, il est retourné.
+ * Permet de gÃ©nÃ©rer un nouveau symbole qui contient une valeur flottante et qui est ajoutÃ©
+ * Ã  la table des symboles avec le type VT_CONSTANT_FLOAT.
+ * Si un symbole avec cette valeur existe dÃ©jÃ , il est retournÃ©.
  *
  * @param fval La valeur flottante du symbole
- * @return le symbole nouvellement créé
+ * @return le symbole nouvellement crÃ©Ã©
  */
 symbol *expr_float_new(const float fval)
 {
@@ -101,29 +101,29 @@ symbol *expr_float_new(const float fval)
 }
 
 /**
- * Permet de générer un nouveau symbole qui contient une valeur flottante et qui est ajouté à la table des symboles.
- * Ici on force la crétion d'un nouveau symbole même si un symbole avec cette valeur existe déjà.
+ * Permet de gÃ©nÃ©rer un nouveau symbole qui contient une valeur flottante et qui est ajoutÃ© Ã  la table des symboles.
+ * Ici on force la crÃ©ation d'un nouveau symbole mÃªme si un symbole avec cette valeur existe dÃ©jÃ .
  *
  * @param fval La valeur flottante du symbole
- * @return Le symbole nouvellement créé
+ * @return Le symbole nouvellement crÃ©Ã©
  */
-symbol* expr_float_force_new(const float fval)
+symbol *expr_float_force_new(const float fval)
 {
     char buffer_name[BUFFER_STR_SIZE] = {0};
     snprintf(buffer_name, sizeof(buffer_name), CONSTANT_FORMAT, constant_counter++);
-    symbol* sym = symtab_add_symbol(buffer_name, VT_CONSTANT_FLOAT);
+    symbol *sym = symtab_add_symbol(buffer_name, VT_CONSTANT_FLOAT);
     sym->info.var.value.fval = fval;
     return sym;
 }
 
 /**
- * Permet de générer un nouveau symbole qui contient le résultat de left op right. Le type de ce
+ * Permet de gÃ©nÃ©rer un nouveau symbole qui contient le rÃ©sultat de left op right. Le type de ce
  * symbole sera soit VT_TEMP_INT ou VT_TEMP_FLOAT en fonction des types de left et right.
  *
  * @param left le symbole de gauche
- * @param op le type de l'opération
+ * @param op le type de l'opÃ©ration
  * @param right le symbole de droite
- * @return le nouveau symbole qui contiendra le résultat de l'opération
+ * @return le nouveau symbole qui contiendra le rÃ©sultat de l'opÃ©ration
  */
 symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 {
@@ -175,12 +175,12 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 }
 
 /**
- * Permet de créer un nouveau symbole temporaire qui sera ajouté à la table des symboles.
+ * Permet de crÃ©er un nouveau symbole temporaire qui sera ajoutÃ© Ã  la table des symboles.
  *
  * @param type le type du symbole donc soit VT_TEMP_INT ou VT_TEMP_FLOAT
  * @return le nouveau symbole temporaire
  */
-symbol* expr_temp_new(const var_type type)
+symbol *expr_temp_new(const var_type type)
 {
     return symtab_get_temp(type);
 }
@@ -188,11 +188,11 @@ symbol* expr_temp_new(const var_type type)
 void delete_useless_symbols(void)
 {
     // Actuellement, la suppression des symboles inutiles ne fonctionnent pas parce que
-    // le gencode a été fait en lui donnant un pointeur de symbole, donc si on supprime ce même
-    // symbole, il pointe sur de la mémoire NULL. //TODO: A voir l'utilité de réellement le faire.
+    // le gencode a Ã©tÃ© fait en lui donnant un pointeur de symbole, donc si on supprime ce mÃªme
+    // symbole, il pointe sur de la mÃ©moire NULL. //TODO: A voir l'utilitÃ© de rÃ©ellement le faire.
     for (int i = 0; i < symbols_to_delete_list.size; i++)
     {
-        //symtab_delete_symbol_by_name(symbols_to_delete_list.names[i]);
+        // symtab_delete_symbol_by_name(symbols_to_delete_list.names[i]);
         free(symbols_to_delete_list.names[i]);
     }
     free(symbols_to_delete_list.names);
@@ -202,9 +202,9 @@ void delete_useless_symbols(void)
 }
 
 /**
- * Check si l'on peut simplifier le symbole retour grâce au symbole de gauche et de droite.
+ * Check si l'on peut simplifier le symbole retour grÃ¢ce au symbole de gauche et de droite.
  * Il est possible de simplifier si les deux symboles sont des constantes, ou les deux sonts nuls
- * ce qui n'est pas censé arriver.
+ * ce qui n'est pas censÃ© arriver.
  *
  * @param left le symbole de gauche
  * @param right le symbole de droite
@@ -212,38 +212,38 @@ void delete_useless_symbols(void)
  */
 static bool can_simplify_expr(const symbol *left, const symbol *right)
 {
-    return (left == NULL || left->type == VT_CONSTANT_INT || left->type == VT_CONSTANT_FLOAT) && 
-        (right == NULL || right->type == VT_CONSTANT_INT || right->type == VT_CONSTANT_FLOAT);
+    return (left == NULL || left->type == VT_CONSTANT_INT || left->type == VT_CONSTANT_FLOAT) &&
+           (right == NULL || right->type == VT_CONSTANT_INT || right->type == VT_CONSTANT_FLOAT);
 }
 
 /**
  * Permet de savoir le type du symbole est un entier.
  * Il l'est lorsque le symbole n'est pas NULL et que son type est VT_INT, VT_CONSTANT_INT ou VT_TEMP_INT.
  *
- * @param sym le symbole à tester
+ * @param sym le symbole Ã  tester
  * @return vrai si le symbole est un entier, faux sinon
  */
-static bool expr_is_int(const symbol* sym)
+static bool expr_is_int(const symbol *sym)
 {
     return sym != NULL && (sym->type == VT_INT || sym->type == VT_CONSTANT_INT || sym->type == VT_TEMP_INT);
 }
 
 /**
- * Cette méthode permet de simplifier une expression pour éviter de générer du code inutile.
+ * Cette mÃ©thode permet de simplifier une expression pour Ã©viter de gÃ©nÃ©rer du code inutile.
  * Par exemple, si on a 2 + 3, on peut directement retourner 5.
- * À ce stade la on sait que left et right sont des soit des constantes soit NULL.
+ * Ã  ce stade la on sait que left et right sont des soit des constantes soit NULL.
  *
  * @param left le symbole de gauche.
- * @param op le type de l'opération.
+ * @param op le type de l'opÃ©ration.
  * @param right le symbol de droite.
- * @return un nouveau symbole qui contient le résultat de l'opération.
+ * @return un nouveau symbole qui contient le rÃ©sultat de l'opÃ©ration.
  */
-static symbol* simplify_expr(const symbol* left, const op_type op, const symbol* right)
+static symbol *simplify_expr(const symbol *left, const op_type op, const symbol *right)
 {
     const bool left_int = expr_is_int(left);
     const bool right_int = expr_is_int(right);
 
-    symbol* res = NULL;
+    symbol *res = NULL;
 
     // Cas particulier on doit juste faire -left
     if (op == OP_UMINUS)
@@ -320,13 +320,13 @@ static symbol* simplify_expr(const symbol* left, const op_type op, const symbol*
     return res;
 }
 
-static void add_symbol_to_delete(const char* name)
+static void add_symbol_to_delete(const char *name)
 {
     if (symbols_to_delete_list.names == NULL)
     {
         symbols_to_delete_list.capacity = SYMBOLS_TO_DELETE_INIT_CAPACITY;
         symbols_to_delete_list.size = 0;
-        symbols_to_delete_list.names = malloc(symbols_to_delete_list.capacity * sizeof(char*));
+        symbols_to_delete_list.names = malloc(symbols_to_delete_list.capacity * sizeof(char *));
         if (symbols_to_delete_list.names == NULL)
         {
             fprintf(stderr, "MEMORY_ERROR : Failed to allocate memory for symbols_to_delete_list.\n");
@@ -337,7 +337,7 @@ static void add_symbol_to_delete(const char* name)
     if (symbols_to_delete_list.size == symbols_to_delete_list.capacity)
     {
         symbols_to_delete_list.capacity *= 2;
-        symbols_to_delete_list.names = realloc(symbols_to_delete_list.names, symbols_to_delete_list.capacity * sizeof(char*));
+        symbols_to_delete_list.names = realloc(symbols_to_delete_list.names, symbols_to_delete_list.capacity * sizeof(char *));
         if (symbols_to_delete_list.names == NULL)
         {
             fprintf(stderr, "MEMORY_ERROR : Failed to reallocate memory for symbols_to_delete_list.\n");

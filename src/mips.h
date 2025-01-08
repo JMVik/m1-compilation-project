@@ -65,7 +65,7 @@ void mips_assign_reg_f(const char *reg, float value);
 void mips_load_from_var_i(const char *reg, const char *symbol);
 void mips_load_from_var_f(const char *reg, const char *symbol);
 void mips_load_sym_addr_in_reg(const char *reg, const char *symbol);
-void mips_load_sym_word_in_reg(const char* reg, const char *symbol);
+void mips_load_sym_word_in_reg(const char *reg, const char *symbol);
 void mips_load_addr_in_reg_f(const char *reg_addr, const char *reg_value);
 void mips_save_reg_to_addr_f(const char *reg_addr, const char *reg_value);
 void mips_save_reg_to_var_i(const char *reg, const char *symbol);

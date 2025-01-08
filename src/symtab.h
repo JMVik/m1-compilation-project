@@ -104,9 +104,9 @@ typedef struct array_symbols
 
 typedef struct sym_array
 {
-    symbol **dimensions;    // Les symboles contenant le résultat des expressions des dimensions
-    int size;               // La taille du tableau i.e. le nombre de dimensions
-    int capacity;           
+    symbol **dimensions; // Les symboles contenant le résultat des expressions des dimensions
+    int size;            // La taille du tableau i.e. le nombre de dimensions
+    int capacity;
     bool known_size;        // Si la taille du tableau est connue à savoir que des dimensions de type constantes par défaut à true
     code **code_dimensions; // Le code qui permet de générer les dimensions
     bool *dim_computable;   // Si la dimension est calculable

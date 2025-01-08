@@ -12,16 +12,16 @@ symbol *global_array_index_res = NULL;
 int array_dim = 0;
 
 static void check_for_alloc_array(symbol *sym_maybe_used_for_dim);
-static bool check_if_dim_is_computable(symbol* sym_array, symbol* sym_maybe_used_for_dim, const code* code_dim);
+static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used_for_dim, const code *code_dim);
 
 /**
- * Cette méthode est appelée pour "ID OP E". Elle permet de récupérer le symbole correspondant à l'identifiant
- * "id" et de générer le code intermédiaire pour l'opération "id OP E".
- * Si le symbole n'existe pas dans la table des symboles, une erreur est ajoutée.
+ * Cette mÃ©thode est appelÃ©e pour "ID OP E". Elle permet de rÃ©cupÃ©rer le symbole correspondant Ã  l'identifiant
+ * "id" et de gÃ©nÃ©rer le code intermÃ©diaire pour l'opÃ©ration "id OP E".
+ * Si le symbole n'existe pas dans la table des symboles, une erreur est ajoutÃ©e.
  *
  * @param id l'identifiant de la variable
- * @param op le type de l'opération
- * @param value la valeur de la partie droite de l'opération
+ * @param op le type de l'opÃ©ration
+ * @param value la valeur de la partie droite de l'opÃ©ration
  */
 void handle_assign(const char *id, const op_type op, symbol *value)
 {
@@ -36,35 +36,35 @@ void handle_assign(const char *id, const op_type op, symbol *value)
     {
     case OP_EQUAL: // id = value
         gencode(current_code, QK_COPY, sym, value, NULL);
-        // Ici la variable est peut être utilisé pour les dimensions d'un tableau on doit alors mettre à jour le tableau
+        // Ici la variable est peut Ãªtre utilisÃ© pour les dimensions d'un tableau on doit alors mettre Ã  jour le tableau
         check_for_alloc_array(sym);
         break;
-    case OP_PLUS:  // id += value <=> id = id + value
+    case OP_PLUS: // id += value <=> id = id + value
         gencode(current_code, QK_PLUS, sym, sym, value);
         break;
     case OP_MINUS: // id -= value <=> id = id - value
         gencode(current_code, QK_MINUS, sym, sym, value);
         break;
-    case OP_MULT:  // id *= value <=> id = id * value
+    case OP_MULT: // id *= value <=> id = id * value
         gencode(current_code, QK_MULT, sym, sym, value);
         break;
-    case OP_DIV:   // id /= value <=> id = id / value
+    case OP_DIV: // id /= value <=> id = id / value
         gencode(current_code, QK_DIV, sym, sym, value);
         break;
-    case OP_MOD:   // id %= value <=> id = id % value
+    case OP_MOD: // id %= value <=> id = id % value
         gencode(current_code, QK_MOD, sym, sym, value);
         break;
     }
 }
 
-void handle_assign_array(const op_type op, symbol* value)
+void handle_assign_array(const op_type op, symbol *value)
 {
-    // On récupère tmp_adresse = tab + index
-    symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+    // On rÃ©cupÃ¨re tmp_adresse = tab + index
+    symbol *tmp_address = expr_temp_new(VT_TEMP_INT);
     gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
 
-    // On récupère tmp_value = tab[index]
-    symbol* tmp_value = expr_temp_new(VT_TEMP_FLOAT);
+    // On rÃ©cupÃ¨re tmp_value = tab[index]
+    symbol *tmp_value = expr_temp_new(VT_TEMP_FLOAT);
     gencode(current_code, QK_ADDR_GET_VALUE, tmp_value, tmp_address, NULL);
 
     switch (op)
@@ -72,19 +72,19 @@ void handle_assign_array(const op_type op, symbol* value)
     case OP_EQUAL: // id = value
         gencode(current_code, QK_COPY, tmp_value, value, NULL);
         break;
-    case OP_PLUS:  // id += value <=> id = id + value
+    case OP_PLUS: // id += value <=> id = id + value
         gencode(current_code, QK_PLUS, tmp_value, tmp_value, value);
         break;
     case OP_MINUS: // id -= value <=> id = id - value
         gencode(current_code, QK_MINUS, tmp_value, tmp_value, value);
         break;
-    case OP_MULT:  // id *= value <=> id = id * value
+    case OP_MULT: // id *= value <=> id = id * value
         gencode(current_code, QK_MULT, tmp_value, tmp_value, value);
         break;
-    case OP_DIV:   // id /= value <=> id = id / value
+    case OP_DIV: // id /= value <=> id = id / value
         gencode(current_code, QK_DIV, tmp_value, tmp_value, value);
         break;
-    case OP_MOD:   // id %= value <=> id = id % value
+    case OP_MOD: // id %= value <=> id = id % value
         error_logger_add(ERR_MOD_ON_FLOAT);
         return;
     }
@@ -93,10 +93,10 @@ void handle_assign_array(const op_type op, symbol* value)
 }
 
 /**
- * Cette méthode est appelée juste avant la définition des index du tableau.
- * Ici on n'a pas encore généré le code intermédiaire pour les index du tableau.
- * Si le symbole n'existe pas dans la table des symboles, une erreur est ajoutée.
- * Cette méthode va demander l'ajout de 4 octets dans la pile pour pouvoir stocker l'index du tableau.
+ * Cette mÃ©thode est appelÃ©e juste avant la dÃ©finitionition des index du tableau.
+ * Ici on n'a pas encore gÃ©nÃ©rÃ©e le code intermÃ©diaire pour les index du tableau.
+ * Si le symbole n'existe pas dans la table des symboles, une erreur est ajoutÃ©e.
+ * Cette mÃ©thode va demander l'ajout de 4 octets dans la pile pour pouvoir stocker l'index du tableau.
  *
  * @param id l'identifiant du tableau
  */
@@ -109,18 +109,18 @@ void start_array_ref(const char *id)
         return;
     }
 
-    // On demande de réserver 4 octets pour l'index du tableau
+    // On demande de rÃ©server 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
-    // On met à 0 l'index du tableau donc 0($sp) = 0
+    // On met Ã  0 l'index du tableau donc 0($sp) = 0
     gencode(current_code, QK_COPY_TO_STACK, expr_int_new(0), expr_int_new(0), NULL);
 }
 
 /**
- * Cette méthode est appelée juste après la définition de tous les index du tableau.
- * Il faut alors qu'on retire les 4 octets de la pile qui ont été réservés pour l'index du tableau.
- * Ici le résultat du calcul de l'index est stocké dans la variable globale "global_array_index_res".
+ * Cette mÃ©thode est appelÃ©e juste aprÃ¨s la dÃ©finitionition de tous les index du tableau.
+ * Il faut alors qu'on retire les 4 octets de la pile qui ont Ã©tÃ© rÃ©servÃ©s pour l'index du tableau.
+ * Ici le rÃ©sultat du calcul de l'index est stockÃ© dans la variable globale "global_array_index_res".
  *
- * @return le symbole qui contient le résultat de l'index du tableau
+ * @return le symbole qui contient le rÃ©sultat de l'index du tableau
  */
 void finish_array_ref(void)
 {
@@ -136,16 +136,16 @@ void finish_array_ref(void)
 }
 
 /**
- * Cette méthode est appelée après la définition de chaque index du tableau.
- * À ce stade la on a tous les "gencode" pour cet index du tableau.
- * L'objectif de cette méthode est de générer le code qui permet de calculer l'index final du tableau,
+ * Cette mÃ©thode est appelÃ©e aprÃ¨s la dÃ©finitionition de chaque index du tableau.
+ * Ã€ ce stade la on a tous les "gencode" pour cet index du tableau.
+ * L'objectif de cette mÃ©thode est de gÃ©nÃ©rer le code qui permet de calculer l'index final du tableau,
  * pour ce faire on doit prendre la variable dim_index et la multiplier par les dimensions du tableau, par
- * forcément toute.
- * Exemple : tableau[10][12][4][3] => admettons que l'on soit dans le contexte de dim_index = 12 (donc la 2ème dim)
- * on doit alors calculer dim_index * dimension 3 du tableau * dimension 4 du tableau et mettre le résultat dans la
- * partie de la pile qui nous a déjà été alloué.
- * Pour savoir à quel niveau de dimension on est on peut se servir de la variable array_dim qui est incrémenté à la fin
- * de cette méthode et reset lorsque l'"ARRAYREF" est fini.
+ * forcÃ©ment toute.
+ * Exemple : tableau[10][12][4][3] => admettons que l'on soit dans le contexte de dim_index = 12 (donc la 2Ã¨me dim)
+ * on doit alors calculer dim_index * dimension 3 du tableau * dimension 4 du tableau et mettre le rÃ©sultat dans la
+ * partie de la pile qui nous a dÃ©jÃ  Ã©tÃ© allouÃ©.
+ * Pour savoir Ã  quel niveau de dimension on est on peut se servir de la variable array_dim qui est incrÃ©mentÃ© Ã  la fin
+ * de cette mÃ©thode et reset lorsque l'"ARRAYREF" est fini.
  *
  * @param dim_index le symbol qui contient l'index de la dimension actuelle
  */
@@ -165,45 +165,45 @@ void compute_array_dim(symbol *dim_index)
         return;
     }
 
-    // Pour la dernière dimension on doit juste faire l'addition et on fini par une multiplication par 4 (taille d'un élément)
+    // Pour la derniÃ¨re dimension on doit juste faire l'addition et on fini par une multiplication par 4 (taille d'un Ã©lÃ©ment)
     if (array_dim == global_array_ref->info.array.size - 1)
     {
-        symbol* tmp = expr_temp_new(VT_TEMP_INT);
+        symbol *tmp = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);
         tmp = expr_op_new(tmp, OP_PLUS, dim_index);
         global_array_index_res = expr_op_new(tmp, OP_MULT, expr_int_new(4));
     }
     else
     {
-        symbol* res = dim_index;
+        symbol *res = dim_index;
 
-        //TODO: si c'est des gros calculs de dimensions et beaucoup de dimension peut être faudrait-il sauvegarder la valeur entre chaque multiplication dans la pile ?
-        // On parcourt toutes les dimensions à partir de array_dim + 1
+        // TODO: si c'est des gros calculs de dimensions et beaucoup de dimension peut Ãªtre faudrait-il sauvegarder la valeur entre chaque multiplication dans la pile ?
+        //  On parcourt toutes les dimensions Ã  partir de array_dim + 1
         for (int i = array_dim + 1; i < global_array_ref->info.array.size; i++)
         {
-            // On copie dans le code courant le code qui permet de générer la dimension i
+            // On copie dans le code courant le code qui permet de gÃ©nÃ©rer la dimension i
             code_copy(current_code, global_array_ref->info.array.code_dimensions[i]);
             // On multiplie dim_index par la dimension i
             res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
         }
-        // On créé une variable temporaire pour stocker l'actuel valeur de la pile
-        symbol* tmp = expr_temp_new(VT_TEMP_INT);
+        // On crÃ©Ã© une variable temporaire pour stocker l'actuel valeur de la pile
+        symbol *tmp = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);
 
-        // On ajoute le résultat de la multiplication à la valeur de la pile
-        symbol* res2 = expr_op_new(tmp, OP_PLUS, res);
+        // On ajoute le rÃ©sultat de la multiplication Ã  la valeur de la pile
+        symbol *res2 = expr_op_new(tmp, OP_PLUS, res);
         gencode(current_code, QK_COPY_TO_STACK, res2, expr_int_new(0), NULL);
     }
     array_dim++;
 }
 
 /**
- * Cette méthode devrait être appelée après la définition/read d'une variable. Elle permet
- * de vérifier que la variable tout justement changée n'est pas utilisée pour définir la taille d'un tableau.
- * Si c'est le cas, on doit vérifier si toutes les dimensions du tableau sont calculables et si c'est le cas
+ * Cette mÃ©thode devrait etre appelÃ©e aprÃ¨s la dÃ©finitionition/read d'une variable. Elle permet
+ * de vÃ©rifier que la variable tout justement changÃ©e n'est pas utilisÃ©e pour dÃ©finitionir la taille d'un tableau.
+ * Si c'est le cas, on doit vÃ©rifier si toutes les dimensions du tableau sont calculables et si c'est le cas
  * on alloue le tableau.
  *
- * @param sym_maybe_used_for_dim le symbole tout justement assigné
+ * @param sym_maybe_used_for_dim le symbole tout justement assignÃ©
  */
 static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
 {
@@ -211,14 +211,14 @@ static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
     {
         if (st->symbols[i].type == VT_ARRAY)
         {
-            symbol* sym_array = &st->symbols[i];
+            symbol *sym_array = &st->symbols[i];
             bool all_dims_are_computable = true;
             for (int j = 0; j < sym_array->info.array.size; j++)
             {
-                // La dimension de l'array est exactement le symbole, ce n'est peut être pas le cas
+                // La dimension de l'array est exactement le symbole, ce n'est peut Ãªtre pas le cas
                 if (sym_array->info.array.dimensions[j] == sym_maybe_used_for_dim)
                     sym_array->info.array.dim_computable[j] = true;
-                else 
+                else
                     sym_array->info.array.dim_computable[j] = check_if_dim_is_computable(sym_array, sym_maybe_used_for_dim, sym_array->info.array.code_dimensions[j]);
 
                 all_dims_are_computable &= sym_array->info.array.dim_computable[j];
@@ -232,14 +232,14 @@ static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
 }
 
 /**
- * Vérifie si une dimension est calculable pour un symbole donné (de type tableau).
- * Elle est calculable ssi toutes les variables utilisées pour la dimension sont soit des constantes entières,
- * soit des variables dont la valeur vient d'être assigné (cf paramètre sym_maybe_used_for_dim). La, ça devient
- * un peu casse tête.
+ * VÃ©rifie si une dimension est calculable pour un symbole donnÃ© (de type tableau).
+ * Elle est calculable ssi toutes les variables utilisÃ©es pour la dimension sont soit des constantes entiÃ¨res,
+ * soit des variables dont la valeur vient d'Ãªtre assignÃ© (cf paramÃ¨tre sym_maybe_used_for_dim). La, Ã§a devient
+ * un peu casse tÃªte.
  *
- * @param sym_array le tableau qu'on veut vérifier
- * @param sym_maybe_used_for_dim le symbole tout juste assigné
- * @param code_dim le code associé à la dimension
+ * @param sym_array le tableau qu'on veut vÃ©rifier
+ * @param sym_maybe_used_for_dim le symbole tout juste assignÃ©
+ * @param code_dim le code associÃ© Ã  la dimension
  * @return vrai si la dimension est calculable, faux sinon
  */
 static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used_for_dim, const code *code_dim)
@@ -247,20 +247,20 @@ static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used
     bool dim_computable = true;
     for (int i = 0; i < code_dim->nextquad; i++)
     {
-        const quad* q = &code_dim->quads[i];
+        const quad *q = &code_dim->quads[i];
         if (q->s2 == sym_maybe_used_for_dim)
             symtab_array_add_symbols_with_value(sym_array, sym_maybe_used_for_dim);
         if (q->s3 == sym_maybe_used_for_dim)
             symtab_array_add_symbols_with_value(sym_array, sym_maybe_used_for_dim);
 
-        const bool valid_s2 = (q->s2->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s2)) || // Si le symbole est une variable qui a été assigné
-            q->s2->type == VT_TEMP_INT || // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un i précédent
-            q->s2->type == VT_CONSTANT_INT;
+        const bool valid_s2 = (q->s2->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s2)) || // Si le symbole est une variable qui a Ã©tÃ© assignÃ©
+                              q->s2->type == VT_TEMP_INT ||                                                           // Si c'est un temporaire on admet que c'est bon car un temporaire dÃ©pend forcÃ©ment d'un i prÃ©cÃ©dent
+                              q->s2->type == VT_CONSTANT_INT;
 
         const bool valid_s3 = q->s3 == NULL ||
-            (q->s3->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s3)) || // Si le symbole est une variable qui a été assigné
-            q->s3->type == VT_TEMP_INT || // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un i précédent
-            q->s3->type == VT_CONSTANT_INT;
+                              (q->s3->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s3)) || // Si le symbole est une variable qui a Ã©tÃ© assignÃ©
+                              q->s3->type == VT_TEMP_INT ||                                                           // Si c'est un temporaire on admet que c'est bon car un temporaire dÃ©pend forcÃ©ment d'un i prÃ©cÃ©dent
+                              q->s3->type == VT_CONSTANT_INT;
 
         dim_computable &= valid_s2 && valid_s3;
         if (!dim_computable)

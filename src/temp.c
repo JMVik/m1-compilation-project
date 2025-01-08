@@ -40,7 +40,7 @@ void temp_reg_add(const char *reg, const char *temp)
     if (temp_reg->size == temp_reg->capacity)
     {
         temp_reg->capacity *= 2;
-        temp_reg->reg = realloc(temp_reg->reg, temp_reg->capacity * sizeof(char*));
+        temp_reg->reg = realloc(temp_reg->reg, temp_reg->capacity * sizeof(char *));
         if (temp_reg->reg == NULL)
         {
             fprintf(stderr, "TEMP_ERROR : Failed to reallocate memory for temp_regs.\n");
@@ -68,7 +68,7 @@ void temp_reg_delete(const char *temp)
     {
         if (strcmp(temp_reg->temp[i], temp) == 0)
         {
-            //TODO: déplacer tous les prochains ?
+            // TODO: dÃ©placer tous les prochains ?
             free(temp_reg->reg[i]);
             free(temp_reg->temp[i]);
             return;

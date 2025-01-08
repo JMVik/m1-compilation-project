@@ -146,7 +146,7 @@ void mips_write_to_file(const char *filename)
 
 void mips_add_data(const char *symbol, const char *type, const char *value)
 {
-    //TODO: realloc if needed
+    // TODO: realloc if needed
     output->data.symbols[output->data.size] = strdup(symbol);
     output->data.types[output->data.size] = strdup(type);
     output->data.values[output->data.size] = strdup(value);
@@ -154,9 +154,9 @@ void mips_add_data(const char *symbol, const char *type, const char *value)
     output->data.size++;
 }
 
-void mips_add_data_special(const char* symbol, const char* type, const char* value, const char* special)
+void mips_add_data_special(const char *symbol, const char *type, const char *value, const char *special)
 {
-    //TODO: realloc if needed
+    // TODO: realloc if needed
     output->data.symbols[output->data.size] = strdup(symbol);
     output->data.types[output->data.size] = strdup(type);
     output->data.values[output->data.size] = strdup(value);
@@ -394,7 +394,7 @@ void mips_convert_float_to_int(const char *reg_float, const char *reg_int)
 #if DEBUG
     snprintf(instr, sizeof(instr), "# Converting float to int, %s to %s", reg_float, reg_int);
     add_instruction(instr);
-#endif 
+#endif
 
     snprintf(instr, sizeof(instr), "trunc.w.s %s, %s", reg_float, reg_float);
     add_instruction(instr);
@@ -467,7 +467,7 @@ void mips_add_return(void)
     add_instruction("jr $ra");
 }
 
-void mips_alloc_array(const char* reg_with_size, const char* symbol)
+void mips_alloc_array(const char *reg_with_size, const char *symbol)
 {
     char instr[INSTR_SIZE] = {0};
 #if DEBUG
@@ -507,7 +507,7 @@ void mips_restore_ra(void)
     add_instruction("lw $ra, 0($sp)");
 }
 
-void mips_save_to_stack_i(const char* name, const int offset)
+void mips_save_to_stack_i(const char *name, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "lw $t0, %s", name);
@@ -516,7 +516,7 @@ void mips_save_to_stack_i(const char* name, const int offset)
     add_instruction(instr);
 }
 
-void mips_save_to_stack_f(const char* name, const int offset)
+void mips_save_to_stack_f(const char *name, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "l.s $f0, %s", name);
@@ -538,7 +538,7 @@ void mips_save_value_to_stack_f(const float value, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
 
-    //TODO: vérifier ça
+    // TODO: vÃ©rifier Ã§a
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
     snprintf(instr, sizeof(instr), "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
@@ -549,7 +549,7 @@ void mips_save_value_to_stack_f(const float value, const int offset)
     add_instruction(instr);
 }
 
-void mips_restore_var_from_stack_i(const char* name, const int offset)
+void mips_restore_var_from_stack_i(const char *name, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "lw $t0, %d($sp)", offset);
@@ -558,7 +558,7 @@ void mips_restore_var_from_stack_i(const char* name, const int offset)
     add_instruction(instr);
 }
 
-void mips_restore_var_from_stack_f(const char* name, const int offset)
+void mips_restore_var_from_stack_f(const char *name, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "l.s $f0, %d($sp)", offset);
@@ -567,7 +567,7 @@ void mips_restore_var_from_stack_f(const char* name, const int offset)
     add_instruction(instr);
 }
 
-void mips_restore_reg_from_stack_i(const char* reg, const int offset)
+void mips_restore_reg_from_stack_i(const char *reg, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "lw %s, %d($sp)", reg, offset);
@@ -592,14 +592,14 @@ void mips_print_newline(void)
 {
 #if DEBUG
     add_instruction("# Printing newline");
-#endif 
+#endif
 
     add_instruction("li $v0, 4");
     add_instruction("la $a0, " NEW_LINE_SYMBOL);
     add_syscall();
 }
 
-void mips_print_id_i(const char* symbol)
+void mips_print_id_i(const char *symbol)
 {
     char instr[INSTR_SIZE] = {0};
 #if DEBUG
@@ -649,7 +649,7 @@ void mips_read_var_f(const char *symbol)
 #if DEBUG
     snprintf(read_instr, sizeof(read_instr), "# Reading float into var %s", symbol);
     add_instruction(read_instr);
-#endif 
+#endif
     snprintf(read_instr, sizeof(read_instr), "li $v0, 6");
     snprintf(store_instr, sizeof(store_instr), "s.s $f0, %s", symbol);
     add_instruction(read_instr);
@@ -657,7 +657,7 @@ void mips_read_var_f(const char *symbol)
     add_instruction(store_instr);
 }
 
-void mips_print_reg_f(const char* reg)
+void mips_print_reg_f(const char *reg)
 {
     char instr[INSTR_SIZE] = {0};
 #if DEBUG
@@ -675,7 +675,7 @@ void add_instruction(const char *instr)
     if (mips_current_function->size == mips_current_function->capacity)
     {
         mips_current_function->capacity *= 2;
-        mips_current_function->instr = realloc(mips_current_function->instr, mips_current_function->capacity * sizeof(char*));
+        mips_current_function->instr = realloc(mips_current_function->instr, mips_current_function->capacity * sizeof(char *));
         if (mips_current_function->instr == NULL)
         {
             fprintf(stderr, "MIPS_ERROR : Failed to reallocate memory for mips_current_function instr.\n");
@@ -684,7 +684,7 @@ void add_instruction(const char *instr)
     }
     mips_current_function->instr[mips_current_function->size++] = strdup(instr);
 }
- 
+
 void add_syscall(void)
 {
     add_instruction("syscall");
