@@ -15,5 +15,6 @@ void temp_reg_create(void);
 void temp_reg_free(void);
 void temp_reg_add(const char *reg, const char *temp);
 char *temp_reg_get(const char *temp);
+void temp_reg_delete(const char *temp);
 
 #endif // TEMP_H

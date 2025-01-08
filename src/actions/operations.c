@@ -3,12 +3,16 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include "declarations.h"
 #include "expressions.h"
 #include "../error_logger.h"
 
 symbol *global_array_ref = NULL;
 symbol *global_array_index_res = NULL;
 int array_dim = 0;
+
+static void check_for_alloc_array(symbol *sym_maybe_used_for_dim);
+static bool check_if_dim_is_computable(symbol* sym_array, symbol* sym_maybe_used_for_dim, const code* code_dim);
 
 /**
  * Cette méthode est appelée pour "ID OP E". Elle permet de récupérer le symbole correspondant à l'identifiant
@@ -32,6 +36,8 @@ void handle_assign(const char *id, const op_type op, symbol *value)
     {
     case OP_EQUAL: // id = value
         gencode(current_code, QK_COPY, sym, value, NULL);
+        // Ici la variable est peut être utilisé pour les dimensions d'un tableau on doit alors mettre à jour le tableau
+        check_for_alloc_array(sym);
         break;
     case OP_PLUS:  // id += value <=> id = id + value
         gencode(current_code, QK_PLUS, sym, sym, value);
@@ -162,6 +168,7 @@ void compute_array_dim(symbol *dim_index)
     {
         symbol* res = dim_index;
 
+        //TODO: si c'est des gros calculs de dimensions et beaucoup de dimension peut être faudrait-il sauvegarder la valeur entre chaque multiplication dans la pile ?
         // On parcourt toutes les dimensions à partir de array_dim + 1
         for (int i = array_dim + 1; i < global_array_ref->info.array.size; i++)
         {
@@ -179,4 +186,68 @@ void compute_array_dim(symbol *dim_index)
         gencode(current_code, QK_COPY_TO_STACK, res2, expr_int_new(0), NULL);
     }
     array_dim++;
+}
+
+static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
+{
+    for (int i = 0; i < st->size; i++)
+    {
+        if (st->symbols[i].type == VT_ARRAY)
+        {
+            symbol* sym_array = &st->symbols[i];
+            bool all_dims_are_computable = true;
+            for (int j = 0; j < sym_array->info.array.size; j++)
+            {
+                // La dimension de l'array est exactement le symbole, ce n'est peut être pas le cas
+                if (sym_array->info.array.dimensions[j] == sym_maybe_used_for_dim)
+                    sym_array->info.array.dim_computable[j] = true;
+                else 
+                    sym_array->info.array.dim_computable[j] = check_if_dim_is_computable(sym_array, sym_maybe_used_for_dim, sym_array->info.array.code_dimensions[j]);
+
+                all_dims_are_computable &= sym_array->info.array.dim_computable[j];
+            }
+
+            // Ici toutes les dimensions du tableau sont calculables on doit donc l'allouer
+            if (all_dims_are_computable)
+                allocate_array(sym_array);
+        }
+    }
+}
+
+/**
+ * Vérifie si une dimension est calculable pour un symbole donné (de type tableau).
+ * Elle est calculable ssi toutes les variables utilisées pour la dimension sont soit des constantes entières,
+ * soit des variables dont la valeur vient d'être assigné (cf paramètre sym_maybe_used_for_dim). La, ça devient
+ * un peu casse tête.
+ *
+ * @param sym_array le tableau qu'on veut vérifier
+ * @param sym_maybe_used_for_dim le symbole tout juste assigné
+ * @param code_dim le code associé à la dimension
+ * @return vrai si la dimension est calculable, faux sinon
+ */
+static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used_for_dim, const code *code_dim)
+{
+    bool dim_computable = true;
+    for (int i = 0; i < code_dim->nextquad; i++)
+    {
+        const quad* q = &code_dim->quads[i];
+        if (q->s2 == sym_maybe_used_for_dim)
+            symtab_array_add_symbols_with_value(sym_array, sym_maybe_used_for_dim);
+        if (q->s3 == sym_maybe_used_for_dim)
+            symtab_array_add_symbols_with_value(sym_array, sym_maybe_used_for_dim);
+
+        const bool valid_s2 = (q->s2->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s2)) || // Si le symbole est une variable qui a été assigné
+            q->s2->type == VT_TEMP_INT || // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un i précédent
+            q->s2->type == VT_CONSTANT_INT;
+
+        const bool valid_s3 = q->s3 == NULL ||
+            (q->s3->type == VT_INT && symtab_array_symbols_with_value_present(sym_array, q->s3)) || // Si le symbole est une variable qui a été assigné
+            q->s3->type == VT_TEMP_INT || // Si c'est un temporaire on admet que c'est bon car un temporaire dépend forcément d'un i précédent
+            q->s3->type == VT_CONSTANT_INT;
+
+        dim_computable &= valid_s2 && valid_s3;
+        if (!dim_computable)
+            break;
+    }
+    return dim_computable;
 }

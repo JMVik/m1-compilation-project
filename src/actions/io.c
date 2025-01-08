@@ -10,7 +10,7 @@
 #include "operations.h"
 
 #define BUFFER_STR_SIZE 32
-#define STR_FORMAT "__str%d"
+#define STR_FORMAT "_str%d_"
 
 int str_counter = 1;
 

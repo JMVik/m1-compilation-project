@@ -85,6 +85,7 @@ void mips_call_function(const char *name);
 void mips_declare_label(const char *label);
 void mips_jump_to_label(const char *label);
 void mips_add_return(void);
+void mips_alloc_array(const char *reg_with_size, const char *symbol);
 
 void mips_reserve_stack(int bytes);
 void mips_restore_stack(int bytes);

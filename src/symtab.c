@@ -9,7 +9,7 @@ symbol *current_function = NULL;
 code *current_code = NULL;
 
 #define BUFFER_STR_SIZE 32
-#define TEMP_FORMAT "__tmp%d"
+#define TEMP_FORMAT "_tmp%d_"
 
 #define SYMTAB_INIT_CAPACITY 1024
 #define CODE_INIT_CAPACITY 1024
@@ -18,6 +18,7 @@ code *current_code = NULL;
 #define SYM_FUNC_ARGS_CAPACITY 32
 #define SYM_FUNC_LOCALS_CAPACITY 32
 #define SYM_ARRAY_DIM_CAPACITY 16
+#define SYM_ARRAY_SYMBOLS_CAPACITY 64
 
 int temp_counter = 1;
 
@@ -67,6 +68,7 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
         break;
     case VT_INT:
         st->symbols[st->size].info.var.value.ival = 0;
+        st->symbols[st->size].info.var.declared_with_const_value = false;
         break;
     case VT_FLOAT:
         st->symbols[st->size].info.var.value.fval = 0.0f;
@@ -244,12 +246,21 @@ int symtab_func_get_bytes_for_stack(const symbol *func)
 
 void symtab_array_add_dimension(symbol *array, symbol *dim)
 {
-    //TODO: realloc if needed & realloc code_dimensions
+    //TODO: realloc if needed & realloc code_dimensions & dim_computable
     array->info.array.dimensions[array->info.array.size] = dim;
+    array->info.array.dim_computable[array->info.array.size] = false;
     array->info.array.size++;
 }
 
-int symtab_array_get_size(const symbol* array)
+/**
+ * Permet de récupérer la taille totale en octets d'un tableau.
+ * ATTENTION: Si la taille n'est pas connue, la méthode retournera -1.
+ * Si la taille est connu c'est que le tableau ne dépend que de constantes.
+ *
+ * @param array le tableau dont on veut connaître la taille
+ * @return la taille totale en octets du tableau ou -1 si la taille n'est pas connue.
+ */
+int symtab_array_get_size(const symbol *array)
 {
     if (!array->info.array.known_size)
         return -1;
@@ -258,6 +269,49 @@ int symtab_array_get_size(const symbol* array)
     for (int i = 0; i < array->info.array.size; i++)
         size *= array->info.array.dimensions[i]->info.var.value.ival;
     return size;
+}
+
+bool symtab_array_all_dims_computable(const symbol *array)
+{
+    for (int i = 0; i < array->info.array.size; i++)
+        if (!array->info.array.dim_computable[i])
+            return false;
+    return true;
+}
+
+/**
+ * Check si le tableau a des dimensions qui sont dites complexes.
+ * Une dimension est complexe si elle dépend d'une variable qui n'a pas été déclaré avec une constante.
+ *
+ * @param array le tableau qu'on veut vérifier
+ * @return vrai si le tableau a au moins une dimension complexe, faux sinon
+ */
+bool symtab_array_has_complex_dim(const symbol* array)
+{
+    for (int i = 0; i < array->info.array.size; i++)
+    {
+        if (array->info.array.dimensions[i]->type == VT_CONSTANT_INT)
+            continue;
+        if (array->info.array.dimensions[i]->type == VT_INT && array->info.array.dimensions[i]->info.var.declared_with_const_value)
+            continue;
+        return true;
+    }
+    return false;
+}
+
+void symtab_array_add_symbols_with_value(symbol* array, symbol* sym)
+{
+    //TODO: realloc if needed
+    array->info.array.symbols.symbols[array->info.array.symbols.size] = sym;
+    array->info.array.symbols.size++;
+}
+
+bool symtab_array_symbols_with_value_present(const symbol* array, const symbol* sym)
+{
+    for (int i = 0; i < array->info.array.symbols.size; i++)
+        if (array->info.array.symbols.symbols[i] == sym)
+            return true;
+    return false;
 }
 
 void symtab_print(void)
@@ -387,11 +441,20 @@ void code_free(code *c)
 
 void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
 {
+    //TODO: realloc if needed
     c->quads[c->nextquad].kind = kind;
     c->quads[c->nextquad].s1 = s1;
     c->quads[c->nextquad].s2 = s2;
     c->quads[c->nextquad].s3 = s3;
     c->nextquad++;
+
+#if DEBUG
+    //const int i = c->nextquad - 1;
+    //printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
+    //    c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
+    //    c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
+    //    c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
+#endif
 }
 
 /**
@@ -589,6 +652,20 @@ static void symtab_init_array(symbol *array)
         fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array code_dimensions.\n");
         exit(EXIT_FAILURE);
     }
+    array->info.array.dim_computable = malloc(SYM_ARRAY_DIM_CAPACITY * sizeof(bool));
+    if (array->info.array.dim_computable == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array dim_computable.\n");
+        exit(EXIT_FAILURE);
+    }
+    array->info.array.symbols.capacity = SYM_ARRAY_SYMBOLS_CAPACITY;
+    array->info.array.symbols.size = 0;
+    array->info.array.symbols.symbols = malloc(SYM_ARRAY_SYMBOLS_CAPACITY * sizeof(symbol*));
+    if (array->info.array.symbols.symbols == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to allocate memory for array symbols.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
 void symtab_free_symbol(const symbol *sym)
@@ -616,5 +693,7 @@ static void symtab_free_array(const symbol *array)
     free(array->info.array.dimensions);
     for (int i = 0; i < array->info.array.size; i++)
         code_free(array->info.array.code_dimensions[i]);
+    free(array->info.array.symbols.symbols);
     free(array->info.array.code_dimensions);
+    free(array->info.array.dim_computable);
 }

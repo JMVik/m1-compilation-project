@@ -43,7 +43,7 @@ FLOAT   [0-9]+(\.[0-9]+)?
 "{"|"}"|"("|")"|";"|"="|","|"+"|"-"|"*"|"/"|"%"|"["|"]"|"?"|":" { return yytext[0]; }
 {ID} { yylval.sval = strdup(yytext); return ID; }
 {INT} { yylval.ival = atoi(yytext); return TINT; }
-{FLOAT} { yylval.fval = atof(yytext); return TFLOAT; }
+{FLOAT} { yylval.fval = (float)atof(yytext); return TFLOAT; }
 {COMMENT} ;
 [ \t\n\r]+ ;
 . ;

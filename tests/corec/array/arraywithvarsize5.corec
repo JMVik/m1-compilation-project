@@ -1,0 +1,14 @@
+prog nomprog {
+    def Main {
+        Loc: N=(7*4/4)+2, M=5+5*5, (T,N,M)
+        Rec: {
+            printstr("N vaut : ");
+            print(N);
+            printstr("M vaut : ");
+            print(M);
+            T[N-3,M-3]=-6.75;
+            printstr("T[N-3,M-3] vaut : ");
+            print(T[N-3,M-3])
+        }
+    }
+}

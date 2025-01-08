@@ -1,0 +1,12 @@
+prog nomprog {
+    def Main {
+        Loc: N=6, (T, (N/2*4)+4,(N*3/3)+7, (N%4*8)/2, (N*30/3)+7-4)
+        Rec: {
+            printstr("N vaut : ");
+            print(N);
+            T[N-1,N-3,N-4,N-5]=2.50;
+            printstr("T[N-1,N-3,N-4,N-5] vaut : ");
+            print(T[N-1,N-3,N-4,N-5])
+        }
+    }
+}

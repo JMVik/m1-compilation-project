@@ -9,11 +9,12 @@
 #include "../error_logger.h"
 
 #define BUFFER_STR_SIZE 32
-#define CONSTANT_FORMAT "__cst%d"
+#define CONSTANT_FORMAT "_cst%d_"
 
 int constant_counter = 1;
 
 #define SYMBOLS_TO_DELETE_INIT_CAPACITY 512
+
 typedef struct symbols_to_delete
 {
     char** names;
@@ -186,20 +187,18 @@ symbol* expr_temp_new(const var_type type)
 
 void delete_useless_symbols(void)
 {
-    // Actuellement cela ne fonctionne pas, il y a peut être un problème de gestion de la mémoire
-    // lorsque l'on supprime un symbole de la table des symboles.
-    // Le gencode a été fait en lui donnant un pointeur de symbole, donc si on supprime ce même
-    // symbole, il pointe sur de la mémoire NULL
-
-    //for (int i = 0; i < symbols_to_delete_list.size; i++)
-    //{
-    //    symtab_delete_symbol_by_name(symbols_to_delete_list.names[i]);
-    //    free(symbols_to_delete_list.names[i]);
-    //}
-    //free(symbols_to_delete_list.names);
-    //symbols_to_delete_list.names = NULL;
-    //symbols_to_delete_list.size = 0;
-    //symbols_to_delete_list.capacity = 0;
+    // Actuellement, la suppression des symboles inutiles ne fonctionnent pas parce que
+    // le gencode a été fait en lui donnant un pointeur de symbole, donc si on supprime ce même
+    // symbole, il pointe sur de la mémoire NULL. //TODO: A voir l'utilité de réellement le faire.
+    for (int i = 0; i < symbols_to_delete_list.size; i++)
+    {
+        //symtab_delete_symbol_by_name(symbols_to_delete_list.names[i]);
+        free(symbols_to_delete_list.names[i]);
+    }
+    free(symbols_to_delete_list.names);
+    symbols_to_delete_list.names = NULL;
+    symbols_to_delete_list.size = 0;
+    symbols_to_delete_list.capacity = 0;
 }
 
 /**
@@ -233,7 +232,6 @@ static bool expr_is_int(const symbol* sym)
  * Cette méthode permet de simplifier une expression pour éviter de générer du code inutile.
  * Par exemple, si on a 2 + 3, on peut directement retourner 5.
  * À ce stade la on sait que left et right sont des soit des constantes soit NULL.
- * Cette méthode supprimer dans la table des symboles les symboles left et right.
  *
  * @param left le symbole de gauche.
  * @param op le type de l'opération.
@@ -245,14 +243,12 @@ static symbol* simplify_expr(const symbol* left, const op_type op, const symbol*
     const bool left_int = expr_is_int(left);
     const bool right_int = expr_is_int(right);
 
-    add_symbol_to_delete(left->name);
-    add_symbol_to_delete(right->name);
-
     symbol* res = NULL;
 
     // Cas particulier on doit juste faire -left
     if (op == OP_UMINUS)
     {
+        add_symbol_to_delete(left->name);
         if (left_int)
             res = expr_int_force_new(-left->info.var.value.ival);
         else
@@ -260,6 +256,8 @@ static symbol* simplify_expr(const symbol* left, const op_type op, const symbol*
     }
     else
     {
+        add_symbol_to_delete(left->name);
+        add_symbol_to_delete(right->name);
         switch (op)
         {
         case OP_PLUS:

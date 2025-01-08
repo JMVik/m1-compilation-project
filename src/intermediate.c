@@ -33,6 +33,7 @@ static void generate_restore_var_from_stack(const quad *q);
 static void generate_compute_addr_offset(const quad *q);
 static void generate_addr_get_value(const quad *q);
 static void generate_addr_set_value(const quad *q);
+static void generate_alloc_array(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -169,6 +170,12 @@ static void generate_code(void)
             break;
         case QK_ADDR_SET_VALUE:
             generate_addr_set_value(q);
+            break;
+        case QK_ALLOC_ARRAY:
+            generate_alloc_array(q);
+            break;
+        case QK_TEMP_FREE:
+            temp_reg_delete(q->s1->name);
             break;
         }
     }
@@ -309,6 +316,8 @@ static void generate_operation_i(const quad *q)
 
     if (q->s1->type == VT_INT)
         mips_save_reg_to_var_i(reg_dst, q->s1->name);
+    else if (q->s1->type == VT_TEMP_INT)
+        mips_move_i(temp_reg_get(q->s1->name), reg_dst);
 
     next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
 }
@@ -347,6 +356,8 @@ static void generate_operation_f(const quad *q)
 
     if (q->s1->type == VT_FLOAT)
         mips_save_reg_to_var_f(reg_dst, q->s1->name);
+    else if (q->s1->type == VT_TEMP_FLOAT)
+        mips_move_f(temp_reg_get(q->s1->name), reg_dst);
 
     next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
 }
@@ -475,4 +486,47 @@ static void generate_addr_get_value(const quad* q)
 static void generate_addr_set_value(const quad* q)
 {
     mips_save_reg_to_addr_f(temp_reg_get(q->s2->name), temp_reg_get(q->s1->name));
+}
+
+/**
+ * Génère le code mips permettant d'allouer la mémoire pour un tableau.
+ * Le quad doit être sous la forme (QK_ALLOC_ARRAY, array, NULL, NULL)
+ * ou quad (QK_ALLOC_ARRAY, array, res, NULL)
+ */
+static void generate_alloc_array(const quad *q)
+{
+    if (q->s2 == NULL)
+    {
+        const char* reg_res = "$a0";
+        const char* reg_tmp = "$a1";
+
+        const sym_array* array = &q->s1->info.array;
+
+        // On met 4 ici parce que la taille d'un élément est 4 octets
+        mips_assign_reg_i(reg_res, 4);
+
+        for (int i = 0; i < array->size; i++)
+        {
+            const symbol* dim = array->dimensions[i];
+            // Si la dimension est une variable on a juste besoin de charger cette variable dans un registre
+            if (dim->type == VT_INT)
+            {
+                mips_load_from_var_i(reg_tmp, dim->name);
+                mips_add_operation_i(reg_res, reg_res, reg_tmp, OP_MULT);
+            }
+            else if (dim->type == VT_CONSTANT_INT)
+            {
+                mips_assign_reg_i(reg_tmp, dim->info.var.value.ival);
+                mips_add_operation_i(reg_res, reg_res, reg_tmp, OP_MULT);
+            }
+        }
+        // Ici reg_res contient la taille du tableau
+        mips_alloc_array(reg_res, q->s1->name);
+    }
+    else
+    {
+        // Ici le type de s1 n'est pas un tableau il y a donc déjà eu tout un calcul de taille du tableau,
+        // le résultat devrait se trouver dans le registre associé à q->s2
+        mips_alloc_array(temp_reg_get(q->s2->name), q->s1->name);
+    }
 }

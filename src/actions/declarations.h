@@ -9,5 +9,6 @@ void declare_array(bool from_loc);
 void start_array_declaration(const char* id);
 void start_dimension(void);
 void add_dimension_to_array(symbol *dim);
+void allocate_array(symbol *sym_array);
 
 #endif // ACTIONS_DECLARATIONS_H

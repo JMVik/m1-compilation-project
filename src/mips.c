@@ -467,6 +467,22 @@ void mips_add_return(void)
     add_instruction("jr $ra");
 }
 
+void mips_alloc_array(const char* reg_with_size, const char* symbol)
+{
+    char instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(instr, sizeof(instr), "# Allocating array %s with size in %s", symbol, reg_with_size);
+    add_instruction(instr);
+#endif
+    snprintf(instr, sizeof(instr), "li $v0, 9");
+    add_instruction(instr);
+    mips_move_i("$a0", reg_with_size);
+    snprintf(instr, sizeof(instr), "syscall");
+    add_instruction(instr);
+    snprintf(instr, sizeof(instr), "sw $v0, %s", symbol);
+    add_instruction(instr);
+}
+
 void mips_reserve_stack(const int bytes)
 {
     char instr[INSTR_SIZE] = {0};
@@ -561,6 +577,10 @@ void mips_restore_reg_from_stack_i(const char* reg, const int offset)
 void mips_print_str(const char *symbol)
 {
     char instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(instr, sizeof(instr), "# Printing string %s", symbol);
+    add_instruction(instr);
+#endif
     snprintf(instr, sizeof(instr), "la $a0, %s", symbol);
     add_instruction("li $v0, 4");
     add_instruction(instr);
@@ -570,6 +590,10 @@ void mips_print_str(const char *symbol)
 
 void mips_print_newline(void)
 {
+#if DEBUG
+    add_instruction("# Printing newline");
+#endif 
+
     add_instruction("li $v0, 4");
     add_instruction("la $a0, " NEW_LINE_SYMBOL);
     add_syscall();
@@ -578,6 +602,10 @@ void mips_print_newline(void)
 void mips_print_id_i(const char* symbol)
 {
     char instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(instr, sizeof(instr), "# Printing integer var %s", symbol);
+    add_instruction(instr);
+#endif
     snprintf(instr, sizeof(instr), "lw $a0, %s", symbol);
     add_instruction(instr);
     add_instruction("li $v0, 1");
@@ -588,6 +616,10 @@ void mips_print_id_i(const char* symbol)
 void mips_print_id_f(const char *symbol)
 {
     char instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(instr, sizeof(instr), "# Printing float var %s", symbol);
+    add_instruction(instr);
+#endif
     snprintf(instr, sizeof(instr), "l.s $f12, %s", symbol);
     add_instruction(instr);
     add_instruction("li $v0, 2");
@@ -599,6 +631,10 @@ void mips_read_var_i(const char *symbol)
 {
     char read_instr[INSTR_SIZE] = {0};
     char store_instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(read_instr, sizeof(read_instr), "# Reading integer into var %s", symbol);
+    add_instruction(read_instr);
+#endif
     snprintf(read_instr, sizeof(read_instr), "li $v0, 5");
     snprintf(store_instr, sizeof(store_instr), "sw $v0, %s", symbol);
     add_instruction(read_instr);
@@ -610,6 +646,10 @@ void mips_read_var_f(const char *symbol)
 {
     char read_instr[INSTR_SIZE] = {0};
     char store_instr[INSTR_SIZE] = {0};
+#if DEBUG
+    snprintf(read_instr, sizeof(read_instr), "# Reading float into var %s", symbol);
+    add_instruction(read_instr);
+#endif 
     snprintf(read_instr, sizeof(read_instr), "li $v0, 6");
     snprintf(store_instr, sizeof(store_instr), "s.s $f0, %s", symbol);
     add_instruction(read_instr);
@@ -620,11 +660,11 @@ void mips_read_var_f(const char *symbol)
 void mips_print_reg_f(const char* reg)
 {
     char instr[INSTR_SIZE] = {0};
-    if (strcmp(reg, "$f12") != 0)
-    {
-        snprintf(instr, sizeof(instr), "mov.s $f12, %s", reg);
-        add_instruction(instr);
-    }
+#if DEBUG
+    snprintf(instr, sizeof(instr), "# Printing float reg %s", reg);
+    add_instruction(instr);
+#endif
+    mips_move_f("$f12", reg);
     add_instruction("li $v0, 2");
     add_syscall();
     mips_print_newline();

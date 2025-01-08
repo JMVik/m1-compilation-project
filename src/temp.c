@@ -61,3 +61,17 @@ char *temp_reg_get(const char *temp)
     }
     return NULL;
 }
+
+void temp_reg_delete(const char *temp)
+{
+    for (int i = 0; i < temp_reg->size; i++)
+    {
+        if (strcmp(temp_reg->temp[i], temp) == 0)
+        {
+            //TODO: déplacer tous les prochains ?
+            free(temp_reg->reg[i]);
+            free(temp_reg->temp[i]);
+            return;
+        }
+    }
+}

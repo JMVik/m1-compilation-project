@@ -1,10 +1,10 @@
 prog nomprog {
     def Main {
-        Loc: N=6, (T,N,N)
+        Loc: N=7, (T,N,N)
         Rec: {
             printstr("N vaut : ");
             print(N);
-            T[N-3,N-1]=1.75;
+            T[N-3,N-1]=4.75;
             printstr("T[N-3,N-1] vaut : ");
             print(T[N-3,N-1])
         }

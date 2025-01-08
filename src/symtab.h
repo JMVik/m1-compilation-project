@@ -30,6 +30,7 @@ typedef struct sym_var
         float fval;
         char *sval;
     } value;
+    bool declared_with_const_value;
 } sym_var;
 
 typedef struct iter
@@ -94,13 +95,22 @@ typedef struct sym_func
     loclist loclist;
 } sym_func;
 
+typedef struct array_symbols
+{
+    symbol **symbols;
+    int capacity;
+    int size;
+} array_symbols;
+
 typedef struct sym_array
 {
-    symbol** dimensions;
-    int size;
-    int capacity;
-    bool known_size;
-    code** code_dimensions;
+    symbol **dimensions;    // Les symboles contenant le résultat des expressions des dimensions
+    int size;               // La taille du tableau i.e. le nombre de dimensions
+    int capacity;           
+    bool known_size;        // Si la taille du tableau est connue à savoir que des dimensions de type constantes par défaut à true
+    code **code_dimensions; // Le code qui permet de générer les dimensions
+    bool *dim_computable;   // Si la dimension est calculable
+    array_symbols symbols;  // Une table associative pour les symboles utilisés pour les dimensions du tableau
 } sym_array;
 
 typedef union sym_info
@@ -150,6 +160,10 @@ void symtab_func_add_local(symbol *func, symbol *local);
 int symtab_func_get_bytes_for_stack(const symbol *func);
 void symtab_array_add_dimension(symbol *array, symbol *dim);
 int symtab_array_get_size(const symbol *array);
+bool symtab_array_all_dims_computable(const symbol *array);
+bool symtab_array_has_complex_dim(const symbol *array);
+void symtab_array_add_symbols_with_value(symbol *array, symbol *sym);
+bool symtab_array_symbols_with_value_present(const symbol *array, const symbol *sym);
 
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);
