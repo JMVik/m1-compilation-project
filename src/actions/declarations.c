@@ -217,7 +217,6 @@ void add_dimension_to_array(symbol* dim)
     for (int i = 0; i < array_declared->info.array.size; i++)
     {
         const code* code_dim = array_declared->info.array.code_dimensions[i];
-        code_print(code_dim);
         bool dim_computable = true;
         for (int j = 0; j < code_dim->nextquad; j++)
         {

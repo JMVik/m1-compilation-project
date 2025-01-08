@@ -1,4 +1,7 @@
-Total number of errors in corec/err_array/lessdim.corec : 1
+Total number of errors in corec/err_array/lessdim.corec : 2
+[0;31mError[0m in file [0;34mcorec/err_array/lessdim.corec[0m at line 5: [0;31mArray 'T' dimension mismatch 3 (2 given)[0m
+    > T[2,3] = 1.75;
+
 [0;31mError[0m in file [0;34mcorec/err_array/lessdim.corec[0m at line 7: [0;31mArray 'T' dimension mismatch 3 (2 given)[0m
     > print(T[2,3])
 

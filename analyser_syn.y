@@ -87,8 +87,8 @@ ARGLIST:
     ;
 
 ELTARG:
-    ID    { declare_argument($1); }
-    ARRAY { declare_argument($1); }
+      ID    { declare_argument($1); }
+    | ARRAY { declare_argument($1); }
     ;
 
 DOM:

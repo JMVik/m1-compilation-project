@@ -85,8 +85,8 @@ void handle_assign_array(const op_type op, symbol* value)
         gencode(current_code, QK_DIV, tmp_value, tmp_value, value);
         break;
     case OP_MOD:   // id %= value <=> id = id % value
-        gencode(current_code, QK_MOD, tmp_value, tmp_value, value);
-        break;
+        error_logger_add(ERR_MOD_ON_FLOAT);
+        return;
     }
 
     gencode(current_code, QK_ADDR_SET_VALUE, tmp_value, tmp_address, NULL);
@@ -124,9 +124,10 @@ void start_array_ref(const char *id)
  */
 void finish_array_ref(void)
 {
-    if (array_dim < global_array_ref->info.array.size)
+    if (array_dim < global_array_ref->info.array.size || array_dim > global_array_ref->info.array.size)
     {
         error_logger_add(ERR_ARRAY_DIM_MISMATCH, global_array_ref->name, global_array_ref->info.array.size, array_dim);
+        array_dim = 0;
         return;
     }
 
@@ -150,9 +151,17 @@ void finish_array_ref(void)
  */
 void compute_array_dim(symbol *dim_index)
 {
+    if (dim_index->type == VT_CONSTANT_FLOAT || dim_index->type == VT_TEMP_FLOAT || dim_index->type == VT_FLOAT)
+    {
+        error_logger_add(ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED, global_array_ref->name, var_type_to_string(dim_index->type));
+        array_dim++;
+        return;
+    }
+
     if (array_dim > global_array_ref->info.array.size)
     {
         error_logger_add(ERR_ARRAY_DIM_MISMATCH, global_array_ref->name, global_array_ref->info.array.size, array_dim);
+        array_dim++;
         return;
     }
 
@@ -188,6 +197,14 @@ void compute_array_dim(symbol *dim_index)
     array_dim++;
 }
 
+/**
+ * Cette méthode devrait être appelée après la définition/read d'une variable. Elle permet
+ * de vérifier que la variable tout justement changée n'est pas utilisée pour définir la taille d'un tableau.
+ * Si c'est le cas, on doit vérifier si toutes les dimensions du tableau sont calculables et si c'est le cas
+ * on alloue le tableau.
+ *
+ * @param sym_maybe_used_for_dim le symbole tout justement assigné
+ */
 static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
 {
     for (int i = 0; i < st->size; i++)

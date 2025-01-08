@@ -1,0 +1,19 @@
+prog nomprog {
+    def Main {
+        Loc: N=2, A=5, B, C
+        Rec: {
+            N=(4+6)*8/5;
+            A=((5+(6*7/7)-11)+7)/7+(4*3);
+            B=((((5+5)-5)+5)-5)*5/5+5;
+            C=((5*5)/5)*100+125+250-(125-25);
+            printstr("N vaut :");
+            print(N);
+            printstr("A vaut :");
+            print(A);
+            printstr("B vaut :");
+            print(B);
+            printstr("C vaut :");
+            print(C)
+        }
+    }
+}
