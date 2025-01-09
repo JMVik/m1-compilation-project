@@ -9,21 +9,10 @@
 #include "../error_logger.h"
 #include "operations.h"
 
-#define BUFFER_STR_SIZE 32
-#define STR_FORMAT "_str%d_"
-
-int str_counter = 1;
 
 void printstr(const char *str)
 {
-    symbol *sym = symtab_get_symbol_str_by_value(str);
-    if (sym == NULL)
-    {
-        char buffer_name[BUFFER_STR_SIZE] = {0};
-        snprintf(buffer_name, sizeof(buffer_name), STR_FORMAT, str_counter++);
-        sym = symtab_add_symbol(buffer_name, VT_STRING);
-        sym->info.var.value.sval = strdup(str);
-    }
+    symbol* sym = expr_str_new(str);
     gencode(current_code, QK_CALLPRINTSTR, sym, NULL, NULL);
 }
 
@@ -54,6 +43,7 @@ void readid(const char *id)
     if (sym->type == VT_INT || sym->type == VT_FLOAT)
     {
         gencode(current_code, QK_CALLREAD, sym, NULL, NULL);
+        check_alloc_array(sym);
         return;
     }
     error_logger_add(ERR_SYM_IS_NOT_A_VAR, id);

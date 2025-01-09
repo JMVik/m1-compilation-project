@@ -57,6 +57,9 @@
 #define ERR_MALLOC_FAILED "Memory allocation failed."
 #define ERR_NO_VALUE "No value provided for '%s'."
 
+// Warning
+#define WARN_ARRAY_ALREADY_ALLOCATED "Array '%s' already allocated."
+
 typedef struct error_logger
 {
     char *error_message;

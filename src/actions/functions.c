@@ -45,6 +45,9 @@ void end_declare_locales(void)
 
     // On réserve la place sur la pile
     symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
+#if DEBUG
+    gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour les variables locales"), NULL, NULL);
+#endif
     gencode(current_code, QK_RESERVE_STACK, reserve_stack, NULL, NULL);
 
     // On sauvegarde la valeur de $ra dans la pile, par défaut ce sera 0($sp)
@@ -99,6 +102,8 @@ void end_declare_function(void)
     for (int i = 0; i < current_function->info.func.args_in.size; i++)
     {
         symbol *arg = current_function->info.func.args_in.args[i];
+        if (arg->type == VT_ARRAY) // Pas besoin si c'est un tableau
+            continue;
         symbol *offset_stack = expr_int_new((i + 1) * 4);
         gencode(current_code, QK_RESTORE_VAR_STACK, arg, offset_stack, NULL);
     }
@@ -273,7 +278,7 @@ void select_arglist_type(const args_type type)
 }
 
 /**
- * Cette méthode est appelée pour chaque déclaration d'un argument de type ID.
+ * Cette méthode est appelée pour chaque déclaration d'un argument de type id.
  * Elle va déclarer la variable pour qu'elle soit ajouté à la table des symboles et va demander à ajouter
  * ce symbole aux arguments de la fonction courante.
  *
@@ -288,6 +293,8 @@ void declare_argument(const char *id)
         sym = symtab_get_symbol(id);
     }
     symtab_func_add_arg(current_function, current_function->info.func.selected_args_type, sym);
+    if (sym->type == VT_ARRAY)
+        declare_array(false);
 }
 
 /**

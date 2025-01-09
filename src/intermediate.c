@@ -79,6 +79,9 @@ static void add_data(void)
 
 static void generate_functions(void)
 {
+#if DEBUG
+    symtab_print();
+#endif
     int size = 0;
     symbol *funcs = symtab_get_func_symbols(&size);
     for (int i = 0; i < size; i++)
@@ -87,7 +90,6 @@ static void generate_functions(void)
         mips_set_current_function(funcs[i].name);
         code_generating = funcs[i].info.func.code;
 #if DEBUG
-        symtab_print();
         printf("Function %s : \n", funcs[i].name);
         symtab_func_print_args(&funcs[i]);
         symtab_func_print_locales(&funcs[i]);

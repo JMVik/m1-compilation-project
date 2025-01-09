@@ -8,7 +8,16 @@ GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-run_test() {
+declare -A read_tests_echo
+read_tests_echo=(
+    ["read.corec"]="42\n3.14"
+    ["arrayafterread1.corec"]="11"
+    ["arrayafterread2.corec"]="11\n12"
+    ["arrayafterread3.corec"]="11\n12\n13"
+    ["arrayafterread4.corec"]="11\n12\n13"
+)
+
+verify_test() {
     local test_file=$1
     local test_name=$2
 
@@ -30,6 +39,12 @@ run_test() {
         echo -e "   ${RED}Test $test_name failed. See diff_result_$test_name.txt for details.${NC}"
         return 1
     fi
+}
+
+run_read_test() {
+    local test_file=$1
+    local test_echo=${read_tests_echo[$(basename "$test_file")]}
+    echo -e $test_echo | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
 }
 
 run_tests_in_directory() {
@@ -55,13 +70,13 @@ run_tests_in_directory() {
         else
             ../corec "$test_file"
             if [ $is_read_test -eq 1 ]; then
-                echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
+                run_read_test "$test_file"
             else
                 java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
             fi
         fi
 
-        if ! run_test "$test_file" "$test_name"; then
+        if ! verify_test "$test_file" "$test_name"; then
             exit 1
         fi
     done
@@ -84,8 +99,9 @@ else
 
         if [[ $test_file != corec/err_*/* ]]; then
             ../corec "$test_file"
+            echo " LE FICHIER DE TEST EST : $test_file"
             if [[ $test_file == corec/read* ]]; then
-                echo -e "42\n3.14" | java -jar ../resources/Mars4_5.jar nc output.s > output.txt
+                run_read_test "$test_file"
             else
                 java -jar ../resources/Mars4_5.jar output.s | tail -n +3 > output.txt
             fi

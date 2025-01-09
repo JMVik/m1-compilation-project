@@ -11,7 +11,6 @@ symbol *global_array_ref = NULL;
 symbol *global_array_index_res = NULL;
 int array_dim = 0;
 
-static void check_for_alloc_array(symbol *sym_maybe_used_for_dim);
 static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used_for_dim, const code *code_dim);
 
 /**
@@ -37,7 +36,7 @@ void handle_assign(const char *id, const op_type op, symbol *value)
     case OP_EQUAL: // id = value
         gencode(current_code, QK_COPY, sym, value, NULL);
         // Ici la variable est peut être utilisé pour les dimensions d'un tableau on doit alors mettre à jour le tableau
-        check_for_alloc_array(sym);
+        check_alloc_array(sym);
         break;
     case OP_PLUS: // id += value <=> id = id + value
         gencode(current_code, QK_PLUS, sym, sym, value);
@@ -93,7 +92,7 @@ void handle_assign_array(const op_type op, symbol *value)
 }
 
 /**
- * Cette méthode est appelée juste avant la définitionition des index du tableau.
+ * Cette méthode est appelée juste avant la définition des index du tableau.
  * Ici on n'a pas encore générée le code intermédiaire pour les index du tableau.
  * Si le symbole n'existe pas dans la table des symboles, une erreur est ajoutée.
  * Cette méthode va demander l'ajout de 4 octets dans la pile pour pouvoir stocker l'index du tableau.
@@ -109,6 +108,9 @@ void start_array_ref(const char *id)
         return;
     }
 
+#if DEBUG
+    gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour l'index du tableau"), NULL, NULL);
+#endif
     // On demande de réserver 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
     // On met à 0 l'index du tableau donc 0($sp) = 0
@@ -116,7 +118,7 @@ void start_array_ref(const char *id)
 }
 
 /**
- * Cette méthode est appelée juste après la définitionition de tous les index du tableau.
+ * Cette méthode est appelée juste après la définition de tous les index du tableau.
  * Il faut alors qu'on retire les 4 octets de la pile qui ont été réservés pour l'index du tableau.
  * Ici le résultat du calcul de l'index est stocké dans la variable globale "global_array_index_res".
  *
@@ -136,7 +138,7 @@ void finish_array_ref(void)
 }
 
 /**
- * Cette méthode est appelée après la définitionition de chaque index du tableau.
+ * Cette méthode est appelée après la définition de chaque index du tableau.
  * À ce stade la on a tous les "gencode" pour cet index du tableau.
  * L'objectif de cette méthode est de générer le code qui permet de calculer l'index final du tableau,
  * pour ce faire on doit prendre la variable dim_index et la multiplier par les dimensions du tableau, par
@@ -198,14 +200,14 @@ void compute_array_dim(symbol *dim_index)
 }
 
 /**
- * Cette méthode devrait etre appelée après la définitionition/read d'une variable. Elle permet
- * de vérifier que la variable tout justement changée n'est pas utilisée pour définitionir la taille d'un tableau.
+ * Cette méthode devrait etre appelée après la définition/read d'une variable. Elle permet
+ * de vérifier que la variable tout justement changée n'est pas utilisée pour définition la taille d'un tableau.
  * Si c'est le cas, on doit vérifier si toutes les dimensions du tableau sont calculables et si c'est le cas
  * on alloue le tableau.
  *
  * @param sym_maybe_used_for_dim le symbole tout justement assigné
  */
-static void check_for_alloc_array(symbol *sym_maybe_used_for_dim)
+void check_alloc_array(symbol *sym_maybe_used_for_dim)
 {
     for (int i = 0; i < st->size; i++)
     {

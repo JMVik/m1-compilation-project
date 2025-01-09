@@ -60,7 +60,7 @@ FONC:
     ;
 
 LOCDOMREC:
-    LOC { end_declare_locales(); }
+    LOC { end_declare_locales();  }
     DOM
     REC { end_declare_function(); }
     ;
@@ -201,7 +201,7 @@ T:
       T '*' F { $$ = expr_op_new($1, OP_MULT, $3); }
     | T '/' F { $$ = expr_op_new($1, OP_DIV, $3);  }
     | T '%' F { $$ = expr_op_new($1, OP_MOD, $3);  }
-    | F       { $$ = $1; }
+    | F       { $$ = $1;                           }
     ;
 
 F:
@@ -213,13 +213,13 @@ F:
 
 COND:
     E TCMP E { declare_condition($1, $2, $3); }
-    '?' { start_cond_true();  } B { finish_cond_true($7);  }
+    '?' { start_cond_true();  } B { finish_cond_true($7);   }
     ':' { start_cond_false(); } B { finish_cond_false($11); }
     ;
 
 B: 
       BLOCKINST { $$ = false; }
-    | /* ε */   { $$ = true; }
+    | /* ε */   { $$ = true;  }
     ;
 %%
 

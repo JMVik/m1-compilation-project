@@ -1,0 +1,14 @@
+prog nomprog {
+    def Main {
+        Loc: N, (T,N,N)
+        Rec: {
+            printstr("Entrer N : ");
+            read(N);
+            printstr("N vaut : ");
+            print(N);
+            T[N-1,N-2]=-142.75;
+            printstr("T[N-1,N-2] vaut : ");
+            print(T[N-1,N-2])
+        }
+    }
+}

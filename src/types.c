@@ -184,6 +184,12 @@ char *quad_kind_to_string(const quad_kind kind)
         return "COMPUTE_ADDR_OFFSET";
     case QK_ALLOC_ARRAY:
         return "ALLOC_ARRAY";
+    case QK_TEMP_FREE:
+        return "TEMP_FREE";
+#if DEBUG
+    case QK_MSG:
+        return "MSG";
+#endif
     default:
         return "Unknown quad_kind";
     }

@@ -212,8 +212,15 @@ void add_dimension_to_array(symbol *dim)
         return;
     }
 
+    // Si la dimension est une variable qui n'a pas été déclaré avec une constante pas besoin d'aller plus loin.
+    if (dim->type == VT_INT && !dim->info.var.declared_with_const_value)
+    {
+        return;
+    }
+
     // On sait qu'ici le code pour toute la dimension a été généré et mis dans
     // "array_declared->info.array.code_dimensions[array_declared->info.array.size - 1]"
+    // On vérifie ici alors si les dimensions sont calculables et on met à jour le tableau en conséquence
     for (int i = 0; i < array_declared->info.array.size; i++)
     {
         const code *code_dim = array_declared->info.array.code_dimensions[i];
@@ -245,15 +252,24 @@ void add_dimension_to_array(symbol *dim)
 
 /**
  * Permet d'allouer l'espace mémoire nécessaire pour le tableau.
- * @param sym_array
+ * @param sym_array le tableau à allouer
  */
 void allocate_array(symbol *sym_array)
 {
-    // TODO: taggue le tableau comme étant alloué, si on doit l'allouer une autre fois -> warning ou erreur
+    if (sym_array->info.array.allocated)
+    {
+        warning_logger_add(WARN_ARRAY_ALREADY_ALLOCATED, sym_array->name);
+        return;
+    }
+
+    sym_array->info.array.allocated = true;
 
     if (symtab_array_has_complex_dim(sym_array))
     {
         // On réserve de l'espace pour le calcul des dimensions
+#if DEBUG
+        gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour le calcul des dimensions"), NULL, NULL);
+#endif
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
         // On met à 4 la valeur de départ de la valeur de la pile
         gencode(current_code, QK_COPY_TO_STACK, expr_int_new(4), expr_int_new(0), NULL);

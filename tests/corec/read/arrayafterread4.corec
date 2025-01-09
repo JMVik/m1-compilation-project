@@ -1,0 +1,30 @@
+prog nomprog {
+    def One { [in: (T, N, M, Z)]
+        Rec: {
+            T[1,2,3]=-874.75;
+            printstr("T[1,2,3] vaut : ");
+            print(T[1,2,3])
+        }
+    }
+
+    def Main {
+        Loc: N, M, Z
+        Rec: {
+            printstr("Entrer N : ");
+            read(N);
+            printstr("N vaut : ");
+            print(N);
+            printstr("Entrer M : ");
+            read(M);
+            printstr("M vaut : ");
+            print(M);
+            printstr("Entrer Z : ");
+            read(Z);
+            printstr("Z vaut : ");
+            print(Z);
+            One();
+            printstr("T[1,2,3] vaut : ");
+            print(T[1,2,3])
+        }
+    }
+}

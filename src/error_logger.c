@@ -147,7 +147,7 @@ void print_logged_errors(void)
     fprintf(stderr, "Total number of errors in %s : %d\n", logger->filename, logger->nb_errors);
     for (int i = 0; i < logger->nb_errors; i++)
     {
-        error_logger current_error = logger->errors[i];
+        const error_logger current_error = logger->errors[i];
         if (current_error.isError)
         {
             fprintf(stderr, RED "Error" NC " in file " BLUE "%s" NC " at line %d: " RED "%s" NC "\n",

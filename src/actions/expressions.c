@@ -8,12 +8,14 @@
 
 #include "../error_logger.h"
 
+#define SYMBOLS_TO_DELETE_INIT_CAPACITY 512
+
 #define BUFFER_STR_SIZE 32
 #define CONSTANT_FORMAT "_cst%d_"
+#define STR_FORMAT "_str%d_"
 
+int str_counter = 1;
 int constant_counter = 1;
-
-#define SYMBOLS_TO_DELETE_INIT_CAPACITY 512
 
 typedef struct symbols_to_delete
 {
@@ -29,8 +31,22 @@ static bool expr_is_int(const symbol *sym);
 static symbol *simplify_expr(const symbol *left, op_type op, const symbol *right);
 static void add_symbol_to_delete(const char *name);
 
+symbol* expr_str_new(const char* str)
+{
+    symbol* sym = symtab_get_symbol_str_by_value(str);
+    if (sym == NULL)
+    {
+        char buffer_name[BUFFER_STR_SIZE] = {0};
+        snprintf(buffer_name, sizeof(buffer_name), STR_FORMAT, str_counter++);
+        sym = symtab_add_symbol(buffer_name, VT_STRING);
+        sym->info.var.value.sval = strdup(str);
+    }
+    return sym;
+}
+
 /**
- * Permet de récupérer un symbole à partir de son identifiant. S'il n'existe pas, une erreur est ajoutée.
+ * Permet de récupérer un symbole à partir de son identifiant. S'il n'existe pas, on le crée avec par défaut le type
+ * VT_INT.
  *
  * @param id le nom du symbole
  * @return le symbole correspondant à l'identifiant ou NULL s'il n'existe pas.
@@ -39,10 +55,7 @@ symbol *expr_var_new(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);
     if (sym == NULL)
-    {
-        error_logger_add(ERR_SYM_NOT_EXIST, id);
-        return NULL;
-    }
+        sym = symtab_add_symbol(id, VT_INT);
     return sym;
 }
 

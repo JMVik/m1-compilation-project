@@ -111,6 +111,7 @@ typedef struct sym_array
     code **code_dimensions; // Le code qui permet de générer les dimensions
     bool *dim_computable;   // Si la dimension est calculable
     array_symbols symbols;  // Une table associative pour les symboles utilisés pour les dimensions du tableau
+    bool allocated;
 } sym_array;
 
 typedef union sym_info

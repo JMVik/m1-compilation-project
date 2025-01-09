@@ -3,6 +3,7 @@
 
 #include "../symtab.h"
 
+symbol* expr_str_new(const char *str);
 symbol *expr_var_new(const char *id);
 symbol *expr_int_new(int ival);
 symbol *expr_int_force_new(int ival);
