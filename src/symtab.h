@@ -13,6 +13,9 @@ typedef struct quad
     symbol *s1;
     symbol *s2;
     symbol *s3;
+#if DEBUG
+    char* debug_msg;
+#endif
 } quad;
 
 typedef struct code
@@ -173,6 +176,9 @@ void symtab_func_print_locales(const symbol *func);
 code *code_new(void);
 void code_free(code *c);
 void gencode(code *c, quad_kind kind, symbol *s1, symbol *s2, symbol *s3);
+#if DEBUG
+void gencode_debug(code *c, quad_kind kind, const char *debug_msg);
+#endif
 quad *code_get_quad_arg1(const code *c, const symbol *s);
 int code_get_quad_arg1_index(const code *c, const symbol *s);
 void code_insert_at(const code *c, int index_element, int new_place);

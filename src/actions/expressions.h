@@ -3,14 +3,14 @@
 
 #include "../symtab.h"
 
-symbol* expr_str_new(const char *str);
+symbol *expr_str_new(const char *str);
 symbol *expr_var_new(const char *id);
 symbol *expr_int_new(int ival);
 symbol *expr_int_force_new(int ival);
 symbol *expr_float_new(float fval);
 symbol *expr_float_force_new(float fval);
 symbol *expr_op_new(symbol *left, op_type op, symbol *right);
-symbol *expr_temp_new(var_type type);
+symbol* expr_temp_new(var_type type);
 
 void delete_useless_symbols(void);
 

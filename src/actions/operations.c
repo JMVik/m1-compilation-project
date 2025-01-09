@@ -5,6 +5,7 @@
 
 #include "declarations.h"
 #include "expressions.h"
+#include "functions.h"
 #include "../error_logger.h"
 
 symbol *global_array_ref = NULL;
@@ -29,6 +30,11 @@ void handle_assign(const char *id, const op_type op, symbol *value)
     {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
+    }
+
+    if (value->type == VT_FUNCTION)
+    {
+        value = func_get_first_out_or_inout(value);
     }
 
     switch (op)
@@ -109,7 +115,7 @@ void start_array_ref(const char *id)
     }
 
 #if DEBUG
-    gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour l'index du tableau"), NULL, NULL);
+    gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour l'index du tableau");
 #endif
     // On demande de réserver 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);

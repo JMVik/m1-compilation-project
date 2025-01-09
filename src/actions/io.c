@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "expressions.h"
+#include "functions.h"
 #include "../symtab.h"
 #include "../error_logger.h"
 #include "operations.h"
@@ -64,21 +65,11 @@ void printrescall(const char *id)
         return;
     }
 
-    // TODO: on devrait faire un warning mais quand même print le premier "out" de la fonction
-    if (func->info.func.args_out.size >= 1)
+    const symbol* first_out = func_get_first_out_or_inout(func);
+    if (first_out != NULL)
     {
-        printid(func->info.func.args_out.args[0]->name);
-        return;
+        printid(first_out->name);
     }
-
-    // TODO: pareil un warning mais on print le premier "inout" de la fonction
-    if (func->info.func.args_inout.size >= 1)
-    {
-        printid(func->info.func.args_inout.args[0]->name);
-        return;
-    }
-
-    error_logger_add(ERR_FUNC_HAS_NO_RETURN, id);
 }
 
 void print_array_value(void)

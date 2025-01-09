@@ -1,0 +1,21 @@
+prog nomprog {
+    def Func { [out: res]
+        Rec: {
+            res = 2 * 5
+        }
+    }
+
+    def Add { [in: A, B; out: res]
+        Rec: {
+            res = Func()
+        }
+    }
+
+    def Main {
+        Loc: A=2, B=4
+        Rec: {
+            printstr("A + B :");
+            print(Add())
+        }
+    }
+}

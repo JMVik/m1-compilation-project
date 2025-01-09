@@ -59,6 +59,7 @@
 
 // Warning
 #define WARN_ARRAY_ALREADY_ALLOCATED "Array '%s' already allocated."
+#define WARN_FUNC_MULTIPLE_OUT "Function '%s' has multiple out/inout variables."
 
 typedef struct error_logger
 {

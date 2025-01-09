@@ -20,6 +20,7 @@ void finish_cond_false(bool bloc_instr_empty);
 void select_arglist_type(args_type type);
 void declare_argument(const char *id);
 void call_function(const char *id);
+symbol* func_get_first_out_or_inout(const symbol *func);
 
 void end_program_declaration(void);
 

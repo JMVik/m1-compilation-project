@@ -268,7 +268,7 @@ void allocate_array(symbol *sym_array)
     {
         // On réserve de l'espace pour le calcul des dimensions
 #if DEBUG
-        gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour le calcul des dimensions"), NULL, NULL);
+        gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour le calcul des dimensions");
 #endif
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
         // On met à 4 la valeur de départ de la valeur de la pile

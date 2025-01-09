@@ -438,6 +438,11 @@ void code_free(code *c)
 {
     if (c == NULL)
         return;
+#if DEBUG
+    for (int i = 0; i < c->nextquad; i++)
+        if (c->quads[i].kind == QK_MSG)
+            free(c->quads[i].debug_msg);
+#endif
     free(c->quads);
     free(c);
 }
@@ -469,6 +474,29 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     //     c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
 #endif
 }
+
+#if DEBUG
+void gencode_debug(code* c, const quad_kind kind, const char* debug_msg)
+{
+    if (c->nextquad >= c->capacity)
+    {
+        c->capacity *= 2;
+        c->quads = realloc(c->quads, c->capacity * sizeof(quad));
+        if (c->quads == NULL)
+        {
+            fprintf(stderr, "Failed to reallocate memory for code quads.\n");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    c->quads[c->nextquad].kind = kind;
+    c->quads[c->nextquad].s1 = NULL;
+    c->quads[c->nextquad].s2 = NULL;
+    c->quads[c->nextquad].s3 = NULL;
+    c->quads[c->nextquad].debug_msg = strdup(debug_msg);
+    c->nextquad++;
+}
+#endif
 
 /**
  * Cette méthode permet de récupérer le quad pour l'attribut "s1" d'un symbole donné,
@@ -539,7 +567,7 @@ void code_print(const code *c)
 #if DEBUG
         if (c->quads[i].kind == QK_MSG)
         {
-            printf("    [%3d] (%s, %s)\n", i, quad_kind_to_string(c->quads[i].kind), c->quads[i].s1->info.var.value.sval);
+            printf("    [%3d] (%s, %s)\n", i, quad_kind_to_string(c->quads[i].kind), c->quads[i].debug_msg);
         }
         else
         {

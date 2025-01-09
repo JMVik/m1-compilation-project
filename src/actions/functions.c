@@ -49,7 +49,7 @@ void end_declare_locales(void)
     // On réserve la place sur la pile
     symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
 #if DEBUG
-    gencode(current_code, QK_MSG, expr_str_new("Reserve de l'espace pour les variables locales"), NULL, NULL);
+    gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour les variables locales");
 #endif
     gencode(current_code, QK_RESERVE_STACK, reserve_stack, NULL, NULL);
 
@@ -318,6 +318,41 @@ void call_function(const char *id)
         return;
     }
     gencode(current_code, QK_CALL, sym, NULL, NULL);
+}
+
+/**
+* Cette fonction permet d'obtenir le premier argument out de la fonction. S'il y en a plusieurs,
+* ajoute un warning. S'il n'y en a pas, elle prend le premier argument inout de la fonction.
+* Et rebelote, s'il y en a plusieurs, ajoute un warning. Si rien n'est trouvé, ajoute une erreur
+* car la fonction n'a pas de retour et return NULL.
+*
+* @param func la fonction dont on veut récupérer le premier "out" ou "inout"
+* @return le premier argument "out" ou "inout" de la fonction ou NULL s'il n'y en a pas
+*/
+symbol* func_get_first_out_or_inout(const symbol *func)
+{
+    if (func->info.func.args_out.size > 1)
+    {
+        warning_logger_add(WARN_FUNC_MULTIPLE_OUT, func->name);
+        return func->info.func.args_out.args[0];
+    }
+    if (func->info.func.args_out.size == 1)
+    {
+        return func->info.func.args_out.args[0];
+    }
+
+    if (func->info.func.args_inout.size > 1)
+    {
+        warning_logger_add(WARN_FUNC_MULTIPLE_OUT, func->name);
+        return func->info.func.args_inout.args[0];
+    }
+    if (func->info.func.args_inout.size == 1)
+    {
+        return func->info.func.args_inout.args[0];
+    }
+
+    error_logger_add(ERR_FUNC_HAS_NO_RETURN, func->name);
+    return NULL;
 }
 
 /**

@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "functions.h"
 #include "../error_logger.h"
 
 #define SYMBOLS_TO_DELETE_INIT_CAPACITY 512
@@ -150,6 +151,15 @@ symbol *expr_float_force_new(const float fval)
  */
 symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 {
+    if (left->type == VT_FUNCTION)
+    {
+        left = func_get_first_out_or_inout(left);
+    }
+    if (right->type == VT_FUNCTION)
+    {
+        right = func_get_first_out_or_inout(right);
+    }
+
     if (can_simplify_expr(left, right))
     {
         return simplify_expr(left, op, right);
