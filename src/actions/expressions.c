@@ -17,6 +17,8 @@
 int str_counter = 1;
 int constant_counter = 1;
 
+bool future_exprs_outside_loc = false;
+
 typedef struct symbols_to_delete
 {
     char **names;
@@ -46,16 +48,24 @@ symbol* expr_str_new(const char* str)
 
 /**
  * Permet de récupérer un symbole à partir de son identifiant. S'il n'existe pas, on le crée avec par défaut le type
- * VT_INT.
+ * VT_INT. Si le paramètre future_exprs_outside_loc est vrai, on est donc dans un context hors LOC, on ne doit pas créé de nouveau symbole
+ * et généré une erreur.
  *
  * @param id le nom du symbole
- * @return le symbole correspondant à l'identifiant ou NULL s'il n'existe pas.
+ * @return le symbole correspondant à l'identifiant.
  */
 symbol *expr_var_new(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);
     if (sym == NULL)
+    {
+        if (future_exprs_outside_loc)
+        {
+            error_logger_add(ERR_SYM_NOT_EXIST, id);
+            return NULL;
+        }
         sym = symtab_add_symbol(id, VT_INT);
+    }
     return sym;
 }
 

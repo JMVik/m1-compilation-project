@@ -40,6 +40,9 @@ void declare_function(const char *id)
  */
 void end_declare_locales(void)
 {
+    // Ce paramètre permet de dire que toutes les prochaines générations d'expression sont faites en dehors de la partie LOC
+    future_exprs_outside_loc = true;
+
     if (strcmp(current_function->name, "Main") == 0)
         return;
 
@@ -72,6 +75,9 @@ void end_declare_locales(void)
  */
 void end_declare_function(void)
 {
+    // Ce paramètre permet de dire que toutes les prochaines générations d'expression sont faites dans la partie LOC
+    future_exprs_outside_loc = false;
+
     // Petit hack pour pouvoir rédéfinir des variables locales dans une autre fonction avec des noms identiques
     for (int i = 0; i < current_function->info.func.loclist.size; i++)
         current_function->info.func.loclist.locales[i]->has_already_been_declared = false;

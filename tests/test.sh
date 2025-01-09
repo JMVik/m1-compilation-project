@@ -99,7 +99,6 @@ else
 
         if [[ $test_file != corec/err_*/* ]]; then
             ../corec "$test_file"
-            echo " LE FICHIER DE TEST EST : $test_file"
             if [[ $test_file == corec/read* ]]; then
                 run_read_test "$test_file"
             else
@@ -109,7 +108,7 @@ else
             ../corec "$test_file" 2> output.txt
         fi
 
-        if ! run_test "$test_file" "$test_name"; then
+        if ! verify_test "$test_file" "$test_name"; then
             exit 1
         fi
     done

@@ -14,4 +14,6 @@ symbol *expr_temp_new(var_type type);
 
 void delete_useless_symbols(void);
 
+extern bool future_exprs_outside_loc;
+
 #endif // ACTIONS_EXPRESSIONS_H
