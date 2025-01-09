@@ -32,7 +32,7 @@ void handle_assign(const char *id, const op_type op, symbol *value)
         return;
     }
 
-    if (value->type == VT_FUNCTION)
+    if (value != NULL && value->type == VT_FUNCTION)
     {
         value = func_get_first_out_or_inout(value);
     }

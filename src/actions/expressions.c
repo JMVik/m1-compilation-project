@@ -155,7 +155,7 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     {
         left = func_get_first_out_or_inout(left);
     }
-    if (right->type == VT_FUNCTION)
+    if (right != NULL && right->type == VT_FUNCTION)
     {
         right = func_get_first_out_or_inout(right);
     }
