@@ -101,12 +101,13 @@ void mips_restore_var_from_stack_i(const char *name, int offset);
 void mips_restore_var_from_stack_f(const char *name, int offset);
 void mips_restore_reg_from_stack_i(const char *reg, int offset);
 
-void mips_print_str(const char *symbol);
+void mips_print_str(const char *symbol, bool newline);
 void mips_print_newline(void);
+void mips_print_space(void);
 void mips_print_id_i(const char *symbol);
 void mips_print_id_f(const char *symbol);
 void mips_read_var_i(const char *symbol);
 void mips_read_var_f(const char *symbol);
-void mips_print_reg_f(const char *reg);
+void mips_print_reg_f(const char *reg, bool newline);
 
 #endif // MIPS_H

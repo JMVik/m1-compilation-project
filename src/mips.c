@@ -12,6 +12,7 @@
 
 #define INSTR_SIZE 128
 #define NEW_LINE_SYMBOL "__newline"
+#define SPACE "__space"
 
 mips_output *output = NULL;
 mips_func *mips_current_function = NULL;
@@ -83,6 +84,7 @@ void mips_create_output(void)
     }
 
     mips_add_data(NEW_LINE_SYMBOL, ".asciiz", "\"\\n\"");
+    mips_add_data(SPACE, ".asciiz", "\" \"");
 }
 
 void mips_free(void)
@@ -612,7 +614,7 @@ void mips_restore_reg_from_stack_i(const char *reg, const int offset)
     add_instruction(instr);
 }
 
-void mips_print_str(const char *symbol)
+void mips_print_str(const char *symbol, bool newline)
 {
     char instr[INSTR_SIZE] = {0};
 #if DEBUG
@@ -623,7 +625,7 @@ void mips_print_str(const char *symbol)
     add_instruction("li $v0, 4");
     add_instruction(instr);
     add_syscall();
-    mips_print_newline();
+    newline ? mips_print_newline() : mips_print_space();
 }
 
 void mips_print_newline(void)
@@ -634,6 +636,13 @@ void mips_print_newline(void)
 
     add_instruction("li $v0, 4");
     add_instruction("la $a0, " NEW_LINE_SYMBOL);
+    add_syscall();
+}
+
+void mips_print_space(void)
+{
+    add_instruction("li $v0, 4");
+    add_instruction("la $a0, " SPACE);
     add_syscall();
 }
 
@@ -695,7 +704,7 @@ void mips_read_var_f(const char *symbol)
     add_instruction(store_instr);
 }
 
-void mips_print_reg_f(const char *reg)
+void mips_print_reg_f(const char *reg, bool newline)
 {
     char instr[INSTR_SIZE] = {0};
 #if DEBUG
@@ -705,7 +714,7 @@ void mips_print_reg_f(const char *reg)
     mips_move_f("$f12", reg);
     add_instruction("li $v0, 2");
     add_syscall();
-    mips_print_newline();
+    newline ? mips_print_newline() : mips_print_space();
 }
 
 void add_instruction(const char *instr)

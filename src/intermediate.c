@@ -108,7 +108,7 @@ static void generate_code(void)
         switch (q->kind)
         {
         case QK_CALLPRINTSTR:
-            mips_print_str(q->s1->name);
+            mips_print_str(q->s1->name, !q->s1->is_from_array);
             break;
         case QK_COPY:
             generate_copy(q);
@@ -270,7 +270,7 @@ void generate_call_print(const quad *q)
         mips_print_id_f(q->s1->name);
         break;
     case VT_TEMP_FLOAT:
-        mips_print_reg_f(temp_reg_get(q->s1->name));
+        mips_print_reg_f(temp_reg_get(q->s1->name), !q->s1->is_from_array);
         break;
     }
 }
