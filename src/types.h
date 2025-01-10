@@ -1,6 +1,8 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <stdbool.h>
+
 typedef enum var_type
 {
     VT_INT,
@@ -70,6 +72,7 @@ typedef enum quad_kind
     QK_ALLOC_ARRAY,         // (ALLOC_ARRAY, array, NULL, NULL)
     QK_TEMP_FREE,           // (TEMP_FREE, temp, NULL, NULL)
     QK_MSG,                 // (MSG, sym_msg, NULL, NULL)
+    QK_IGNORE,              // (IGNORE, ?, ?, ?)
 } quad_kind;
 
 typedef enum args_type
@@ -86,5 +89,17 @@ cmp_type quad_kind_to_cmp_type(quad_kind kind);
 
 char *var_type_to_string(var_type type);
 char *quad_kind_to_string(quad_kind kind);
+
+typedef struct expr_calls_stack
+{
+    int size;
+    int capacity;
+    int* indexes_start_expr;
+    bool* layer_has_calls;
+} expr_calls_stack;
+
+expr_calls_stack* expr_calls_stack_init(void);
+void expr_calls_stack_free(const expr_calls_stack* stack);
+void expr_calls_stack_push(expr_calls_stack* stack, int index);
 
 #endif // TYPES_H

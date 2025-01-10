@@ -666,10 +666,18 @@ void code_copy(code *c_dst, const code *c_src)
 
 void code_print(const code* c)
 {
+    int stack_reserve_count = 0;
+    int stack_restore_count = 0;
     printf("  - CODE : \n");
     for (int i = 0; i < c->nextquad; i++)
+    {
         quad_print(&c->quads[i], i);
-    printf("\n");
+        if (c->quads[i].kind == QK_RESERVE_STACK)
+            stack_reserve_count += c->quads[i].s1->info.var.value.ival;
+        else if(c->quads[i].kind == QK_RESTORE_STACK)
+            stack_restore_count += c->quads[i].s1->info.var.value.ival;
+    }
+    printf("    STACK RESERVE %d vs STACK RESTORE %d\n\n", stack_reserve_count, stack_restore_count);
 }
 
 void quad_print(const quad* q, const int index)
@@ -690,6 +698,7 @@ void quad_print(const quad* q, const int index)
     }
 #else
     printf("    [%3d] (", index);
+    printf("%s, ", quad_kind_to_string(q->kind));
     symtab_print_symbol_value(q->s1);
     printf(", ");
     symtab_print_symbol_value(q->s2);

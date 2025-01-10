@@ -1,6 +1,7 @@
 #include "declarations.h"
 
 #include <stddef.h>
+#include <stdio.h>
 
 #include "expressions.h"
 #include "../symtab.h"
@@ -12,6 +13,12 @@ code *last_current_code = NULL;
 int quad_index_start_instruction = -1;
 
 bool expr_has_calls = false;
+bool expr_has_par = false;
+bool expr_has_calls_without_par = false;
+bool expr_has_at_least_one_call_par = false;
+expr_calls_stack* expr_par_call_stack = NULL;
+int expr_numbers = 0;
+int expr_calls_numbers = 0;
 
 /**
  * Permet de déclarer une variable c'est à dire de l'ajouter dans la table des symboles si elle n'existe pas.
@@ -306,27 +313,30 @@ void allocate_array(symbol *sym_array)
 void start_instruction(void)
 {
     quad_index_start_instruction = current_code->nextquad;
+    expr_has_calls = false;
+    expr_has_par = false;
+    expr_has_calls_without_par = false;
+    expr_has_at_least_one_call_par = false;
+    expr_numbers = 0;
+    expr_calls_numbers = 0;
+    expr_calls_bytes_counter_restore = 0;
+    expr_calls_bytes_counter_reserve = 0;
+    if (expr_par_call_stack == NULL)
+        expr_par_call_stack = expr_calls_stack_init();
 }
 
-/**
- * Cette méthode est appelée dès qu'on termine une instruction.
- * Elle regarde s'il y a eu des expressions avec des appels de fonctions et si c'est le cas
- * on rajoute alors de la place dans la pile pour pouvoir stocker le résultat des fonctions.
- * On se sert alors de l'index sauvegarder précédemment pour savoir où on doit "gencode".
- * Il ne faut pas aussi oublier de remettre à false la variable globale "expr_has_calls".
- * Et de générer le code qui permet de libérer la pile.
- */
 void end_instruction(void)
 {
     if (expr_has_calls)
     {
-        const int actual_quad_index = current_code->nextquad;
-        gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
-        code_insert_at(current_code, actual_quad_index, quad_index_start_instruction);
-        quad_index_start_instruction = -1;
-
-        gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
+        current_code->quads[last_expr_quad_index].kind = QK_IGNORE;
+        const int actual_index = current_code->nextquad;
+        gencode(current_code, QK_RESERVE_STACK, expr_int_new(expr_calls_bytes_counter_restore - expr_calls_bytes_counter_reserve), NULL, NULL);
+        code_insert_at(current_code, actual_index, quad_index_start_instruction);
     }
-
-    expr_has_calls = false;
+    if (expr_par_call_stack != NULL)
+    {
+        expr_calls_stack_free(expr_par_call_stack);
+        expr_par_call_stack = NULL;
+    }
 }

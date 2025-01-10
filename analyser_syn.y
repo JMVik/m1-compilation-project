@@ -206,11 +206,11 @@ T:
     ;
 
 F:
-      { start_expr_par(); } '(' E ')' { $$ = $3; end_expr_par(); }
-    |  ID       { $$ = expr_var_new($1);                    }
-    | TINT      { $$ = expr_int_new($1);                    }
-    | TFLOAT    { $$ = expr_float_new($1);                  }
-    | CALL      { $$ = expr_var_new($1);                    }
+      { start_expr_par(); } '(' E ')' { $$ = end_expr_par($3); }
+    |  ID       { $$ = expr_var_new($1);                       }
+    | TINT      { $$ = expr_int_new($1);                       }
+    | TFLOAT    { $$ = expr_float_new($1);                     }
+    | CALL      { $$ = expr_var_new($1);                       }
     ;
 
 COND:

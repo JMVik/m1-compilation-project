@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define STACK_INIT_CAPACITY 64
+
 quad_kind op_type_to_quad_kind(const op_type type)
 {
     switch (type)
@@ -188,7 +190,58 @@ char *quad_kind_to_string(const quad_kind kind)
         return "TEMP_FREE";
     case QK_MSG:
         return "MSG";
+    case QK_IGNORE:
+        return "IGNORE";
     default:
         return "Unknown quad_kind";
     }
+}
+
+expr_calls_stack* expr_calls_stack_init()
+{
+    expr_calls_stack* stack = malloc(sizeof(expr_calls_stack));
+    stack->capacity = STACK_INIT_CAPACITY;
+    stack->size = 0;
+    stack->indexes_start_expr = malloc(STACK_INIT_CAPACITY * sizeof(int));
+    if (stack->indexes_start_expr == NULL)
+    {
+        fprintf(stderr, "TYPES_ERROR : Could not allocate memory for expr_calls_stack\n");
+        exit(EXIT_FAILURE);
+    }
+    stack->layer_has_calls = malloc(STACK_INIT_CAPACITY * sizeof(bool));
+    if (stack->layer_has_calls == NULL)
+    {
+        fprintf(stderr, "TYPES_ERROR : Could not allocate memory for expr_calls_stack\n");
+        exit(EXIT_FAILURE);
+    }
+    return stack;
+}
+
+void expr_calls_stack_free(const expr_calls_stack* stack)
+{
+    free(stack->indexes_start_expr);
+    free(stack->layer_has_calls);
+}
+
+void expr_calls_stack_push(expr_calls_stack* stack, const int index)
+{
+    if (stack->size == stack->capacity)
+    {
+        stack->capacity *= 2;
+        stack->indexes_start_expr = realloc(stack->indexes_start_expr, stack->capacity * sizeof(int));
+        if (stack->indexes_start_expr == NULL)
+        {
+            fprintf(stderr, "TYPES_ERROR : Could not reallocate memory for expr_calls_stack\n");
+            exit(EXIT_FAILURE);
+        }
+        stack->layer_has_calls = realloc(stack->layer_has_calls, stack->capacity * sizeof(bool));
+        if (stack->layer_has_calls == NULL)
+        {
+            fprintf(stderr, "TYPES_ERROR : Could not reallocate memory for expr_calls_stack\n");
+            exit(EXIT_FAILURE);
+        }
+    }
+    stack->indexes_start_expr[stack->size] = index;
+    stack->layer_has_calls[stack->size] = false;
+    stack->size++;
 }
