@@ -168,6 +168,7 @@ bool symtab_array_all_dims_computable(const symbol *array);
 bool symtab_array_has_complex_dim(const symbol *array);
 void symtab_array_add_symbols_with_value(symbol *array, symbol *sym);
 bool symtab_array_symbols_with_value_present(const symbol *array, const symbol *sym);
+bool symtab_exists_only_in_in_args(const symbol* sym);
 
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);

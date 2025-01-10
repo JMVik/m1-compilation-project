@@ -130,10 +130,7 @@ void declare_variable_assign(const char *id, symbol *value, const bool from_loc)
 void declare_array(const bool from_loc)
 {
     if (array_declared == NULL)
-    {
-        error_logger_add(ERR_ARRAY_NOT_DECLARED);
         return;
-    }
 
     if (array_declared->has_already_been_declared)
     {
@@ -165,10 +162,18 @@ void declare_array(const bool from_loc)
  */
 void start_array_declaration(const char *id)
 {
+    const symbol* tmp = symtab_get_symbol(id);
     last_current_code = current_code;
-    array_declared = symtab_get_symbol(id);
-    if (array_declared == NULL)
+    if (tmp == NULL)
         array_declared = symtab_add_symbol(id, VT_ARRAY);
+    else
+    {
+        if (tmp->type != VT_ARRAY)
+        {
+            error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+            return;
+        }
+    }
 }
 
 /**
@@ -179,10 +184,8 @@ void start_array_declaration(const char *id)
 void start_dimension(void)
 {
     if (array_declared == NULL)
-    {
-        error_logger_add(ERR_ARRAY_NOT_DECLARED);
         return;
-    }
+
     array_declared->info.array.code_dimensions[array_declared->info.array.size] = code_new();
     current_code = array_declared->info.array.code_dimensions[array_declared->info.array.size];
 }
@@ -197,10 +200,7 @@ void start_dimension(void)
 void add_dimension_to_array(symbol *dim)
 {
     if (array_declared == NULL)
-    {
-        error_logger_add(ERR_ARRAY_NOT_DECLARED);
         return;
-    }
 
     if (dim->type != VT_CONSTANT_INT && dim->type != VT_INT && dim->type != VT_TEMP_INT)
     {
@@ -225,6 +225,7 @@ void add_dimension_to_array(symbol *dim)
     // Si la dimension est une variable qui n'a pas été déclaré avec une constante pas besoin d'aller plus loin.
     if (dim->type == VT_INT && !dim->info.var.declared_with_const_value)
     {
+
         return;
     }
 

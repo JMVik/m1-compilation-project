@@ -11,7 +11,6 @@ symbol *expr_float_new(float fval);
 symbol *expr_float_force_new(float fval);
 symbol *expr_op_new(symbol *left, op_type op, symbol *right);
 symbol *expr_temp_new(var_type type);
-symbol *handle_expr_function(symbol* left, op_type op, symbol* right);
 
 void start_expr_par(void);
 symbol *end_expr_par(symbol* sym);

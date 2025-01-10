@@ -211,6 +211,7 @@ F:
     | TINT      { $$ = expr_int_new($1);                       }
     | TFLOAT    { $$ = expr_float_new($1);                     }
     | CALL      { $$ = expr_var_new($1);                       }
+    | ARRAYREF  { $$ = expr_get_array_ref();                   }
     ;
 
 COND:

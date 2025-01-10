@@ -291,7 +291,7 @@ void select_arglist_type(const args_type type)
 void declare_argument(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);
-    if (sym != NULL && current_function->info.func.selected_args_type == ARGS_OUT)
+    if (sym != NULL && current_function->info.func.selected_args_type == ARGS_OUT && !symtab_exists_only_in_in_args(sym))
     {
         symtab_func_add_arg(current_function, current_function->info.func.selected_args_type, sym);
         error_logger_add(ERR_SYM_ALREADY_EXIST, id);

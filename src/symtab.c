@@ -411,6 +411,23 @@ bool symtab_array_symbols_with_value_present(const symbol *array, const symbol *
     return false;
 }
 
+bool symtab_exists_only_in_in_args(const symbol* sym)
+{
+    for (int i = 0; i < st->size; i++)
+    {
+        if (st->symbols[i].type == VT_FUNCTION)
+        {
+            for (int j = 0; j < st->symbols[i].info.func.args_out.size; j++)
+                if (st->symbols[i].info.func.args_out.args[j] == sym)
+                    return false;
+            for (int j = 0; j < st->symbols[i].info.func.args_inout.size; j++)
+                if (st->symbols[i].info.func.args_inout.args[j] == sym)
+                    return false;
+        }
+    }
+    return true;
+}
+
 void symtab_print(void)
 {
     printf("Symbol table: [%d]\n", st->size);

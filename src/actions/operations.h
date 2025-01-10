@@ -11,6 +11,8 @@ void compute_array_dim(symbol *dim_index);
 
 void check_alloc_array(symbol *sym_maybe_used_for_dim);
 
+symbol* expr_get_array_ref(void);
+
 extern symbol *global_array_ref;
 extern symbol *global_array_index_res;
 

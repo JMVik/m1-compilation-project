@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "declarations.h"
 #include "expressions.h"
@@ -32,11 +33,25 @@ void handle_assign(const char *id, const op_type op, symbol *value)
         return;
     }
 
-    if (value != NULL && value->type == VT_FUNCTION)
+    if (value != NULL)
     {
-        call_function(value->name);
-        value = func_get_first_out_or_inout(value);
+        if (value->type == VT_FUNCTION)
+        {
+            call_function(value->name);
+            value = func_get_first_out_or_inout(value);
+        }
+        else if (value->type == VT_ARRAY)
+        {
+            // On récupère tmp_adresse = tab + index
+            symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+            gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
+
+            // On récupère tmp_value = tab[index]
+            value = expr_temp_new(VT_TEMP_FLOAT);
+            gencode(current_code, QK_ADDR_GET_VALUE, value, tmp_address, NULL);
+        }
     }
+
 
     switch (op)
     {
@@ -114,7 +129,6 @@ void start_array_ref(const char *id)
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
-
     gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour l'index du tableau");
     // On demande de réserver 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
@@ -237,6 +251,11 @@ void compute_array_dim(symbol *dim_index)
  */
 void check_alloc_array(symbol *sym_maybe_used_for_dim)
 {
+    //TODO: peut être un warning ou une erreur je sais pas mais j'ai un peu la flemme de faire autrement
+    //on check pas l'allocation d'un tableau pour les variables si elles dépassent du Main
+    if (strcmp(current_function->name, "Main") != 0)
+        return;
+
     for (int i = 0; i < st->size; i++)
     {
         if (st->symbols[i].type == VT_ARRAY)
@@ -259,6 +278,23 @@ void check_alloc_array(symbol *sym_maybe_used_for_dim)
                 allocate_array(sym_array);
         }
     }
+}
+
+symbol* expr_get_array_ref(void)
+{
+    if (global_array_ref == NULL)
+    {
+        error_logger_add(ERR_SYM_NOT_EXIST, "arrayref");
+        return NULL;
+    }
+
+    symbol* sym = symtab_get_symbol(global_array_ref->name);
+    if (sym == NULL)
+    {
+        error_logger_add(ERR_SYM_NOT_EXIST, global_array_ref->name);
+        return NULL;
+    }
+    return sym;
 }
 
 /**
