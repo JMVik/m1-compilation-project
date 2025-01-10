@@ -144,9 +144,27 @@ void mips_write_to_file(const char *filename)
     fclose(file);
 }
 
+static void mips_data_realloc(void) {
+    output->data.capacity *= 2;
+    char **new_symbols = realloc(output->data.symbols, output->data.capacity * sizeof(char *));
+    char **new_types = realloc(output->data.types, output->data.capacity * sizeof(char *));
+    char **new_values = realloc(output->data.values, output->data.capacity * sizeof(char *));
+    char **new_specials = realloc(output->data.specials, output->data.capacity * sizeof(char *));
+    if (new_symbols == NULL || new_types == NULL || new_values == NULL || new_specials == NULL)
+    {
+        fprintf(stderr, "MIPS_ERROR : Failed to reallocate memory for mips_output data.\n");
+        exit(EXIT_FAILURE);
+    }
+    output->data.symbols = new_symbols;
+    output->data.types = new_types;
+    output->data.values = new_values;
+    output->data.specials = new_specials;
+}
+
 void mips_add_data(const char *symbol, const char *type, const char *value)
 {
-    // TODO: realloc if needed
+    if (output->data.size >= output->data.capacity)
+        mips_data_realloc();
     output->data.symbols[output->data.size] = strdup(symbol);
     output->data.types[output->data.size] = strdup(type);
     output->data.values[output->data.size] = strdup(value);
@@ -156,7 +174,8 @@ void mips_add_data(const char *symbol, const char *type, const char *value)
 
 void mips_add_data_special(const char *symbol, const char *type, const char *value, const char *special)
 {
-    // TODO: realloc if needed
+    if (output->data.size >= output->data.capacity)
+        mips_data_realloc();
     output->data.symbols[output->data.size] = strdup(symbol);
     output->data.types[output->data.size] = strdup(type);
     output->data.values[output->data.size] = strdup(value);
@@ -182,11 +201,11 @@ void mips_assign_reg_f(const char *reg, const float value)
 
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
-    snprintf(instr, sizeof(instr), "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
+    snprintf(instr, sizeof(instr), "lui $s1, 0x%x", (int_value >> 16) & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, sizeof(instr), "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
+    snprintf(instr, sizeof(instr), "ori $s1, $s1, 0x%x", int_value & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, sizeof(instr), "mtc1 $t1, %s", reg);
+    snprintf(instr, sizeof(instr), "mtc1 $s1, %s", reg);
     add_instruction(instr);
 }
 
@@ -538,14 +557,33 @@ void mips_save_value_to_stack_f(const float value, const int offset)
 {
     char instr[INSTR_SIZE] = {0};
 
-    // TODO: vérifier ça
+    // Pour sauvegarder un float sur la pile en MIPS:
+    // 1. On doit d'abord le convertir en sa représentation binaire 32-bit IEEE 754
+    // 2. On utilise memcpy pour extraire cette représentation dans un entier
+    // 3. On charge ce pattern de bits dans un registre avec lui et ori
+    // 4. Enfin on peut le sauver sur la pile
+    
     int int_value;
     memcpy(&int_value, &value, sizeof(float));
-    snprintf(instr, sizeof(instr), "lui $t1, 0x%x", (int_value >> 16) & 0xFFFF);
+    snprintf(instr, sizeof(instr), "lui $s1, 0x%x", (int_value >> 16) & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, sizeof(instr), "ori $t1, $t1, 0x%x", int_value & 0xFFFF);
+    snprintf(instr, sizeof(instr), "ori $s1, $s1, 0x%x", int_value & 0xFFFF);
     add_instruction(instr);
-    snprintf(instr, sizeof(instr), "sw $t1, %d($sp)", offset);
+    snprintf(instr, sizeof(instr), "sw $s1, %d($sp)", offset);
+    add_instruction(instr);
+}
+
+void mips_save_reg_to_stack_i(const char *reg, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "sw %s, %d($sp)", reg, offset);
+    add_instruction(instr);
+}
+
+void mips_save_reg_to_stack_f(const char* reg, const int offset)
+{
+    char instr[INSTR_SIZE] = {0};
+    snprintf(instr, sizeof(instr), "s.s %s, %d($sp)", reg, offset);
     add_instruction(instr);
 }
 

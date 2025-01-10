@@ -174,9 +174,91 @@ void symtab_delete_symbol_by_name(const char *name)
     }
 }
 
+static void symtab_iterlist_realloc(iterlist *list) {
+    list->capacity *= 2;
+    iter *new_iters = realloc(list->iters, list->capacity * sizeof(iter));
+    if (new_iters == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for iterlist.\n");
+        exit(EXIT_FAILURE);
+    }
+    list->iters = new_iters;
+}
+
+static void symtab_stack_cond_realloc(stack_cond *stack) {
+    stack->capacity *= 2;
+    symbol **new_labels = realloc(stack->labels, stack->capacity * sizeof(symbol *));
+    int *new_quad_indexes = realloc(stack->quad_indexes, stack->capacity * sizeof(int));
+    if (new_labels == NULL || new_quad_indexes == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for stack_cond.\n");
+        exit(EXIT_FAILURE);
+    }
+    stack->labels = new_labels;
+    stack->quad_indexes = new_quad_indexes;
+}
+
+static void symtab_stack_int_realloc(stack_int *stack) {
+    stack->capacity *= 2;
+    int *new_values = realloc(stack->values, stack->capacity * sizeof(int));
+    if (new_values == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for stack_int.\n");
+        exit(EXIT_FAILURE);
+    }
+    stack->values = new_values;
+}
+
+static void symtab_arglist_realloc(arglist *list) {
+    list->capacity *= 2;
+    symbol **new_args = realloc(list->args, list->capacity * sizeof(symbol *));
+    if (new_args == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for arglist.\n");
+        exit(EXIT_FAILURE);
+    }
+    list->args = new_args;
+}
+
+static void symtab_loclist_realloc(loclist *list) {
+    list->capacity *= 2;
+    symbol **new_locales = realloc(list->locales, list->capacity * sizeof(symbol *));
+    if (new_locales == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for loclist.\n");
+        exit(EXIT_FAILURE);
+    }
+    list->locales = new_locales;
+}
+
+static void symtab_array_dim_realloc(symbol *array) {
+    array->info.array.capacity *= 2;
+    symbol **new_dims = realloc(array->info.array.dimensions, array->info.array.capacity * sizeof(symbol *));
+    bool *new_computable = realloc(array->info.array.dim_computable, array->info.array.capacity * sizeof(bool));
+    if (new_dims == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for array dimensions.\n");
+        exit(EXIT_FAILURE);
+    }
+    array->info.array.dimensions = new_dims;
+    array->info.array.dim_computable = new_computable;
+}
+
+static void symtab_array_symbols_realloc(symbol *array) {
+    array->info.array.symbols.capacity *= 2;
+    symbol **new_symbols = realloc(array->info.array.symbols.symbols, array->info.array.symbols.capacity * sizeof(symbol *));
+    if (new_symbols == NULL)
+    {
+        fprintf(stderr, "SYMTAB_ERROR : Failed to reallocate memory for array symbols.\n");
+        exit(EXIT_FAILURE);
+    }
+    array->info.array.symbols.symbols = new_symbols;
+}
+
 void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, quad *q)
 {
-    // TODO: realloc if needed
+    if (func->info.func.iterlist.size >= func->info.func.iterlist.capacity)
+        symtab_iterlist_realloc(&func->info.func.iterlist);
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_iter = sym_iter;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].sym_label = sym_label;
     func->info.func.iterlist.iters[func->info.func.iterlist.size].quad_goto = q;
@@ -185,46 +267,55 @@ void symtab_func_add_iter(symbol *func, symbol *sym_iter, symbol *sym_label, qua
 
 void symtab_func_add_to_stack_true(symbol *func, const int quad)
 {
-    // TODO: realloc if needed
+    if (func->info.func.stack_cond_true.size >= func->info.func.stack_cond_true.capacity)
+        symtab_stack_cond_realloc(&func->info.func.stack_cond_true);
     func->info.func.stack_cond_true.quad_indexes[func->info.func.stack_cond_true.size] = quad;
     func->info.func.stack_cond_true.size++;
 }
 
 void symtab_func_add_to_stack_false(symbol *func, const int quad)
 {
-    // TODO: realloc if needed
+    if (func->info.func.stack_cond_false.size >= func->info.func.stack_cond_false.capacity)
+        symtab_stack_cond_realloc(&func->info.func.stack_cond_false);
     func->info.func.stack_cond_false.quad_indexes[func->info.func.stack_cond_false.size] = quad;
     func->info.func.stack_cond_false.size++;
 }
 
 void symtab_func_add_cond_counter(symbol *func, const int cond_counter)
 {
-    // TODO: realloc if needed
+    if (func->info.func.stack_cond_counter.size >= func->info.func.stack_cond_counter.capacity)
+        symtab_stack_int_realloc(&func->info.func.stack_cond_counter);
     func->info.func.stack_cond_counter.values[func->info.func.stack_cond_counter.size] = cond_counter;
     func->info.func.stack_cond_counter.size++;
 }
 
 void symtab_func_add_end_cond(symbol *func, const int end_cond)
 {
-    // TODO: realloc if needed
+    if (func->info.func.stack_end_cond.size >= func->info.func.stack_end_cond.capacity)
+        symtab_stack_int_realloc(&func->info.func.stack_end_cond);
     func->info.func.stack_end_cond.values[func->info.func.stack_end_cond.size] = end_cond;
     func->info.func.stack_end_cond.size++;
 }
 
 void symtab_func_add_arg(symbol *func, const args_type type, symbol *arg)
 {
-    // TODO: realloc if needed
     switch (type)
     {
     case ARGS_IN:
+        if (func->info.func.args_in.size >= func->info.func.args_in.capacity)
+            symtab_arglist_realloc(&func->info.func.args_in);
         func->info.func.args_in.args[func->info.func.args_in.size] = arg;
         func->info.func.args_in.size++;
         break;
     case ARGS_OUT:
+        if (func->info.func.args_out.size >= func->info.func.args_out.capacity)
+            symtab_arglist_realloc(&func->info.func.args_out);
         func->info.func.args_out.args[func->info.func.args_out.size] = arg;
         func->info.func.args_out.size++;
         break;
     case ARGS_INOUT:
+        if (func->info.func.args_inout.size >= func->info.func.args_inout.capacity)
+            symtab_arglist_realloc(&func->info.func.args_inout);
         func->info.func.args_inout.args[func->info.func.args_inout.size] = arg;
         func->info.func.args_inout.size++;
         break;
@@ -233,7 +324,8 @@ void symtab_func_add_arg(symbol *func, const args_type type, symbol *arg)
 
 void symtab_func_add_local(symbol *func, symbol *local)
 {
-    // TODO: realloc if needed
+    if (func->info.func.loclist.size >= func->info.func.loclist.capacity)
+        symtab_loclist_realloc(&func->info.func.loclist);
     func->info.func.loclist.locales[func->info.func.loclist.size] = local;
     func->info.func.loclist.size++;
 }
@@ -249,7 +341,8 @@ int symtab_func_get_bytes_for_stack(const symbol *func)
 
 void symtab_array_add_dimension(symbol *array, symbol *dim)
 {
-    // TODO: realloc if needed & realloc code_dimensions & dim_computable
+    if (array->info.array.size >= array->info.array.capacity)
+        symtab_array_dim_realloc(array);
     array->info.array.dimensions[array->info.array.size] = dim;
     array->info.array.dim_computable[array->info.array.size] = false;
     array->info.array.size++;
@@ -304,7 +397,8 @@ bool symtab_array_has_complex_dim(const symbol *array)
 
 void symtab_array_add_symbols_with_value(symbol *array, symbol *sym)
 {
-    // TODO: realloc if needed
+    if (array->info.array.symbols.size >= array->info.array.symbols.capacity)
+        symtab_array_symbols_realloc(array);
     array->info.array.symbols.symbols[array->info.array.symbols.size] = sym;
     array->info.array.symbols.size++;
 }
@@ -415,6 +509,21 @@ void symtab_func_print_locales(const symbol *func)
     }
 }
 
+void symtab_print_symbol_value(const symbol* sym)
+{
+    if (sym == NULL)
+        printf("?");
+    else
+    {
+        if (sym->type == VT_CONSTANT_INT)
+            printf("%d", sym->info.var.value.ival);
+        else if (sym->type == VT_CONSTANT_FLOAT)
+            printf("%3f", sym->info.var.value.fval);
+        else
+            printf("%s", sym->name);
+    }
+}
+
 code *code_new(void)
 {
     code *c = malloc(sizeof(code));
@@ -465,19 +574,11 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->quads[c->nextquad].s2 = s2;
     c->quads[c->nextquad].s3 = s3;
     c->nextquad++;
-
-#if DEBUG
-    // const int i = c->nextquad - 1;
-    // printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
-    //     c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
-    //     c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
-    //     c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
-#endif
 }
 
-#if DEBUG
 void gencode_debug(code* c, const quad_kind kind, const char* debug_msg)
 {
+#if DEBUG
     if (c->nextquad >= c->capacity)
     {
         c->capacity *= 2;
@@ -495,8 +596,12 @@ void gencode_debug(code* c, const quad_kind kind, const char* debug_msg)
     c->quads[c->nextquad].s3 = NULL;
     c->quads[c->nextquad].debug_msg = strdup(debug_msg);
     c->nextquad++;
-}
+#else
+    (void)c;
+    (void)kind;
+    (void)debug_msg;
 #endif
+}
 
 /**
  * Cette méthode permet de récupérer le quad pour l'attribut "s1" d'un symbole donné,
@@ -559,31 +664,39 @@ void code_copy(code *c_dst, const code *c_src)
         gencode(c_dst, c_src->quads[i].kind, c_src->quads[i].s1, c_src->quads[i].s2, c_src->quads[i].s3);
 }
 
-void code_print(const code *c)
+void code_print(const code* c)
 {
     printf("  - CODE : \n");
     for (int i = 0; i < c->nextquad; i++)
-    {
-#if DEBUG
-        if (c->quads[i].kind == QK_MSG)
-        {
-            printf("    [%3d] (%s, %s)\n", i, quad_kind_to_string(c->quads[i].kind), c->quads[i].debug_msg);
-        }
-        else
-        {
-            printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
-                c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
-                c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
-                c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
-        }
-#else
-        printf("    [%3d] (%s, %s, %s, %s)\n", i, quad_kind_to_string(c->quads[i].kind),
-            c->quads[i].s1 == NULL ? "?" : c->quads[i].s1->name,
-            c->quads[i].s2 == NULL ? "?" : c->quads[i].s2->name,
-            c->quads[i].s3 == NULL ? "?" : c->quads[i].s3->name);
-#endif
-    }
+        quad_print(&c->quads[i], i);
     printf("\n");
+}
+
+void quad_print(const quad* q, const int index)
+{
+#if DEBUG
+    if (q->kind == QK_MSG)
+        printf("    [%3d] (%s, %s)\n", index, quad_kind_to_string(q->kind), q->debug_msg);
+    else
+    {
+        printf("    [%3d] (", index);
+        printf("%s, ", quad_kind_to_string(q->kind));
+        symtab_print_symbol_value(q->s1);
+        printf(", ");
+        symtab_print_symbol_value(q->s2);
+        printf(", ");
+        symtab_print_symbol_value(q->s3);
+        printf(")\n");
+    }
+#else
+    printf("    [%3d] (", index);
+    symtab_print_symbol_value(q->s1);
+    printf(", ");
+    symtab_print_symbol_value(q->s2);
+    printf(", ");
+    symtab_print_symbol_value(q->s3);
+    printf(")\n");
+#endif
 }
 
 static void symtab_init_func(symbol *func)

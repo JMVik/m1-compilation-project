@@ -172,18 +172,18 @@ bool symtab_array_symbols_with_value_present(const symbol *array, const symbol *
 void symtab_print(void);
 void symtab_func_print_args(const symbol *func);
 void symtab_func_print_locales(const symbol *func);
+void symtab_print_symbol_value(const symbol* sym);
 
 code *code_new(void);
 void code_free(code *c);
 void gencode(code *c, quad_kind kind, symbol *s1, symbol *s2, symbol *s3);
-#if DEBUG
 void gencode_debug(code *c, quad_kind kind, const char *debug_msg);
-#endif
 quad *code_get_quad_arg1(const code *c, const symbol *s);
 int code_get_quad_arg1_index(const code *c, const symbol *s);
 void code_insert_at(const code *c, int index_element, int new_place);
 void code_copy(code *c_dst, const code *c_src);
 
 void code_print(const code *c);
+void quad_print(const quad* q, int index);
 
 #endif // SYMTAB_H

@@ -48,9 +48,7 @@ void end_declare_locales(void)
 
     // On réserve la place sur la pile
     symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
-#if DEBUG
     gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour les variables locales");
-#endif
     gencode(current_code, QK_RESERVE_STACK, reserve_stack, NULL, NULL);
 
     // On sauvegarde la valeur de $ra dans la pile, par défaut ce sera 0($sp)
@@ -293,6 +291,13 @@ void select_arglist_type(const args_type type)
 void declare_argument(const char *id)
 {
     symbol *sym = symtab_get_symbol(id);
+    if (sym != NULL && current_function->info.func.selected_args_type == ARGS_OUT)
+    {
+        symtab_func_add_arg(current_function, current_function->info.func.selected_args_type, sym);
+        error_logger_add(ERR_SYM_ALREADY_EXIST, id);
+        return;
+    }
+
     if (sym == NULL)
     {
         declare_variable(id, false);

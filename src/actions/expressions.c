@@ -6,10 +6,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "declarations.h"
 #include "functions.h"
 #include "../error_logger.h"
 
 #define SYMBOLS_TO_DELETE_INIT_CAPACITY 512
+#define EXPR_CALLS_STACK_INIT_CAPACITY 32
 
 #define BUFFER_STR_SIZE 32
 #define CONSTANT_FORMAT "_cst%d_"
@@ -29,10 +31,27 @@ typedef struct symbols_to_delete
 
 symbols_to_delete symbols_to_delete_list;
 
+typedef struct stack_expr_calls
+{
+    int* quad_start_indexes;
+    bool* has_calls;
+    bool* did_first_expr;
+    int size;
+    int capacity;
+} stack_expr_calls;
+
+stack_expr_calls expr_calls_stack;
+
+bool expr_need_to_pop_calls_stack = false;
+
 static bool can_simplify_expr(const symbol *left, const symbol *right);
 static bool expr_is_int(const symbol *sym);
 static symbol *simplify_expr(const symbol *left, op_type op, const symbol *right);
 static void add_symbol_to_delete(const char *name);
+static void expr_calls_stack_init(void);
+static void expr_calls_stack_realloc(void);
+static void add_expr_call_to_stack(int quad_start_index);
+static void add_has_call_to_expr_call_stack(bool has_call);
 
 symbol* expr_str_new(const char* str)
 {
@@ -151,27 +170,45 @@ symbol *expr_float_force_new(const float fval)
  */
 symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 {
-    if (left->type == VT_FUNCTION)
-    {
-        left = func_get_first_out_or_inout(left);
-    }
-    if (right != NULL && right->type == VT_FUNCTION)
-    {
-        right = func_get_first_out_or_inout(right);
-    }
+    if (left->type == VT_FUNCTION || (right != NULL && right->type == VT_FUNCTION))
+        return handle_expr_function(left, op, right);
 
     if (can_simplify_expr(left, right))
-    {
         return simplify_expr(left, op, right);
-    }
 
     const bool left_int = expr_is_int(left);
     const bool right_int = expr_is_int(right);
 
+    var_type res_type;
+    if (op == OP_UMINUS)
+        res_type = left_int ? VT_TEMP_INT : VT_TEMP_FLOAT;
+    else
+    {
+        if (left_int != right_int)
+            res_type = VT_TEMP_FLOAT;
+        else
+            res_type = left_int ? VT_TEMP_INT : VT_TEMP_FLOAT;
+    }
+
+    symbol* tmp = symtab_get_temp(res_type);
+
+    // Ce flag est à vrai dans le cas ou il y a une expression parenthésée qui fait appel à des fonctions,
+    // il y a alors un résultat intermédiaire qui se trouve  dans la pile et qu'il faut restaurer,
+    // puis se servir de ce résultat pour calculer le résultat final.
+    // Et enfin, on doit restaurer la pile.
+    if (expr_need_to_pop_calls_stack)
+    {
+        left = symtab_get_temp(res_type);
+        gencode(current_code, QK_RESTORE_VAR_STACK, left, expr_int_new(4), NULL);
+
+        right = symtab_get_temp(res_type);
+        gencode(current_code, QK_RESTORE_VAR_STACK, right, expr_int_new(0), NULL);
+        
+        gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
+    }
+
     if (op == OP_UMINUS)
     {
-        symbol *tmp = symtab_get_temp(left_int ? VT_TEMP_INT : VT_TEMP_FLOAT);
-
         // Ici on ajoute artificiellement un -1 pour pouvoir multiplier par -1
         symbol *minus_one;
         if (tmp->type == VT_TEMP_INT)
@@ -182,12 +219,6 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
         gencode(current_code, op_type_to_quad_kind(OP_MULT), tmp, left, minus_one);
         return tmp;
     }
-
-    var_type res_type;
-    if (left_int != right_int)
-        res_type = VT_TEMP_FLOAT;
-    else
-        res_type = left_int ? VT_TEMP_INT : VT_TEMP_FLOAT;
 
     switch (op)
     {
@@ -202,8 +233,14 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
         break;
     }
 
-    symbol *tmp = symtab_get_temp(res_type);
     gencode(current_code, op_type_to_quad_kind(op), tmp, left, right);
+
+    if (expr_need_to_pop_calls_stack)
+    {
+        gencode(current_code, QK_COPY_TO_STACK, tmp, expr_int_new(0), NULL);
+        expr_need_to_pop_calls_stack = false;
+    }
+
     return tmp;
 }
 
@@ -216,6 +253,145 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 symbol *expr_temp_new(const var_type type)
 {
     return symtab_get_temp(type);
+}
+
+/**
+ * Cette méthode est appelée si left ou right est une fonction.
+ * Elle permet de gérer les appels de fonctions dans les expressions.
+ * On appelle la fonction et on récupère le premier symbole in ou inout.
+ *
+ * @param left le symbole de gauche
+ * @param op le type de l'opération
+ * @param right le symbole de droite
+ * @return 
+ */
+symbol* handle_expr_function(symbol* left, const op_type op, symbol *right)
+{
+    // On informe la "stack_expr_calls" qu'il y a au moins un appel de fonction ici
+    add_has_call_to_expr_call_stack(true);
+
+    bool left_func = false;
+    bool right_func = false;
+
+    // Ici on regarde si le symbole est une fonction, si c'est le cas on l'appelle et on remplace le symbole par le premier symbole in ou inout de la fonction
+    if (left != NULL && left->type == VT_FUNCTION)
+    {
+        call_function(left->name);
+        left = func_get_first_out_or_inout(left);
+        left_func = true;
+    }
+    if (right != NULL && right->type == VT_FUNCTION)
+    {
+        call_function(right->name);
+        right = func_get_first_out_or_inout(right);
+        right_func = true;
+    }
+
+    symbol* tmp_res = NULL;
+
+    // Ce flag est à vrai dans le cas ou il y a une expression parenthésée qui fait appel à des fonctions,
+    // il y a alors un résultat intermédiaire qui se trouve dans la pile et qu'il faut restaurer,
+    // puis se servir de ce résultat pour calculer le résultat final.
+    // Et enfin, on doit restaurer la pile.
+    if (expr_need_to_pop_calls_stack)
+    {
+        tmp_res = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, QK_RESTORE_VAR_STACK, tmp_res, expr_int_new(0), NULL);
+        expr_need_to_pop_calls_stack = false;
+
+        gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
+        expr_calls_stack.size--;
+    }
+
+    // Cette condition vaut vrai si on est dans une expression parenthésée et que c'est la première fois qu'on appelle une fonction
+    if (expr_calls_stack.quad_start_indexes != NULL && !expr_calls_stack.did_first_expr[expr_calls_stack.size - 1])
+    {
+        expr_has_calls = true;
+        expr_calls_stack.did_first_expr[expr_calls_stack.size - 1] = true;
+
+        // On est dans le cas ou la variable est stockée dans la pile
+        if (tmp_res != NULL)
+        {
+            symbol* tmp = symtab_get_temp(VT_TEMP_INT);
+            if (left_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp, left, tmp_res);
+            else if (right_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp, tmp_res, right);
+            gencode(current_code, QK_COPY_TO_STACK, tmp, expr_int_new(0), NULL);
+            return tmp_res;
+        }
+
+        tmp_res = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, op_type_to_quad_kind(op), tmp_res, left, right);
+        gencode(current_code, QK_COPY_TO_STACK, tmp_res, expr_int_new(0), NULL);
+        return tmp_res;
+    }
+
+    // On a déjà appelé au moins une fois une fonction, on doit donc restaurer la pile
+    if (expr_has_calls)
+    {
+        // Si tmp_pop n'est pas NULL c'est qu'on a restore var stack juste avant on a donc pas besoin de la faire ici
+        // tmp_pop contient la variable de la pile
+        symbol* tmp = symtab_get_temp(VT_TEMP_INT);
+        if (tmp_res != NULL)
+        {
+            if (left_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp, left, tmp_res);
+            else if (right_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp, tmp_res, right);
+            tmp_res = tmp;
+        }
+        else
+        {
+            gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);
+            tmp_res = symtab_get_temp(VT_TEMP_INT);
+            if (left_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp_res, left, tmp);
+            else if (right_func)
+                gencode(current_code, op_type_to_quad_kind(op), tmp_res, tmp, right);
+        }
+    }
+    else
+    {
+        tmp_res = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, op_type_to_quad_kind(op), tmp_res, left, right);
+    }
+
+    // Dans tous les cas, on sauvagarde le résultat dans la pile
+    gencode(current_code, QK_COPY_TO_STACK, tmp_res, expr_int_new(0), NULL);
+    expr_has_calls = true;
+    return tmp_res;
+}
+
+/**
+ * Cette méthode est appelée juste avant de démarrer une expression parenthésée.
+ * Elle permet d'ajouter à une pile globale l'index du quad actuel.
+ */
+void start_expr_par(void)
+{
+    add_expr_call_to_stack(current_code->nextquad);
+}
+
+/**
+ * Cette méthode est appelée juste après avoir fini une expression parenthésée.
+ * S'il y a eu un appel de fonction pendant cette parenthèse il faut alors que :
+ * 1) On ajoute de la place sur la pile pour le retour des appels au bon endroit dans le code intermédiaire
+ * grâce à l'index du quad de début de l'expression.
+ * 2) Qu'on informe que les prochaines expressions vont devoir utiliser la variable de retour des appels.
+ */
+void end_expr_par(void)
+{
+    if (expr_calls_stack.has_calls[expr_calls_stack.size - 1])
+    {
+        // On génère le code qui permet de réserver de la place sur la stack et on déplace ce gencode au début de l'expression parenthésée
+        const int actual_quad_index = current_code->nextquad;
+        gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
+        code_insert_at(current_code, actual_quad_index, expr_calls_stack.quad_start_indexes[expr_calls_stack.size - 1]);
+
+        // On informe que les futures expressions vont devoir utiliser la variable de retour des appels
+        expr_need_to_pop_calls_stack = true;
+        expr_calls_stack.size--;
+    }
 }
 
 void delete_useless_symbols(void)
@@ -380,4 +556,74 @@ static void add_symbol_to_delete(const char *name)
 
     symbols_to_delete_list.names[symbols_to_delete_list.size] = strdup(name);
     symbols_to_delete_list.size++;
+}
+
+static void add_expr_call_to_stack(const int quad_start_index)
+{
+    if (expr_calls_stack.quad_start_indexes == NULL)
+        expr_calls_stack_init();
+
+    if (expr_calls_stack.size >= expr_calls_stack.capacity)
+        expr_calls_stack_realloc();
+
+    expr_calls_stack.quad_start_indexes[expr_calls_stack.size] = quad_start_index;
+    expr_calls_stack.has_calls[expr_calls_stack.size] = false;
+    expr_calls_stack.did_first_expr[expr_calls_stack.size] = false;
+    expr_calls_stack.size++;
+}
+
+static void add_has_call_to_expr_call_stack(const bool has_call)
+{
+    if (expr_calls_stack.quad_start_indexes == NULL)
+        expr_calls_stack_init();
+
+    if (expr_calls_stack.size >= expr_calls_stack.capacity)
+        expr_calls_stack_realloc();
+
+    // Pas besoin de stocker le fait qu'il y ait un appel si la taille vaut 0
+    if (expr_calls_stack.size == 0)
+        return;
+
+    expr_calls_stack.has_calls[expr_calls_stack.size - 1] = has_call;
+}
+
+static void expr_calls_stack_init(void)
+{
+    expr_calls_stack.capacity = EXPR_CALLS_STACK_INIT_CAPACITY;
+    expr_calls_stack.size = 0;
+    expr_calls_stack.quad_start_indexes = malloc(expr_calls_stack.capacity * sizeof(int));
+    if (expr_calls_stack.quad_start_indexes == NULL)
+    {
+        fprintf(stderr, "MEMORY_ERROR : Failed to allocate memory for expr_calls_stack.\n");
+        exit(EXIT_FAILURE);
+    }
+    expr_calls_stack.has_calls = malloc(expr_calls_stack.capacity * sizeof(bool));
+    if (expr_calls_stack.has_calls == NULL)
+    {
+        fprintf(stderr, "MEMORY_ERROR : Failed to allocate memory for expr_calls_stack.\n");
+        exit(EXIT_FAILURE);
+    }
+    expr_calls_stack.did_first_expr = malloc(expr_calls_stack.capacity * sizeof(bool));
+    if (expr_calls_stack.did_first_expr == NULL)
+    {
+        fprintf(stderr, "MEMORY_ERROR : Failed to allocate memory for expr_calls_stack.\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
+static void expr_calls_stack_realloc(void)
+{
+    expr_calls_stack.capacity *= 2;
+    expr_calls_stack.quad_start_indexes = realloc(expr_calls_stack.quad_start_indexes, expr_calls_stack.capacity * sizeof(int));
+    if (expr_calls_stack.quad_start_indexes == NULL)
+    {
+        fprintf(stderr, "MEMORY_ERROR : Failed to reallocate memory for expr_calls_stack.\n");
+        exit(EXIT_FAILURE);
+    }
+    expr_calls_stack.has_calls = realloc(expr_calls_stack.has_calls, expr_calls_stack.capacity * sizeof(bool));
+    if (expr_calls_stack.has_calls == NULL)
+    {
+        fprintf(stderr, "MEMORY_ERROR : Failed to reallocate memory for expr_calls_stack.\n");
+        exit(EXIT_FAILURE);
+    }
 }

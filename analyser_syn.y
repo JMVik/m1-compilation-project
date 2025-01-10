@@ -144,7 +144,8 @@ BLOCKINST:
     ;
 
 LISTEI:
-      LISTEI ';' I | I
+      LISTEI ';' { start_instruction(); } I { end_instruction(); }
+    | { start_instruction(); } I { end_instruction(); }
     ;
 
 I:
@@ -205,11 +206,11 @@ T:
     ;
 
 F:
-      '(' E ')' { $$ = $2;                                  }
+      { start_expr_par(); } '(' E ')' { $$ = $3; end_expr_par(); }
     |  ID       { $$ = expr_var_new($1);                    }
     | TINT      { $$ = expr_int_new($1);                    }
     | TFLOAT    { $$ = expr_float_new($1);                  }
-    | CALL      { call_function($1); $$ = expr_var_new($1); }
+    | CALL      { $$ = expr_var_new($1);                    }
     ;
 
 COND:

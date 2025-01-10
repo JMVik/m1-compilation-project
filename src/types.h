@@ -69,9 +69,7 @@ typedef enum quad_kind
     QK_COMPUTE_ADDR_OFFSET, // (COMPUTE_ADDR_OFFSET, res, array, index)
     QK_ALLOC_ARRAY,         // (ALLOC_ARRAY, array, NULL, NULL)
     QK_TEMP_FREE,           // (TEMP_FREE, temp, NULL, NULL)
-#if DEBUG
     QK_MSG,                 // (MSG, sym_msg, NULL, NULL)
-#endif
 } quad_kind;
 
 typedef enum args_type

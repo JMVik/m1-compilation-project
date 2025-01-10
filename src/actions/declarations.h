@@ -11,4 +11,9 @@ void start_dimension(void);
 void add_dimension_to_array(symbol *dim);
 void allocate_array(symbol *sym_array);
 
+void start_instruction(void);
+void end_instruction(void);
+
+extern bool expr_has_calls;
+
 #endif // ACTIONS_DECLARATIONS_H

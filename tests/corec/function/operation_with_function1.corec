@@ -1,13 +1,13 @@
 prog nomprog {
-    def Func { [out: res]
+    def Func { [out: res1]
         Rec: {
-            res = 2 * 5
+            res1 = 2 * 5
         }
     }
 
-    def Add { [in: A, B; out: res]
+    def Add { [in: A, B; out: res_add]
         Rec: {
-            res = Func()
+            res_add = Func()
         }
     }
 

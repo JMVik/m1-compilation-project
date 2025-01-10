@@ -95,6 +95,8 @@ void mips_save_to_stack_i(const char *name, int offset);
 void mips_save_to_stack_f(const char *name, int offset);
 void mips_save_value_to_stack_i(int value, int offset);
 void mips_save_value_to_stack_f(float value, int offset);
+void mips_save_reg_to_stack_i(const char *reg, int offset);
+void mips_save_reg_to_stack_f(const char *reg, int offset);
 void mips_restore_var_from_stack_i(const char *name, int offset);
 void mips_restore_var_from_stack_f(const char *name, int offset);
 void mips_restore_reg_from_stack_i(const char *reg, int offset);

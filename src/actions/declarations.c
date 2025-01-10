@@ -9,6 +9,10 @@
 symbol *array_declared = NULL;
 code *last_current_code = NULL;
 
+int quad_index_start_instruction = -1;
+
+bool expr_has_calls = false;
+
 /**
  * Permet de déclarer une variable c'est à dire de l'ajouter dans la table des symboles si elle n'existe pas.
  * Si elle existe déjà et qu'elle a déjà été taggé comme déclarée, une erreur est ajoutée.
@@ -55,7 +59,6 @@ bool check_for_declared_with_value(const symbol *value)
     if (q == NULL)
         return false;
 
-    // TODO: tester avec un uminus
     return q != NULL && check_for_declared_with_value(q->s2) && check_for_declared_with_value(q->s3);
 }
 
@@ -267,9 +270,7 @@ void allocate_array(symbol *sym_array)
     if (symtab_array_has_complex_dim(sym_array))
     {
         // On réserve de l'espace pour le calcul des dimensions
-#if DEBUG
         gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour le calcul des dimensions");
-#endif
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
         // On met à 4 la valeur de départ de la valeur de la pile
         gencode(current_code, QK_COPY_TO_STACK, expr_int_new(4), expr_int_new(0), NULL);
@@ -296,4 +297,36 @@ void allocate_array(symbol *sym_array)
         return;
     }
     gencode(current_code, QK_ALLOC_ARRAY, sym_array, NULL, NULL);
+}
+
+/**
+ * Cette méthode est appelée dès qu'on commence une instruction.
+ * Elle permet de sauvegarder l'index du quad courant pour pouvoir le réutiliser plus tard.
+ */
+void start_instruction(void)
+{
+    quad_index_start_instruction = current_code->nextquad;
+}
+
+/**
+ * Cette méthode est appelée dès qu'on termine une instruction.
+ * Elle regarde s'il y a eu des expressions avec des appels de fonctions et si c'est le cas
+ * on rajoute alors de la place dans la pile pour pouvoir stocker le résultat des fonctions.
+ * On se sert alors de l'index sauvegarder précédemment pour savoir où on doit "gencode".
+ * Il ne faut pas aussi oublier de remettre à false la variable globale "expr_has_calls".
+ * Et de générer le code qui permet de libérer la pile.
+ */
+void end_instruction(void)
+{
+    if (expr_has_calls)
+    {
+        const int actual_quad_index = current_code->nextquad;
+        gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
+        code_insert_at(current_code, actual_quad_index, quad_index_start_instruction);
+        quad_index_start_instruction = -1;
+
+        gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
+    }
+
+    expr_has_calls = false;
 }

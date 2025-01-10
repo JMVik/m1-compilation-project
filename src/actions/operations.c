@@ -34,6 +34,7 @@ void handle_assign(const char *id, const op_type op, symbol *value)
 
     if (value != NULL && value->type == VT_FUNCTION)
     {
+        call_function(value->name);
         value = func_get_first_out_or_inout(value);
     }
 
@@ -114,9 +115,7 @@ void start_array_ref(const char *id)
         return;
     }
 
-#if DEBUG
     gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour l'index du tableau");
-#endif
     // On demande de réserver 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
     // On met à 0 l'index du tableau donc 0($sp) = 0
@@ -185,15 +184,38 @@ void compute_array_dim(symbol *dim_index)
     {
         symbol *res = dim_index;
 
+        // On réserve de l'espace sur la pile pour faire le calcul de toutes les multiplications
+        gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
+
         // TODO: si c'est des gros calculs de dimensions et beaucoup de dimension peut être faudrait-il sauvegarder la valeur entre chaque multiplication dans la pile ?
         //  On parcourt toutes les dimensions à partir de array_dim + 1
         for (int i = array_dim + 1; i < global_array_ref->info.array.size; i++)
         {
             // On copie dans le code courant le code qui permet de générer la dimension i
             code_copy(current_code, global_array_ref->info.array.code_dimensions[i]);
-            // On multiplie dim_index par la dimension i
-            res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
+
+            // Pour la première itération pas besoin de charger la valeur de la pile
+            if (i == array_dim + 1)
+            {
+                // On multiplie dim_index par la dimension i
+                res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
+                gencode(current_code, QK_COPY_TO_STACK, res, expr_int_new(0), NULL);
+            }
+            else
+            {
+                res = expr_temp_new(VT_TEMP_INT);
+                gencode(current_code, QK_RESTORE_VAR_STACK, res, expr_int_new(0), NULL);
+                res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
+                gencode(current_code, QK_COPY_TO_STACK, res, expr_int_new(0), NULL);
+            }
+            gencode(current_code, QK_TEMP_FREE, global_array_ref->info.array.dimensions[i], NULL, NULL);
         }
+
+        res = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, QK_RESTORE_VAR_STACK, res, expr_int_new(0), NULL);
+        gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
+
+        gencode_debug(current_code, QK_MSG, "Restore var pour stocker l'actuel valeur de la pile [calcul dim_index]");
         // On créé une variable temporaire pour stocker l'actuel valeur de la pile
         symbol *tmp = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);

@@ -54,10 +54,15 @@ void temp_reg_add(const char *reg, const char *temp)
 
 char *temp_reg_get(const char *temp)
 {
-    for (int i = 0; i < temp_reg->size; i++)
+    for (int i = temp_reg->size; i >= 0; i--)
     {
-        if (strcmp(temp_reg->temp[i], temp) == 0)
+        if (temp_reg->temp[i] != NULL && strcmp(temp_reg->temp[i], temp) == 0)
+        {
+#if DEBUG
+            //printf("TEMP_DEBUG : Found temp %s in reg %s.\n", temp, temp_reg->reg[i]);
+#endif
             return temp_reg->reg[i];
+        }
     }
     return NULL;
 }
@@ -66,11 +71,25 @@ void temp_reg_delete(const char *temp)
 {
     for (int i = 0; i < temp_reg->size; i++)
     {
-        if (strcmp(temp_reg->temp[i], temp) == 0)
+        if (temp_reg->temp[i] != NULL && strcmp(temp_reg->temp[i], temp) == 0)
         {
-            // TODO: déplacer tous les prochains ?
+            // TODO: Guillaume si tu peux vérifier ce qu'il y en commentaire
             free(temp_reg->reg[i]);
             free(temp_reg->temp[i]);
+            temp_reg->temp[i] = NULL;
+            /*
+            if (i < temp_reg->size - 1) {
+                memmove(&temp_reg->reg[i], &temp_reg->reg[i + 1], 
+                       (temp_reg->size - i - 1) * sizeof(char*));
+                memmove(&temp_reg->temp[i], &temp_reg->temp[i + 1], 
+                       (temp_reg->size - i - 1) * sizeof(char*));
+            }
+            
+            temp_reg->size--;
+            
+            temp_reg->reg[temp_reg->size] = NULL;
+            temp_reg->temp[temp_reg->size] = NULL;
+            */
             return;
         }
     }

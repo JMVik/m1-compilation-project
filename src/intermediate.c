@@ -421,11 +421,18 @@ static void generate_save_to_stack(const quad *q)
     case VT_CONSTANT_FLOAT:
         mips_save_value_to_stack_f(q->s1->info.var.value.fval, q->s2->info.var.value.ival);
         break;
+    case VT_TEMP_INT:
+        mips_save_reg_to_stack_i(temp_reg_get(q->s1->name), q->s2->info.var.value.ival);
+        break;
+    case VT_TEMP_FLOAT:
+        mips_save_reg_to_stack_f(temp_reg_get(q->s1->name), q->s2->info.var.value.ival);
+        break;
     }
 }
 
 static void generate_restore_var_from_stack(const quad *q)
 {
+    int a = 5;
     if (q->s1->type == VT_INT)
         mips_restore_var_from_stack_i(q->s1->name, q->s2->info.var.value.ival);
     else if (q->s1->type == VT_FLOAT)
@@ -436,7 +443,7 @@ static void generate_restore_var_from_stack(const quad *q)
         snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
         mips_restore_reg_from_stack_i(reg_dst, q->s2->info.var.value.ival);
         temp_reg_add(reg_dst, q->s1->name);
-        next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+        next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
     }
 }
 
@@ -459,7 +466,7 @@ static void generate_compute_addr_offset(const quad *q)
     mips_add_operation_i(reg_dst, reg_tab, temp_reg_get(q->s3->name), OP_PLUS);
 
     temp_reg_add(reg_dst, q->s1->name);
-    next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
+    next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
 }
 
 /**
