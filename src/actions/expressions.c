@@ -170,6 +170,7 @@ symbol *expr_float_force_new(const float fval)
  */
 symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 {
+    code_print(current_code);
     if (left->type == VT_FUNCTION || (right != NULL && right->type == VT_FUNCTION))
         return handle_expr_function(left, op, right);
 
@@ -300,7 +301,6 @@ symbol* handle_expr_function(symbol* left, const op_type op, symbol *right)
         expr_need_to_pop_calls_stack = false;
 
         gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
-        expr_calls_stack.size--;
     }
 
     // Cette condition vaut vrai si on est dans une expression parenthésée et que c'est la première fois qu'on appelle une fonction

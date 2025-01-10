@@ -54,7 +54,7 @@ void temp_reg_add(const char *reg, const char *temp)
 
 char *temp_reg_get(const char *temp)
 {
-    for (int i = temp_reg->size; i >= 0; i--)
+    for (int i = temp_reg->size - 1; i >= 0; i--)
     {
         if (temp_reg->temp[i] != NULL && strcmp(temp_reg->temp[i], temp) == 0)
         {
