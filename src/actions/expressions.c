@@ -244,11 +244,13 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     if (tmp_left != NULL && expr_has_calls)
     {
         expr_calls_bytes_counter_restore += 4;
+        gencode_debug(current_code, QK_MSG, "Restauration de la valeur de gauche (call)");
         gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
     }
     if (tmp_right != NULL && expr_has_calls)
     {
         expr_calls_bytes_counter_restore += 4;
+        gencode_debug(current_code, QK_MSG, "Restauration de la valeur de droite (call)");
         gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
     }
 

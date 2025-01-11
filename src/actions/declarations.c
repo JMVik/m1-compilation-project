@@ -301,6 +301,7 @@ void allocate_array(symbol *sym_array)
         }
 
         gencode(current_code, QK_ALLOC_ARRAY, sym_array, res, NULL);
+        gencode_debug(current_code, QK_MSG, "Restauration de l'espace pour le calcul des dimensions");
         gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
         return;
     }
@@ -332,8 +333,16 @@ void end_instruction(void)
     {
         current_code->quads[last_expr_quad_index].kind = QK_IGNORE;
         const int actual_index = current_code->nextquad;
+        //TODO: pour l'exemple "Fact", il réserve 0 sur le stack je vais me péter le crâne à comprendre pourquoi
+        gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour les appels de fonctions");
+#if DEBUG
+        code_insert_at(current_code, actual_index, quad_index_start_instruction);
+        gencode(current_code, QK_RESERVE_STACK, expr_int_new(expr_calls_bytes_counter_restore - expr_calls_bytes_counter_reserve), NULL, NULL);
+        code_insert_at(current_code, actual_index + 1, quad_index_start_instruction + 1);
+#else
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(expr_calls_bytes_counter_restore - expr_calls_bytes_counter_reserve), NULL, NULL);
         code_insert_at(current_code, actual_index, quad_index_start_instruction);
+#endif
     }
     if (expr_par_call_stack != NULL)
     {

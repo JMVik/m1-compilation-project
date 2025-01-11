@@ -152,6 +152,7 @@ void finish_array_ref(void)
         return;
     }
 
+    gencode_debug(current_code, QK_MSG, "Restauration de l'espace pour l'index du tableau");
     gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
     array_dim = 0;
 }
@@ -227,9 +228,10 @@ void compute_array_dim(symbol *dim_index)
 
         res = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, res, expr_int_new(0), NULL);
+        gencode_debug(current_code, QK_MSG, "Restore stack pour pour le clacul des dimensions");
         gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
 
-        gencode_debug(current_code, QK_MSG, "Restore var pour stocker l'actuel valeur de la pile [calcul dim_index]");
+        gencode_debug(current_code, QK_MSG, "Restore var pour stocker l'actuel valeur de la pile (calcul dim_index)");
         // On créé une variable temporaire pour stocker l'actuel valeur de la pile
         symbol *tmp = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);

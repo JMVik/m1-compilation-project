@@ -112,6 +112,7 @@ void end_declare_function(void)
         gencode(current_code, QK_RESTORE_VAR_STACK, arg, offset_stack, NULL);
     }
     symbol *reserve_stack = expr_int_new(symtab_func_get_bytes_for_stack(current_function));
+    gencode_debug(current_code, QK_MSG, "Restauration de l'espace pour les variables locales");
     gencode(current_code, QK_RESTORE_STACK, reserve_stack, NULL, NULL);
     gencode(current_code, QK_RETURN, NULL, NULL, NULL);
 }

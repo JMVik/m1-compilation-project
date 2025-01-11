@@ -506,6 +506,9 @@ void mips_alloc_array(const char *reg_with_size, const char *symbol)
 
 void mips_reserve_stack(const int bytes)
 {
+    if (bytes == 0)
+        return;
+
     char instr[INSTR_SIZE] = {0};
     snprintf(instr, sizeof(instr), "sub $sp, $sp, %d", bytes);
     add_instruction(instr);
