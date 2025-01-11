@@ -628,7 +628,7 @@ void mips_print_str(const char *symbol, bool newline)
     add_instruction("li $v0, 4");
     add_instruction(instr);
     add_syscall();
-    newline ? mips_print_newline() : mips_print_space();
+    if (newline) mips_print_newline();
 }
 
 void mips_print_newline(void)

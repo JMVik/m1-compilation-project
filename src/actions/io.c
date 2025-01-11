@@ -10,11 +10,18 @@
 #include "../error_logger.h"
 #include "operations.h"
 
+static symbol *global_element_counter = NULL;
 
 void printstr(const char *str)
 {
     symbol* sym = expr_str_new(str);
     gencode(current_code, QK_CALLPRINTSTR, sym, NULL, NULL);
+}
+
+static void init_global_counter() {
+    if (global_element_counter == NULL) {
+        global_element_counter = symtab_add_symbol("_global_element_counter", VT_INT);
+    }
 }
 
 // TODO: vérifier le nombre d'élément affichable par ligne et retourner à la ligne
@@ -34,12 +41,30 @@ static void print_full_array_recursive(symbol *array, symbol **iterators, int cu
         gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_addr, array, offset);
         
         symbol *value = expr_temp_new(VT_TEMP_FLOAT);
-        value->is_from_array = true;
+        value->is_print_with_newline = true;
         gencode(current_code, QK_ADDR_GET_VALUE, value, tmp_addr, NULL);
         gencode(current_code, QK_CALLPRINT, value, NULL, NULL);
+
+        gencode(current_code, QK_PLUS, global_element_counter, global_element_counter, expr_int_new(1));
+
+        char newline_label[32];
+        snprintf(newline_label, sizeof(newline_label), "_newline_check_%s_%d", array->name, global_element_counter->info.var.value.ival++);
+        symbol *nl_label = symtab_add_symbol(newline_label, VT_LABEL);
+        nl_label->info.label = strdup(newline_label);
+        
+        symbol *tmp = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, QK_MOD, tmp, global_element_counter, expr_int_new(20));
+        gencode(current_code, QK_CMP_NE, tmp, expr_int_new(0), nl_label);
+
+        symbol *newline = expr_str_new("\n");
+        newline->is_print_with_newline = false;
+        gencode(current_code, QK_CALLPRINTSTR, newline, NULL, NULL);
+
+        gencode(current_code, QK_LABEL, nl_label, NULL, NULL);
         symbol *space = expr_str_new(" ");
-        space->is_from_array = true;
+        space->is_print_with_newline = true;
         gencode(current_code, QK_CALLPRINTSTR, space, NULL, NULL);
+
         return;
     }
 
@@ -60,6 +85,9 @@ static void print_full_array_recursive(symbol *array, symbol **iterators, int cu
 }
 
 static void print_full_array(symbol *array) {
+    init_global_counter();
+    gencode(current_code, QK_COPY, global_element_counter, expr_int_new(0), NULL);
+
     symbol **iterators = malloc(array->info.array.size * sizeof(symbol*));
     for (int i = 0; i < array->info.array.size; i++) {
         char iter_name[32];

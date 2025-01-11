@@ -131,7 +131,7 @@ typedef struct symbol
     var_type type;
     sym_info info;
     bool has_already_been_declared;
-    bool is_from_array;
+    bool is_print_with_newline;
 } symbol;
 
 typedef struct symtab

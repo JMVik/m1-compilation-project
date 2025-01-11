@@ -108,7 +108,7 @@ static void generate_code(void)
         switch (q->kind)
         {
         case QK_CALLPRINTSTR:
-            mips_print_str(q->s1->name, !q->s1->is_from_array);
+            mips_print_str(q->s1->name, !q->s1->is_print_with_newline);
             break;
         case QK_COPY:
             generate_copy(q);
@@ -270,7 +270,7 @@ void generate_call_print(const quad *q)
         mips_print_id_f(q->s1->name);
         break;
     case VT_TEMP_FLOAT:
-        mips_print_reg_f(temp_reg_get(q->s1->name), !q->s1->is_from_array);
+        mips_print_reg_f(temp_reg_get(q->s1->name), !q->s1->is_print_with_newline);
         break;
     }
 }
@@ -385,10 +385,16 @@ static void generate_operation_symbol_f(const char *reg, const symbol *sym)
 
 static void generate_comparison(const quad *q)
 {
-    if (q->s1->type == VT_INT)
-        generate_comparison_i(q);
-    else if (q->s1->type == VT_FLOAT)
-        generate_comparison_f(q);
+    switch (q->s1->type) {
+        case VT_INT:
+        case VT_TEMP_INT:
+            generate_comparison_i(q);
+            break;
+        case VT_FLOAT:
+        case VT_TEMP_FLOAT:
+            generate_comparison_f(q);
+            break;
+    }
 }
 
 static void generate_comparison_i(const quad *q)
