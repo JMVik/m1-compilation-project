@@ -512,12 +512,14 @@ static void generate_alloc_array(const quad *q)
 {
     if (q->s2 == NULL)
     {
-        const char *reg_res = "$a0";
-        const char *reg_tmp = "$a1";
+        const char *reg_res = "$a0";      // Pour la taille totale
+        const char *reg_tmp = "$a1";      // Pour les calculs temporaires
+        const char *reg_i = "$t0";        // Pour l'index de la boucle
+        const char *reg_base = "$t1";      // Pour l'adresse de base
 
         const sym_array *array = &q->s1->info.array;
 
-        // On met 4 ici parce que la taille d'un élément est 4 octets
+        // Calcul de la taille totale (4 * dimensions)
         mips_assign_reg_i(reg_res, 4);
 
         for (int i = 0; i < array->size; i++)
@@ -535,8 +537,33 @@ static void generate_alloc_array(const quad *q)
                 mips_add_operation_i(reg_res, reg_res, reg_tmp, OP_MULT);
             }
         }
-        // Ici reg_res contient la taille du tableau
+
+        // Sauvegarder la taille pour la boucle
+        mips_move_i(reg_tmp, reg_res);
+
+        // Allouer le tableau
         mips_alloc_array(reg_res, q->s1->name);
+
+        // Initialiser l'index à 0
+        mips_assign_reg_i(reg_i, 0);
+
+        // Créer un label pour la boucle
+        char label[32];
+        snprintf(label, sizeof(label), "init_%s", q->s1->name);
+        mips_declare_label(label);
+
+        // Obtenir l'adresse de base du tableau
+        mips_load_sym_addr_in_reg(reg_base, q->s1->name);
+        mips_add_operation_i(reg_base, reg_base, reg_i, OP_PLUS);
+        
+        // Stocker 0.0 à l'adresse courante (reg_base)
+        mips_save_reg_to_addr_f(reg_base, "$f0");  // $f0 contient 0.0 par défaut
+
+        // Incrémenter l'index de 4
+        mips_add_operation_i(reg_i, reg_i, "$a0", OP_PLUS);  // $a0 contient toujours 4
+
+        // Boucler si l'index est inférieur à la taille
+        mips_add_comparison_i(reg_i, reg_tmp, label, CMP_LESS);
     }
     else
     {

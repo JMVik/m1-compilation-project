@@ -1,0 +1,10 @@
+prog nomprog {
+    def Main {
+        Loc: N, (T, 2, 20)
+        Rec: {
+            N=10;
+            printstr("Tableau complet:");
+            print(T)
+        }
+    }
+}
