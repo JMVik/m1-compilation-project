@@ -175,6 +175,40 @@ static bool call_if_function_and_check_if_need_to_restore(symbol** sym)
     return false;
 }
 
+static void call_if_functions_and_check_if_need_to_restore_left_right(symbol** left, symbol** right, bool* need_restore_left, bool* need_restore_right)
+{
+    bool has_calls = expr_has_calls;
+    *need_restore_left |= call_if_function_and_check_if_need_to_restore(left);
+    // S'il y a eu un changement entre ces deux booléens ce qu'il y a eu un appel de fonction
+    if (has_calls != expr_has_calls)
+    {
+        if (right != NULL && ((*right)->type == VT_TEMP_INT || (*right)->type == VT_TEMP_FLOAT))
+        {
+            const int actual_quad_index = current_code->nextquad;
+            const int index_tmp = code_get_quad_arg1_index(current_code, *right);
+            gencode(current_code, QK_COPY_TO_STACK, *right, expr_int_new(0), NULL);
+            code_insert_at(current_code, actual_quad_index, index_tmp + 1);
+            *need_restore_right |= true;
+        }
+    }
+
+    has_calls = expr_has_calls;
+    *need_restore_right |= call_if_function_and_check_if_need_to_restore(right);
+    // S'il y a eu un changement entre ces deux booléens ce qu'il y a eu un appel de fonction
+    if (has_calls != expr_has_calls)
+    {
+        // Ici on rajoute un copy to stack du temporaire
+        if (left != NULL && ((*left)->type == VT_TEMP_INT || (*left)->type == VT_TEMP_FLOAT))
+        {
+            const int actual_quad_index = current_code->nextquad;
+            const int index_tmp = code_get_quad_arg1_index(current_code, *left);
+            gencode(current_code, QK_COPY_TO_STACK,* left, expr_int_new(0), NULL);
+            code_insert_at(current_code, actual_quad_index, index_tmp + 1);
+            *need_restore_left |= true;
+        }
+    }
+}
+
 /**
  * Permet de générer un nouveau symbole qui contient le résultat de left op right. Le type de ce
  * symbole sera soit VT_TEMP_INT ou VT_TEMP_FLOAT en fonction des types de left et right.
@@ -198,14 +232,15 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
     symbol* tmp = symtab_get_temp(res_type);
     symbol* tmp_left = NULL;
     symbol* tmp_right = NULL;
+    bool need_restore_left = false;
+    bool need_restore_right = false;
 
-    const bool need_restore_left = call_if_function_and_check_if_need_to_restore(&left);
-    const bool need_restore_right = call_if_function_and_check_if_need_to_restore(&right);
+    call_if_functions_and_check_if_need_to_restore_left_right(&left, &right, &need_restore_left, &need_restore_right);
 
     if (need_restore_left)
     {
         tmp_left = symtab_get_temp(res_type);
-        if (need_restore_left && need_restore_right)
+        if (need_restore_right)
             gencode(current_code, QK_RESTORE_VAR_STACK, tmp_left, expr_int_new(4), NULL);
         else
             gencode(current_code, QK_RESTORE_VAR_STACK, tmp_left, expr_int_new(0), NULL);

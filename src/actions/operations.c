@@ -202,7 +202,6 @@ void compute_array_dim(symbol *dim_index)
         // On réserve de l'espace sur la pile pour faire le calcul de toutes les multiplications
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
 
-        // TODO: si c'est des gros calculs de dimensions et beaucoup de dimension peut être faudrait-il sauvegarder la valeur entre chaque multiplication dans la pile ?
         //  On parcourt toutes les dimensions à partir de array_dim + 1
         for (int i = array_dim + 1; i < global_array_ref->info.array.size; i++)
         {
