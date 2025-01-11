@@ -8,6 +8,9 @@
     #include "src/intermediate.h"
     #include "src/lexer.h"
     #include "src/error_logger.h"
+
+    #define VERSION "1.0"
+    #define AUTHORS "Créateurs : Jean-Matthieu Toussaint, Guillaume Schoefolt, Hugo Horlacher, Ethan Usselmann"
     
     #define YYDEBUG 1
     extern FILE* yyin;
@@ -232,29 +235,63 @@ int main(int argc, char **argv)
     yydebug = 0;
 #endif
 
-    if (argc > 2) 
+    if (argc > 6) 
     {
-        fprintf(stderr, "Usage: ./%s [file_in]\n", argv[0]);
+        fprintf(stderr, "Usage: %s [-version] [-tos] [-o <name>] [<file_in>]\n", argv[0]);
         exit(EXIT_FAILURE);
     }
 
-    yyin = argc > 1 ? fopen(argv[1], "r") : stdin;
+    char *output_file = "output.s";
+    bool show_version = false;
+    bool show_tos = false;
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-version") == 0) {
+            show_version = true;
+        } else if (strcmp(argv[i], "-tos") == 0) {
+            show_tos = true;
+        } else if (strcmp(argv[i], "-o") == 0) {
+            if (i + 1 < argc) {
+                output_file = argv[++i];
+            } else {
+                fprintf(stderr, "Erreur : Option -o requiert un nom de fichier.\n");
+                exit(EXIT_FAILURE);
+            }
+        } else {
+            yyin = fopen(argv[i], "r");
+            if (!yyin) {
+                perror("Erreur d'ouverture du fichier");
+                exit(EXIT_FAILURE);
+            }
+        }
+    }
+
+    if (show_version) {
+        printf("Version : %s\n", VERSION);
+        printf("%s\n", AUTHORS);
+        printf("Retirer l'option -version pour compiler le programme.\n");
+        return 0;
+    }
 
     symtab_init();
     error_logger_init(argv[1]);
 
     yyparse();
 
+    if (show_tos) {
+        symtab_print();
+    }
+
     if (logger->nb_errors != 0)
         print_logged_errors();
     else
-        generate_mips("output.s");
+        generate_mips(output_file);
 
     symtab_free();
     error_logger_free();
     
-    if (argc > 1) 
-        fclose(yyin);
+    if (yyin) fclose(yyin);
+    return 0;
 }
 
 int yyerror(char* s) 
