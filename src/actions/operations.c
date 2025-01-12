@@ -45,7 +45,7 @@ void handle_assign(const char *id, const op_type op, symbol *value)
         {
             // On récupère tmp_adresse = tab + index
             symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
-            gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
+            gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, value->info.array_ref.array, value->info.array_ref.index);
 
             // On récupère tmp_value = tab[index]
             value = expr_temp_new(VT_TEMP_FLOAT);

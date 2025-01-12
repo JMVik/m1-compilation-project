@@ -13,9 +13,9 @@ typedef struct quad
     symbol *s1;
     symbol *s2;
     symbol *s3;
+    bool is_special;
 #if DEBUG
     char* debug_msg;
-    bool is_special;
 #endif
 } quad;
 

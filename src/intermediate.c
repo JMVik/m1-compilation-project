@@ -261,6 +261,9 @@ static void generate_copy_reg_f(const quad *q)
     case VT_CONSTANT_FLOAT:
         mips_assign_reg_f(temp_reg_get(q->s1->name), q->s2->info.var.value.fval);
         break;
+    case VT_TEMP_FLOAT:
+        mips_move_f(temp_reg_get(q->s1->name), temp_reg_get(q->s2->name));
+        break;
     }
 }
 
