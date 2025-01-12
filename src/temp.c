@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "error_logger.h"
+
 temp_regs *temp_reg = NULL;
 
 #define TEMP_REG_INIT_CAPACITY 1024

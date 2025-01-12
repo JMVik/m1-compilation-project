@@ -91,7 +91,13 @@ void handle_assign_array(const op_type op, symbol *value)
     switch (op)
     {
     case OP_EQUAL: // id = value
-        gencode(current_code, QK_COPY, tmp_value, value, NULL);
+        if (value->type == VT_CONSTANT_INT || value->type == VT_TEMP_INT || value->type == VT_INT) {
+            // On convertit directement la valeur entière en flottant
+            gencode(current_code, QK_CONVERT_TO_FLOAT, tmp_value, value, NULL);
+        } else {
+            // La valeur est déjà un flottant, simple copie
+            gencode(current_code, QK_COPY, tmp_value, value, NULL);
+        }
         break;
     case OP_PLUS: // id += value <=> id = id + value
         gencode(current_code, QK_PLUS, tmp_value, tmp_value, value);

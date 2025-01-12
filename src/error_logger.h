@@ -27,6 +27,7 @@
 #define ERR_DATA_NOT_EXIST "Data '%s' not found in data segment."
 #define ERR_SEGMENT_LIMIT_REACHED "%s segment limit exceeded (limit: %d)"
 #define ERR_NO_CURRENT_FUNCTION "No current function set."
+#define ERR_TEMP_NOT_FOUND "Temporary register '%s' not found."
 
 // Calculs
 #define ERR_TYPE_MISMATCH "Type of '%s' (%d) mismatch."

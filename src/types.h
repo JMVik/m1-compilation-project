@@ -71,6 +71,7 @@ typedef enum quad_kind
     QK_COMPUTE_ADDR_OFFSET, // (COMPUTE_ADDR_OFFSET, res, array, index)
     QK_ALLOC_ARRAY,         // (ALLOC_ARRAY, array, NULL, NULL)
     QK_TEMP_FREE,           // (TEMP_FREE, temp, NULL, NULL)
+    QK_CONVERT_TO_FLOAT,    // (CONVERT_TO_FLOAT, res, sym, NULL)
     QK_MSG,                 // (MSG, sym_msg, NULL, NULL)
     QK_IGNORE,              // (IGNORE, ?, ?, ?)
 } quad_kind;

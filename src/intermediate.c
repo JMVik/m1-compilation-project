@@ -34,6 +34,7 @@ static void generate_compute_addr_offset(const quad *q);
 static void generate_addr_get_value(const quad *q);
 static void generate_addr_set_value(const quad *q);
 static void generate_alloc_array(const quad *q);
+static void generate_convert_to_float(const quad *q);
 
 void generate_mips(const char *filename)
 {
@@ -178,6 +179,9 @@ static void generate_code(void)
             break;
         case QK_TEMP_FREE:
             temp_reg_delete(q->s1->name);
+            break;
+        case QK_CONVERT_TO_FLOAT:
+            generate_convert_to_float(q);
             break;
         }
     }
@@ -544,4 +548,26 @@ static void generate_alloc_array(const quad *q) // TODO: Init les valeurs du tab
         // le résultat devrait se trouver dans le registre associé à q->s2
         mips_alloc_array(temp_reg_get(q->s2->name), q->s1->name);
     }
+}
+
+static void generate_convert_to_float(const quad *q)
+{
+    // On utilise un registre source fixe pour l'entier
+    const char *reg_src = "$t8";
+    
+    // On charge la valeur entière dans le registre source
+    generate_operation_symbol_i(reg_src, q->s2);
+    
+    // Le registre destination sera un registre flottant
+    char reg_dst[16] = {0};
+    snprintf(reg_dst, sizeof(reg_dst), "$f%d", next_tmp_float_reg);
+    
+    // On effectue la conversion
+    mips_convert_int_to_float(reg_src, reg_dst);
+    
+    // On enregistre l'association du registre temporaire
+    temp_reg_add(reg_dst, q->s1->name);
+    
+    // On incrémente l'index du prochain registre flottant
+    next_tmp_float_reg = (next_tmp_float_reg + 1) % 8;
 }
