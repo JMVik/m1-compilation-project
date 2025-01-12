@@ -154,7 +154,7 @@ LISTEI:
 I:
       COND
     | ID OP_ASSIGN E            { handle_assign($1, $2, $3);           }
-    | ARRAYREF OP_ASSIGN E      { handle_assign_array($1, $2, $3);         }
+    | ARRAYREF OP_ASSIGN E      { handle_assign_array($1, $2, $3);     }
     | KWPRINTSTR '(' STRING ')' { printstr($3);                        }
     | KWPRINT '(' ID ')'        { printid($3);                         }
     | KWPRINT '(' CALL ')'      { call_function($3); printrescall($3); }
@@ -214,7 +214,7 @@ F:
     | TINT      { $$ = expr_int_new($1);                       }
     | TFLOAT    { $$ = expr_float_new($1);                     }
     | CALL      { $$ = expr_var_new($1);                       }
-    | ARRAYREF  {                  }
+    | ARRAYREF  { $$ = $1;                                     }  
     ;
 
 COND:

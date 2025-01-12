@@ -81,6 +81,12 @@ void handle_assign(const char *id, const op_type op, symbol *value)
 
 void handle_assign_array(symbol *ref, const op_type op, symbol *value)
 {
+    if (ref == NULL || ref->type != VT_ARRAY_REF || ref->info.array_ref.array == NULL || ref->info.array_ref.index == NULL)
+    {
+        error_logger_add(ERR_ARRAY_REF_NOT_EXIST);
+        return;
+    }
+
     // On récupère le tableau référencé
     symbol *referenced_array = ref->info.array_ref.array;
     symbol *array_index = ref->info.array_ref.index;
