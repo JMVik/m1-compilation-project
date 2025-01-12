@@ -170,6 +170,12 @@ void start_array_ref(const char *id)
 symbol* finish_array_ref(void)
 {
     symbol *array_sym = global_array_ref->info.array_ref.array;
+    if (array_sym == NULL)
+    {
+        error_logger_add(ERR_ARRAY_REF_NOT_EXIST);
+        return NULL;
+    }
+
     if (array_dim < array_sym->info.array.size || array_dim > array_sym->info.array.size)
     {
         error_logger_add(ERR_ARRAY_DIM_MISMATCH, array_sym->name, array_sym->info.array.size, array_dim);

@@ -158,7 +158,7 @@ I:
     | KWPRINTSTR '(' STRING ')' { printstr($3);                        }
     | KWPRINT '(' ID ')'        { printid($3);                         }
     | KWPRINT '(' CALL ')'      { call_function($3); printrescall($3); }
-    | KWPRINT '(' ARRAYREF ')'  { print_array_value();                 }
+    | KWPRINT '(' ARRAYREF ')'  { print_array_value($3);               }
     | KWREAD '(' ID ')'         { readid($3);                          }
     | CALL                      { call_function($1);                   }
     ;

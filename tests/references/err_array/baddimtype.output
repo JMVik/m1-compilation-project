@@ -1,10 +1,16 @@
-Total number of errors in corec/err_array/baddimtype.corec : 3
+Total number of errors in corec/err_array/baddimtype.corec : 5
 [0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 3: [0;31mArray 'T' dimension of type 'const_float' not allowed.[0m
     > Loc: (T, 2, 2.5)
 
 [0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 5: [0;31mArray 'T' dimension mismatch 1 (2 given)[0m
     > T[2,2] = 1.75;
 
+[0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 5: [0;31mArray reference not found.[0m
+    > T[2,2] = 1.75;
+
 [0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 7: [0;31mArray 'T' dimension mismatch 1 (2 given)[0m
+    > print(T[2,2])
+
+[0;31mError[0m in file [0;34mcorec/err_array/baddimtype.corec[0m at line 7: [0;31mArray reference not found.[0m
     > print(T[2,2])
 

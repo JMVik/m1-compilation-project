@@ -1,5 +1,8 @@
-Total number of errors in corec/err_array/baddimselect.corec : 2
+Total number of errors in corec/err_array/baddimselect.corec : 3
 [0;31mError[0m in file [0;34mcorec/err_array/baddimselect.corec[0m at line 5: [0;31mArray 'T' index of type 'const_float' not allowed.[0m
+    > T[2,2.5] = 1.75;
+
+[0;31mError[0m in file [0;34mcorec/err_array/baddimselect.corec[0m at line 5: [0;31mArray reference not found.[0m
     > T[2,2.5] = 1.75;
 
 [0;31mError[0m in file [0;34mcorec/err_array/baddimselect.corec[0m at line 7: [0;31mArray 'T' index of type 'const_float' not allowed.[0m

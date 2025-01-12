@@ -160,11 +160,17 @@ void printrescall(const char *id)
     }
 }
 
-void print_array_value(void)
+void print_array_value(symbol *array)
 {
+    if (array == NULL)
+    {
+        error_logger_add(ERR_ARRAY_REF_NOT_EXIST);
+        return;
+    }
+
     // On récupère tmp_adress = tab + index
     symbol *tmp_address = expr_temp_new(VT_TEMP_INT);
-    gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
+    gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, array->info.array_ref.array, array->info.array_ref.index);
 
     // On récupère tmp_value = tab[index]
     symbol *tmp_value = expr_temp_new(VT_TEMP_FLOAT);
