@@ -10,6 +10,7 @@
 code *code_generating = NULL;
 int next_tmp_int_reg = 0;
 int next_tmp_float_reg = 0;
+int next_tmp_special_int_reg = 0;
 
 static void add_data(void);
 static void generate_functions(void);
@@ -313,7 +314,16 @@ static void generate_operation_i(const quad *q)
     const char *reg_right = "$t9";
 
     char reg_dst[16] = {0};
-    snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
+    if (q->is_special)
+    {
+        snprintf(reg_dst, sizeof(reg_dst), "$s%d", next_tmp_special_int_reg);
+        next_tmp_special_int_reg = (next_tmp_special_int_reg + 1) % 8;
+    }
+    else
+    {
+        snprintf(reg_dst, sizeof(reg_dst), "$t%d", next_tmp_int_reg);
+        next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
+    }
 
     generate_operation_symbol_i(reg_left, q->s2);
     generate_operation_symbol_i(reg_right, q->s3);
@@ -324,8 +334,6 @@ static void generate_operation_i(const quad *q)
         mips_save_reg_to_var_i(reg_dst, q->s1->name);
     else if (q->s1->type == VT_TEMP_INT)
         mips_move_i(temp_reg_get(q->s1->name), reg_dst);
-
-    next_tmp_int_reg = (next_tmp_int_reg + 1) % 8;
 }
 
 static void generate_operation_symbol_i(const char *reg, const symbol *sym)

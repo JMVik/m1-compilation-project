@@ -594,6 +594,7 @@ void gencode(code *c, const quad_kind kind, symbol *s1, symbol *s2, symbol *s3)
     c->quads[c->nextquad].s1 = s1;
     c->quads[c->nextquad].s2 = s2;
     c->quads[c->nextquad].s3 = s3;
+    c->quads[c->nextquad].is_special = false;
     c->nextquad++;
 }
 
@@ -715,7 +716,7 @@ void quad_print(const quad* q, const int index)
         symtab_print_symbol_value(q->s2);
         printf(", ");
         symtab_print_symbol_value(q->s3);
-        printf(")\n");
+        printf(") [%d]\n", q->is_special == true);
     }
 #else
     printf("    [%3d] (", index);
@@ -725,7 +726,7 @@ void quad_print(const quad* q, const int index)
     symtab_print_symbol_value(q->s2);
     printf(", ");
     symtab_print_symbol_value(q->s3);
-    printf(")\n");
+    printf(") [%d]\n", q->is_special == true);
 #endif
 }
 

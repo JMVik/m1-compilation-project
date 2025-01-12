@@ -237,6 +237,23 @@ symbol *expr_op_new(symbol *left, const op_type op, symbol *right)
 
     call_if_functions_and_check_if_need_to_restore_left_right(&left, &right, &need_restore_left, &need_restore_right);
 
+    if (left != NULL && left->type == VT_ARRAY_REF)
+    {
+        symbol* offset = symtab_get_temp(VT_TEMP_INT);
+        gencode(current_code, QK_COMPUTE_ADDR_OFFSET, offset, left->info.array_ref.array, left->info.array_ref.index);
+        symbol* tmp_array_ref_left = symtab_get_temp(VT_TEMP_FLOAT);
+        gencode(current_code, QK_ADDR_GET_VALUE, tmp_array_ref_left, offset, NULL);
+        left = tmp_array_ref_left;
+    }
+    if (right != NULL && right->type == VT_ARRAY_REF)
+    {
+        symbol* offset = symtab_get_temp(VT_TEMP_INT);
+        gencode(current_code, QK_COMPUTE_ADDR_OFFSET, offset, right->info.array_ref.array, right->info.array_ref.index);
+        symbol* tmp_array_ref_right = symtab_get_temp(VT_TEMP_FLOAT);
+        gencode(current_code, QK_ADDR_GET_VALUE, tmp_array_ref_right, offset, NULL);
+        right = tmp_array_ref_right;
+    }
+
     if (need_restore_left)
     {
         tmp_left = symtab_get_temp(res_type);
