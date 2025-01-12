@@ -35,6 +35,7 @@ static void generate_compute_addr_offset(const quad *q);
 static void generate_addr_get_value(const quad *q);
 static void generate_addr_set_value(const quad *q);
 static void generate_alloc_array(const quad *q);
+static void generate_init_array_zero(const symbol* array, const char* size_reg);
 static void generate_convert_to_float(const quad *q);
 
 void generate_mips(const char *filename)
@@ -552,13 +553,47 @@ static void generate_alloc_array(const quad *q) // TODO: Init les valeurs du tab
         }
 
         mips_alloc_array(reg_res, q->s1->name);
+        generate_init_array_zero(q->s1, reg_res);
     }
     else
     {
         // Ici le type de s1 n'est pas un tableau il y a donc déjà eu tout un calcul de taille du tableau,
         // le résultat devrait se trouver dans le registre associé à q->s2
         mips_alloc_array(temp_reg_get(q->s2->name), q->s1->name);
+        generate_init_array_zero(q->s1, temp_reg_get(q->s2->name));
     }
+}
+
+/**
+ * Permet d'allouer tous les éléments d'un tableau à la valeur 0.
+ * @param array le tableau que l'on veut allouer
+ * @param size_reg le registre contenant la taille du tableau
+ */
+static void generate_init_array_zero(const symbol *array, const char *size_reg)
+{
+    // Ici on sait que la taille du tableau est dans le registre size_reg
+
+    const char* reg_zero = "$f0"; 
+    const char* reg_counter = "$v0"; // i
+    const char* reg_increment = "$v1"; // 4
+    const char* reg_addr = "$t8"; // Adresse du tableau
+
+    mips_assign_reg_f(reg_zero, 0);
+    mips_assign_reg_i(reg_counter, 0);
+    mips_assign_reg_i(reg_increment, 4);
+
+    if (array->info.array.known_size)
+        mips_load_sym_addr_in_reg(reg_addr, array->name);
+    else
+        mips_load_sym_word_in_reg(reg_addr, array->name);
+
+    char buffer_label[128] = {0};
+    snprintf(buffer_label, sizeof(buffer_label), "%s_init_zero", array->name);
+    mips_declare_label(buffer_label);
+    mips_save_reg_to_addr_f(reg_addr, reg_zero);
+    mips_add_operation_i(reg_addr, reg_addr, reg_increment, OP_PLUS);
+    mips_add_operation_i(reg_counter, reg_counter, reg_increment, OP_PLUS);
+    mips_add_comparison_i(reg_counter, size_reg, buffer_label, CMP_LESS);
 }
 
 static void generate_convert_to_float(const quad *q)
