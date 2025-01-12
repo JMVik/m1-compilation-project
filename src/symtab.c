@@ -76,6 +76,10 @@ symbol *symtab_add_symbol(const char *name, const var_type type)
     case VT_ARRAY:
         symtab_init_array(&st->symbols[st->size]);
         break;
+    case VT_ARRAY_REF:
+        st->symbols[st->size].info.array_ref.array = NULL;
+        st->symbols[st->size].info.array_ref.index = NULL;
+        break;
     }
     st->size++;
     return &st->symbols[st->size - 1];

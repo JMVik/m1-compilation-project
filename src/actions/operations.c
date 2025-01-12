@@ -12,6 +12,7 @@
 symbol *global_array_ref = NULL;
 symbol *global_array_index_res = NULL;
 int array_dim = 0;
+int array_ref_counter = 0;
 
 static bool check_if_dim_is_computable(symbol *sym_array, symbol *sym_maybe_used_for_dim, const code *code_dim);
 
@@ -78,11 +79,15 @@ void handle_assign(const char *id, const op_type op, symbol *value)
     }
 }
 
-void handle_assign_array(const op_type op, symbol *value)
+void handle_assign_array(symbol *ref, const op_type op, symbol *value)
 {
+    // On récupère le tableau référencé
+    symbol *referenced_array = ref->info.array_ref.array;
+    symbol *array_index = ref->info.array_ref.index;
+
     // On récupère tmp_adresse = tab + index
     symbol *tmp_address = expr_temp_new(VT_TEMP_INT);
-    gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, global_array_ref, global_array_index_res);
+    gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, referenced_array, array_index);
 
     // On récupère tmp_value = tab[index]
     symbol *tmp_value = expr_temp_new(VT_TEMP_FLOAT);
@@ -129,12 +134,19 @@ void handle_assign_array(const op_type op, symbol *value)
  */
 void start_array_ref(const char *id)
 {
-    global_array_ref = symtab_get_symbol(id);
-    if (global_array_ref == NULL)
+    symbol *array_sym = symtab_get_symbol(id);
+    if (array_sym == NULL)
     {
         error_logger_add(ERR_SYM_NOT_EXIST, id);
         return;
     }
+
+    char ref_name[256];
+    snprintf(ref_name, sizeof(ref_name), "_ref_%s_%d", id, array_ref_counter++);
+    global_array_ref = symtab_add_symbol(ref_name, VT_ARRAY_REF);
+    global_array_ref->info.array_ref.array = array_sym;
+    global_array_ref->info.array_ref.index = NULL;
+
     gencode_debug(current_code, QK_MSG, "Reserve de l'espace pour l'index du tableau");
     // On demande de réserver 4 octets pour l'index du tableau
     gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
@@ -149,18 +161,23 @@ void start_array_ref(const char *id)
  *
  * @return le symbole qui contient le résultat de l'index du tableau
  */
-void finish_array_ref(void)
+symbol* finish_array_ref(void)
 {
-    if (array_dim < global_array_ref->info.array.size || array_dim > global_array_ref->info.array.size)
+    symbol *array_sym = global_array_ref->info.array_ref.array;
+    if (array_dim < array_sym->info.array.size || array_dim > array_sym->info.array.size)
     {
-        error_logger_add(ERR_ARRAY_DIM_MISMATCH, global_array_ref->name, global_array_ref->info.array.size, array_dim);
+        error_logger_add(ERR_ARRAY_DIM_MISMATCH, array_sym->name, array_sym->info.array.size, array_dim);
         array_dim = 0;
-        return;
+        return NULL;
     }
+
+    global_array_ref->info.array_ref.index = global_array_index_res;
 
     gencode_debug(current_code, QK_MSG, "Restauration de l'espace pour l'index du tableau");
     gencode(current_code, QK_RESTORE_STACK, expr_int_new(4), NULL, NULL);
     array_dim = 0;
+
+    return symtab_get_symbol(global_array_ref->name);
 }
 
 /**
@@ -179,22 +196,23 @@ void finish_array_ref(void)
  */
 void compute_array_dim(symbol *dim_index)
 {
+    symbol *array_sym = global_array_ref->info.array_ref.array;
     if (dim_index->type == VT_CONSTANT_FLOAT || dim_index->type == VT_TEMP_FLOAT || dim_index->type == VT_FLOAT)
     {
-        error_logger_add(ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED, global_array_ref->name, var_type_to_string(dim_index->type));
+        error_logger_add(ERR_ARRAY_INDEX_TYPE_NOT_ALLOWED, array_sym->name, var_type_to_string(dim_index->type));
         array_dim++;
         return;
     }
 
-    if (array_dim > global_array_ref->info.array.size)
+    if (array_dim > array_sym->info.array.size)
     {
-        error_logger_add(ERR_ARRAY_DIM_MISMATCH, global_array_ref->name, global_array_ref->info.array.size, array_dim);
+        error_logger_add(ERR_ARRAY_DIM_MISMATCH, array_sym->name, array_sym->info.array.size, array_dim);
         array_dim++;
         return;
     }
 
     // Pour la dernière dimension on doit juste faire l'addition et on fini par une multiplication par 4 (taille d'un élément)
-    if (array_dim == global_array_ref->info.array.size - 1)
+    if (array_dim == array_sym->info.array.size - 1)
     {
         symbol *tmp = expr_temp_new(VT_TEMP_INT);
         gencode(current_code, QK_RESTORE_VAR_STACK, tmp, expr_int_new(0), NULL);
@@ -209,26 +227,26 @@ void compute_array_dim(symbol *dim_index)
         gencode(current_code, QK_RESERVE_STACK, expr_int_new(4), NULL, NULL);
 
         //  On parcourt toutes les dimensions à partir de array_dim + 1
-        for (int i = array_dim + 1; i < global_array_ref->info.array.size; i++)
+        for (int i = array_dim + 1; i < array_sym->info.array.size; i++)
         {
             // On copie dans le code courant le code qui permet de générer la dimension i
-            code_copy(current_code, global_array_ref->info.array.code_dimensions[i]);
+            code_copy(current_code, array_sym->info.array.code_dimensions[i]);
 
             // Pour la première itération pas besoin de charger la valeur de la pile
             if (i == array_dim + 1)
             {
                 // On multiplie dim_index par la dimension i
-                res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
+                res = expr_op_new(res, OP_MULT, array_sym->info.array.dimensions[i]);
                 gencode(current_code, QK_COPY_TO_STACK, res, expr_int_new(0), NULL);
             }
             else
             {
                 res = expr_temp_new(VT_TEMP_INT);
                 gencode(current_code, QK_RESTORE_VAR_STACK, res, expr_int_new(0), NULL);
-                res = expr_op_new(res, OP_MULT, global_array_ref->info.array.dimensions[i]);
+                res = expr_op_new(res, OP_MULT, array_sym->info.array.dimensions[i]);
                 gencode(current_code, QK_COPY_TO_STACK, res, expr_int_new(0), NULL);
             }
-            gencode(current_code, QK_TEMP_FREE, global_array_ref->info.array.dimensions[i], NULL, NULL);
+            gencode(current_code, QK_TEMP_FREE, array_sym->info.array.dimensions[i], NULL, NULL);
         }
 
         res = expr_temp_new(VT_TEMP_INT);
@@ -287,21 +305,14 @@ void check_alloc_array(symbol *sym_maybe_used_for_dim)
     }
 }
 
-symbol* expr_get_array_ref(void)
+symbol* expr_get_array_ref(symbol *array_ref)
 {
-    if (global_array_ref == NULL)
+    if (array_ref == NULL)
     {
-        error_logger_add(ERR_SYM_NOT_EXIST, "arrayref");
+        error_logger_add(ERR_SYM_NOT_EXIST, array_ref->name);
         return NULL;
     }
-
-    symbol* sym = symtab_get_symbol(global_array_ref->name);
-    if (sym == NULL)
-    {
-        error_logger_add(ERR_SYM_NOT_EXIST, global_array_ref->name);
-        return NULL;
-    }
-    return sym;
+    return array_ref;
 }
 
 /**

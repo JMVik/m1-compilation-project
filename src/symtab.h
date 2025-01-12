@@ -117,12 +117,19 @@ typedef struct sym_array
     bool allocated;
 } sym_array;
 
+typedef struct sym_array_ref
+{
+    symbol *array;
+    symbol *index;
+} sym_array_ref;
+
 typedef union sym_info
 {
     sym_var var;     // Seulement pour les variables
     sym_func func;   // Seulement pour les fonctions
     char *label;     // Seulement pour les labels
     sym_array array; // Seulement pour les tableaux
+    sym_array_ref array_ref; // Seulement pour les références de tableau
 } sym_info;
 
 typedef struct symbol

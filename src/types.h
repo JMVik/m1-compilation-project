@@ -14,7 +14,8 @@ typedef enum var_type
     VT_STRING,
     VT_TEMP_INT,
     VT_TEMP_FLOAT,
-    VT_LABEL
+    VT_LABEL,
+    VT_ARRAY_REF,
 } var_type;
 
 typedef enum cmp_type

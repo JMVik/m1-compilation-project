@@ -117,6 +117,8 @@ char *var_type_to_string(const var_type type)
         return "temp_float";
     case VT_LABEL:
         return "label";
+    case VT_ARRAY_REF:
+        return "array_ref";
     default:
         return "Unknown var_type";
     }

@@ -182,10 +182,36 @@ void declare_iteration(const char *id, symbol *s1, symbol *s2)
  */
 void declare_condition(symbol *left, const cmp_type cmp, symbol *right)
 {
+    // 1. Récupérer les valeurs des tableaux si nécessaire
+    symbol *left_value = left;
+    symbol *right_value = right;
+    
+    if (left->type == VT_ARRAY_REF) {
+        // On récupère d'abord l'adresse
+        symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, left->info.array_ref.array, left->info.array_ref.index);
+        
+        // Puis la valeur à cette adresse
+        symbol* tmp_value = expr_temp_new(VT_TEMP_FLOAT);
+        gencode(current_code, QK_ADDR_GET_VALUE, tmp_value, tmp_address, NULL);
+        left_value = tmp_value;
+    }
+
+    if (right->type == VT_ARRAY_REF) {
+        // On procède de même pour la partie droite
+        symbol* tmp_address = expr_temp_new(VT_TEMP_INT);
+        gencode(current_code, QK_COMPUTE_ADDR_OFFSET, tmp_address, right->info.array_ref.array, right->info.array_ref.index);
+        
+        symbol* tmp_value = expr_temp_new(VT_TEMP_FLOAT);
+        gencode(current_code, QK_ADDR_GET_VALUE, tmp_value, tmp_address, NULL);
+        right_value = tmp_value;
+    }
+
+    // 2. Générer la comparaison avec les valeurs obtenues
     symtab_func_add_to_stack_true(current_function, current_code->nextquad);
-    gencode(current_code, cmp_type_to_quad_kind(cmp), left, right, NULL); // if left cmp right goto NULL
+    gencode(current_code, cmp_type_to_quad_kind(cmp), left_value, right_value, NULL);
     symtab_func_add_to_stack_false(current_function, current_code->nextquad);
-    gencode(current_code, QK_GOTO, NULL, NULL, NULL); // goto NULL
+    gencode(current_code, QK_GOTO, NULL, NULL, NULL);
 }
 
 /**
