@@ -192,6 +192,8 @@ char *quad_kind_to_string(const quad_kind kind)
         return "MSG";
     case QK_IGNORE:
         return "IGNORE";
+    case QK_CONVERT_TO_FLOAT:
+        return "CONVERT_TO_FLOAT";
     default:
         return "Unknown quad_kind";
     }
