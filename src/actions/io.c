@@ -24,7 +24,6 @@ static void init_global_counter() {
     }
 }
 
-// TODO: vérifier le nombre d'élément affichable par ligne et retourner à la ligne
 static void print_full_array_recursive(symbol *array, symbol **iterators, int current_dim) {
     if (current_dim >= array->info.array.size) {
         symbol *offset = expr_op_new(iterators[array->info.array.size - 1], OP_MINUS, expr_int_new(1));
